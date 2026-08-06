@@ -124,10 +124,6 @@
     color: #999;
   }
 
-  #todo-list li.overdue {
-    opacity: 0.45;
-  }
-
   #todo-list li .todo-date {
     flex: none;
     font-size: 0.75rem;
@@ -395,7 +391,8 @@
 
     function renderTodos(todos) {
       const today = todayString();
-      const sorted = todos.slice().sort((a, b) => {
+      const visible = todos.filter((t) => !t.date || t.date >= today);
+      const sorted = visible.slice().sort((a, b) => {
         if (a.date && b.date) return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         if (a.date && !b.date) return -1;
         if (!a.date && b.date) return 1;
@@ -405,9 +402,6 @@
 
       sorted.forEach((todo) => {
         const li = document.createElement('li');
-        if (todo.date && todo.date < today && !todo.done) {
-          li.classList.add('overdue');
-        }
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
