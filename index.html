@@ -67,23 +67,7 @@
     text-shadow: 0 2px 18px rgb(0 0 0 / 45%);
   }
 
-  .video-toggle {
-    position: fixed;
-    right: max(20px, env(safe-area-inset-right));
-    bottom: max(20px, env(safe-area-inset-bottom));
-    min-height: 44px;
-    padding: 10px 16px;
-    border: 1px solid rgb(255 255 255 / 50%);
-    border-radius: 999px;
-    background: rgb(0 0 0 / 55%);
-    color: #ffffff;
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .video-toggle:hover { background: rgb(0 0 0 / 75%); }
-  a:focus-visible, button:focus-visible {
+  a:focus-visible {
     outline: 2px solid #ffffff;
     outline-offset: 6px;
   }
@@ -96,23 +80,15 @@
       poster="assets/interior-poster.jpg" tabindex="-1"></video>
   </div>
   <h1><a href="todo.html">Work of J Sung</a></h1>
-  <button class="video-toggle" id="video-toggle" type="button"
-    aria-controls="background-video" hidden>배경 영상 재생</button>
   <script>
     (() => {
       const video = document.getElementById('background-video');
-      const toggle = document.getElementById('video-toggle');
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const saveData = navigator.connection?.saveData === true;
       let wantsPlayback = !reducedMotion.matches && !saveData;
 
       video.muted = true;
       video.autoplay = wantsPlayback;
-      toggle.hidden = false;
-
-      const updateButton = () => {
-        toggle.textContent = video.paused ? '배경 영상 재생' : '배경 영상 일시정지';
-      };
 
       async function syncPlayback() {
         if (!wantsPlayback || document.hidden) {
@@ -126,23 +102,15 @@
           await video.play();
         } catch (error) {
           if (error.name !== 'AbortError') wantsPlayback = false;
-          updateButton();
         }
       }
 
       video.addEventListener('playing', () => {
         video.classList.add('is-playing');
-        updateButton();
       });
-      video.addEventListener('pause', updateButton);
       video.addEventListener('error', () => {
         wantsPlayback = false;
         video.classList.remove('is-playing');
-        toggle.hidden = true;
-      });
-      toggle.addEventListener('click', () => {
-        wantsPlayback = video.paused;
-        syncPlayback();
       });
       document.addEventListener('visibilitychange', syncPlayback);
       reducedMotion.addEventListener('change', () => {
