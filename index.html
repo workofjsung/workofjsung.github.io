@@ -9,9 +9,10 @@
 html,body{margin:0;background:#072e26;color:#fff1d9}
 main{position:fixed;inset:0;display:grid;place-items:center}
 picture,video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-video{opacity:0;background:#03352a}
-video.playing{opacity:1}
-h1{position:absolute;bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.025em}
+canvas{position:absolute;width:100%;height:100%;pointer-events:none}
+video{opacity:0}
+
+h1{position:absolute;color:white;mix-blend-mode:difference;bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:-.025em}
 a{color:inherit;text-decoration:none;padding:12px}
 a:focus-visible{outline:2px solid currentColor}
 a:hover{text-decoration:underline;text-underline-offset:.25em}
@@ -21,9 +22,10 @@ a:hover{text-decoration:underline;text-underline-offset:.25em}
 <body>
 <main>
 <picture>
-<source media="(orientation: portrait)" srcset="assets/christmas-mobile.jpg">
-<img src="assets/christmas-desktop.jpg" alt="Have a jolly Christmas." lang="en" fetchpriority="high">
+<source media="(orientation: portrait)" srcset="assets/christmas-bold-mobile.jpg">
+<img src="assets/christmas-bold-desktop.jpg" alt="Have a jolly Christmas." lang="en" fetchpriority="high">
 </picture>
+<canvas width="2" height="2" aria-hidden="true"></canvas>
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <h1><a href="todo.html" lang="en">Work of J Sung</a></h1>
 </main>
@@ -32,22 +34,46 @@ const video=document.querySelector('video');
 const portrait=matchMedia('(orientation: portrait)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 video.muted=true;
+// Extend the flat color at the video edge across any unused screen area.
+const fill=document.querySelector('canvas').getContext('2d');
+function paint(){
+  if(video.paused || video.readyState<2) return;
+  const c=fill.canvas, d=Math.min(devicePixelRatio||1,2,2048/Math.max(innerWidth,innerHeight));
+  const w=Math.round(innerWidth*d), h=Math.round(innerHeight*d);
+  if(c.width!==w || c.height!==h){ c.width=w; c.height=h; }
+  const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
+  const vw=Math.round(video.videoWidth*scale), vh=Math.round(video.videoHeight*scale);
+  fill.drawImage(video,4,4,1,1,0,0,w,h);
+  fill.drawImage(video,Math.round((w-vw)/2),Math.round((h-vh)/2),vw,vh);
+}
+function follow(){
+  paint();
+  video.requestVideoFrameCallback(follow);
+}
+if ('requestVideoFrameCallback' in video) follow();
+else {
+  const tick=()=>{if(!video.paused){paint();requestAnimationFrame(tick)}};
+  video.addEventListener('playing',tick);
+}
+function poster(){
+  fill.clearRect(0,0,fill.canvas.width,fill.canvas.height);
+}
 function sync(){
-  const src='assets/christmas-'+(portrait.matches?'mobile':'desktop')+'.mp4';
+  const src='assets/christmas-bold-'+(portrait.matches?'mobile':'desktop')+'.mp4';
   if(reduce.matches || navigator.connection?.saveData){
     video.pause();
-    video.classList.remove('playing');
+    poster();
     return;
   }
   if(document.hidden){ video.pause(); return; }
   if(video.getAttribute('src')!==src){
-    video.classList.remove('playing');
+    poster();
     video.src=src;
   }
-  video.play().catch(e=>{if(e.name!=='AbortError') video.classList.remove('playing')});
+  video.play().catch(e=>{if(e.name!=='AbortError') poster()});
 }
-video.addEventListener('playing',()=>video.classList.add('playing'));
-video.addEventListener('error',()=>video.classList.remove('playing'));
+video.addEventListener('playing',paint);
+video.addEventListener('error',poster);
 for(const query of [portrait,reduce]) query.addEventListener('change',sync);
 document.addEventListener('visibilitychange',sync);
 sync();
