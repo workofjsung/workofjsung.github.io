@@ -22,8 +22,8 @@ a:hover{text-decoration:underline;text-underline-offset:.25em}
 <body>
 <main>
 <picture>
-<source media="(orientation: portrait)" srcset="assets/living-mobile.jpg">
-<img src="assets/living-desktop.jpg" alt="Have a jolly Christmas." lang="en" fetchpriority="high">
+<source media="(orientation: portrait)" srcset="assets/letters-mobile.jpg">
+<img src="assets/letters-desktop.jpg" alt="Have a jolly Christmas." lang="en" fetchpriority="high">
 </picture>
 <canvas width="2" height="2" aria-hidden="true"></canvas>
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
@@ -59,7 +59,7 @@ function poster(){
   fill.clearRect(0,0,fill.canvas.width,fill.canvas.height);
 }
 function sync(){
-  const src='assets/living-'+(portrait.matches?'mobile':'desktop')+'.mp4';
+  const src='assets/letters-'+(portrait.matches?'mobile':'desktop')+'.mp4';
   if(reduce.matches || navigator.connection?.saveData){
     video.pause();
     poster();
