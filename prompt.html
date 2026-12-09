@@ -37,7 +37,7 @@ if(!groups.length){res.innerHTML='<div class="empty">'+(term?'검색 결과가 �
 for(let g of groups){
 if(multi||sub===-1){let h=document.createElement('div');h.className='line';h.innerHTML='<h3>'+(multi?g.name+' / ':'')+g.label+'</h3><span>'+g.items.length+'</span>';res.append(h)}
 let grid=document.createElement('div');grid.className='grid'+(list?' list':'');res.append(grid);
-for(let {t,id} of g.items){let e=document.createElement('div');e.className='entry';grid.append(e);let b=btn(e,'<span></span>'+icon(9),()=>copy(t),null,t+' 복사');b.className='term';const parts=t.match(/^(.+?)(\s+)([가-힣][\s\S]*)$/);
+for(let {t,id} of g.items){let e=document.createElement('div');e.className='entry';grid.append(e);let b=btn(e,'<span></span>'+icon(9),()=>copy(parts ? parts[1] : t),null,t+' 복사');b.className='term';const parts=t.match(/^(.+?)(\s+)([가-힣][\s\S]*)$/);
 if(parts){const ko=document.createElement('span');ko.className='translation';ko.lang='ko';ko.textContent=parts[3];b.firstChild.append(document.createTextNode(parts[1]),ko)}else b.firstChild.textContent=t;
 let a=btn(e,icon(6),()=>{book.has(id)?book.delete(id):book.add(id);try{localStorage.setItem('mj-library-v1',JSON.stringify([...book]))}catch{toast('현재 창에서만 저장됩니다')}if(fav)return render();a.setAttribute('aria-pressed',book.has(id));saved.querySelector('b').textContent=book.size},book.has(id),t+' 북마크');a.className='save'}
 }}
