@@ -74,6 +74,21 @@ all.forEach((g,i)=>{
  Object.assign(a,{section,ko,en,english:norm(en),korean:norm(ko),tags:families.filter(([,targets])=>targets.some(v=>norm(en).includes(v))).flatMap(([words])=>words)});
  });
 });
+// Keep the original IDs and search aliases when moving groups between categories.
+const sections=[
+ ['스타일·배경',[[8,'표현 스타일'],[0,'작가·스튜디오'],[2,'색상·배색'],[11,'분위기'],[3,'장소·배경']]],
+ ['카메라/명령',[[5,'촬영 유형'],[13],[7,'시점·화각'],[12],[14],[15],[16],[9,'필름 종류'],[17],[18]]],
+ ['재질',[[19],[20],[21],[22]]],
+ ['광원 효과',[[10,'기본 조명'],[23],[24],[25],[26]]],
+ ['행동',[[27],[1,'기본 감정'],[28],[29],[30]]],
+ ['인물',[[6,'성별·연령'],[4,'지역·민족 배경'],[31],[32],[33],[34]]]
+];
+const originalGroups=all.slice();
+all.length=0;
+sections.forEach(([name,refs],c)=>refs.forEach(([idx,title],s)=>{
+ const group=originalGroups[idx],label=title||group.label.trim();
+ all.push({...group,name,label,c,s,path:[...group.path,norm(name),norm(label)]});
+}));
 function rank(a,g,v){
  if(!v)return 1;
  if(a.english===v||a.korean===v)return 0;
@@ -109,13 +124,13 @@ let groups=all.filter(g=>multi||g.c===cat).map(g=>{
 const count=gs=>gs.reduce((s,g)=>s+g.items.length,0),nav=$('nav'),side=$('aside'),res=$('#results'),sw=$('.switch'),saved=$('#saved');
 nav.replaceChildren();side.replaceChildren();res.replaceChildren();sw.replaceChildren();
 saved.innerHTML='저장됨 <b>'+book.size+'</b>';saved.classList.toggle('on',fav);saved.setAttribute('aria-pressed',fav);
-data.forEach(([n],i)=>btn(nav,icon(i)+n,()=>choose(i),!multi&&cat===i));
+sections.forEach(([n],i)=>btn(nav,icon(i)+n,()=>choose(i),!multi&&cat===i));
 side.innerHTML='<div class="caption">'+(multi?'카테고리':'하위 분류')+'</div>';
 let opt=(v,n,k)=>btn(side,'<span>'+n+'</span><small>'+k+'</small>',()=>{let x=side.scrollLeft;sub=v;render();topResults();side.scrollLeft=x;const active=side.querySelector('.on');if(side.scrollWidth>side.clientWidth)side.scrollLeft+=active.getBoundingClientRect().left-side.getBoundingClientRect().left-(side.clientWidth-active.offsetWidth)/2;else if(active.offsetTop<side.scrollTop||active.offsetTop+active.offsetHeight>side.scrollTop+side.clientHeight)side.scrollTop=active.offsetTop},sub===v);
-opt(-1,'전체',count(groups));if(multi)data.forEach(([n],i)=>{let k=count(groups.filter(g=>g.c===i));if(k)opt(i,n,k)});else groups.forEach(g=>opt(g.s,g.label,g.items.length));
+opt(-1,'전체',count(groups));if(multi)sections.forEach(([n],i)=>{let k=count(groups.filter(g=>g.c===i));if(k)opt(i,n,k)});else groups.forEach(g=>opt(g.s,g.label,g.items.length));
 if(sub!==-1&&!groups.some(g=>(multi?g.c:g.s)===sub)){sub=-1;return render()}
 groups=groups.filter(g=>sub===-1||(multi?g.c:g.s)===sub);
-$('h2').innerHTML=(term?'검색 결과':fav?'저장됨':sub===-1?data[cat][0]:groups[0].label)+'<small>'+count(groups)+'개</small>';
+$('h2').innerHTML=(term?'검색 결과':fav?'저장됨':sub===-1?sections[cat][0]:groups[0].label)+'<small>'+count(groups)+'개</small>';
 [0,8].forEach(i=>btn(sw,icon(i),()=>{list=!!i;render()},list===!!i,i?'목록 보기':'그리드 보기'));
 if(!groups.length){res.innerHTML='<div class="empty">'+(term?'검색 결과가 없습니다. 다른 용어를 입력해 보세요.':'저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.')+'<br></div>';btn(res.firstChild,'전체 용어로 돌아가기',()=>choose(cat))}
 for(let g of groups){
