@@ -29,11 +29,11 @@ body.hide-ko .translation{display:none}
 .dialog-head h2{font-size:20px}.dialog-head button{margin-left:auto}
 #panelBody{padding:18px 20px 22px}#panelBody p{line-height:1.6;margin:0 0 14px}
 .detail-path,.note{color:#666a79;font-size:13px}.example{font-size:16px;background:#f5f5fa;padding:12px;border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}
-.dialog-actions,.ref-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.dialog-actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .panel-action[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
 .build-row{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);padding:7px 0}
 .build-name{margin-right:auto;overflow-wrap:anywhere}.build-row button{min-width:31px;min-height:32px}.build-row button:disabled{opacity:.3}
-.ref-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ref-pair figure{margin:0}.ref-pair canvas{width:100%;height:auto;border-radius:6px;display:block}.ref-pair figcaption{font-size:14px;margin:6px 0}
+
 .letter{color:var(--blue);font-weight:600;margin:14px 0 6px}
 @media(max-width:750px){.tools{align-items:flex-start;gap:8px}.browse-tools,.make-tools{gap:5px}.tools button,.tools label{font-size:13px}.dialog-head{flex-wrap:nowrap}.entry .mini{flex-basis:32px}}
 
@@ -51,7 +51,7 @@ body.hide-ko .translation{display:none}
 </style>
 <div class="wrap"><header><div class="brand"><span class="brand-name">PROMPT LIBRARY</span><span class="collection-counts"><span>7개 카테고리</span> · <span>35개 하위 분류</span> · <span>489개 용어</span></span></div><label class="find"><span id="lens" style="display:flex"></span><input id="q" type="search" aria-label="전체 용어 검색" placeholder="한글·영어 검색 (예: 몽환적인)"><kbd>/</kbd></label><button id="saved"></button></header>
 <div class="hero" lang="en"><h1>Image Keywords</h1><p class="intro">A curated collection of visual keywords for AI image generation.</p></div>
-<nav aria-label="카테고리"></nav><main><aside aria-label="하위 분류"></aside><article><div class="head"><h2></h2><span class="hint">용어를 클릭하면 복사됩니다</span><div class="switch"></div></div><div class="tools"><div class="browse-tools"><button id="recent">최근 복사</button><label><input type="checkbox" id="korean"> 한국어 뜻</label><label>정렬 <select id="ordering"><option value="meaning">의미순</option><option value="alpha">A–Z</option></select></label></div><div class="make-tools"><button id="references">이미지 레퍼런스</button><button id="builder">내 프롬프트</button></div></div>
+<nav aria-label="카테고리"></nav><main><aside aria-label="하위 분류"></aside><article><div class="head"><h2></h2><span class="hint">용어를 클릭하면 복사됩니다</span><div class="switch"></div></div><div class="tools"><div class="browse-tools"><label><input type="checkbox" id="korean"> 한국어 뜻</label><label>정렬 <select id="ordering"><option value="meaning">의미순</option><option value="alpha">A–Z</option></select></label></div><div class="make-tools"><button id="builder">내 프롬프트</button></div></div>
 <dialog id="panel" aria-labelledby="panelTitle"><header class="dialog-head"><h2 id="panelTitle"></h2><button id="dismiss">닫기</button></header><div id="panelBody"></div></dialog><div id="results"></div></article></main></div><div id="toast" role="status"></div>
 <script>
 const data=[["Prompt Blocks", [["Artist", ["Ghibli studio", "Alesslo Albi ", "Pixar", "Alfred Elsenstaedt", "Jean Glraud", "Syd Mead", "Van Gogh"]], ["Expression", ["Happy", "Angry", "Sad", "Joyful", "Surprised", "Confused"]], ["Color", ["Pastel Red", "Dark Blue", "Complementary", "Monochrome", "Neon Colors", "Vibrant Gradient"]], ["Space", ["Park/Forest/City", "Photo Studio", "Cyberpunk cityscape", "Futuristic Landscape", "Post-apocalyptic ruins", "underwater", "Dystopian city"]], ["Race", ["Asian/Latin/African", "European", "Middle Eastern", "Indigenous"]], ["Shot type", ["Close-up", "Extreme Close-up", "Medium Shot", "Full-body shot", "Macro shot", "Portrait"]], ["Sex", ["Male", "Female", "Woman/Man", "Girl", "Boy", "Androgynous"]], ["Angle", ["Wide-angle", "Low-angle", "Extreme low-angle", "Birds eye view", "Over the shoulder", "Dutch Angle", "Worn’s Eye View", "Overhead Perspective"]], ["Style", ["Realistic", "Animation", "Cyberpunk", "Fantasy", "Minimalism", "Surrealism", "Pixel Art", "Watercolor", "Oil Painting"]], ["Film", ["Fujifilm Superia X-TRA 400", "Portra 400", "Instant Noise Film", "Kodak Gold 200", "Ilford HP5", "Cinestill 800T", "Polaroid SX-70"]], ["Lighting", ["Soft Light", "Cinematic", "Silhouette", "Golden hour", "Neon glow", "Moonlit", "Soft glow", "Harsh shadow", "Volumetric Light", "Rim Lighting", "Spot Lighting"]], ["Atmosphere", ["Serene", "Mystical", "Radiant", "Gloomy", "Dreamlike", "Whimsical", "Epic/cozy", "Nostalgic", "Ethereal", "Haunting", "Suspenseful", "otherworldly", "tranquil", "haunting"]]]], ["카메라/명령", [["카메라 각도", ["Overhead Angle", "Extreme High Angle", "High Angle", "Side Angle", "Eye-level Angle", "Shoulder-level Angle", "Knee-level Angle", "Dutch Angle", "Low Angle", "Ground-Level Angle", "Extreme Low", "Close-up Frontal view"]], ["확대수준", ["Extreme Close Up Shot", "Closeup shot", "Medium Close up shot", "Medium Shot", "Medium Full shot", "Full shot", "Wide shot", "Master shot"]], ["피사계심도", ["Tilt Shift", "Split Diopter", "Rack focus", "Soft focus", "Shallow focus", "Deep focus"]], ["구성", ["Balanced Layout", "Centered Composition", "Symmetrical Arrangement", "Asymmetrical Composition", "Rule of Thirds", "Leading Lines", "Framing the subject", "Negative Space", "Diagonal Composition", "Triangular Composition", "Repetition and Pattern", "Golden Ratio", "Depth and Layering", "Dynamic Tension"]], ["상대위치", ["Surrounded by", "In the middle of", "At the center of", "Adjacent to", "Beside", "close to", "In front of", "Behind", "On top of", "Beneath", "Among", "Between", "Intermingled with", "Scattered throughout"]], ["명령/ 장식", ["Adorned with/Ornamented with/ Decorated, Embellished with", "Trimmed with", "Accented, Highlighted with", "Bordered, Fringed, Studded, Dotted with", "Sprinkled with", "Patterned with", "Woven with", "Embroidered with"]], ["명령/강조   ", ["Highlighting/Drawing attention to/Focusing one", "Creatively Using/Cleverly incorporating/Uniquely Applying/Emphasizing the role of", "Innovatively combining", "Evoking the feeling of/Conveying the mood of/Mimicking the style of", "Emulating the look of/Inspired by/Echoing the technique of", "Paying homage to/Referencing the iconic"]]]], ["재질", [["재질 프리셋", ["Silk", "Velvet", "Fur", "Fabric", "Wool", "Linen", "Denim", "Leather", "Paper", "Wax", "Plastic", "Resin", "Rubber", "Porcelain", "Glass", "Wooden", "Ceramic", "Stone", "Concrete", "Metallic", "Diamond", "Titanium", "Graphene", "Opalescent"]], ["투명도", ["Transparent", "Clear", "Crystalline", "Sheer 아주 얇고 투명한", "Gossamer 거미줄 같은", "Filmy 얇고 거의 투명한", "Gauzy 거즈 같은, 얇고 투명한", "Translucent 반투명한", "Pearlescent", "Opalescent 유백색의, 오팔같은", "Cloudy", "Misty", "Hazy 흐릿한, 안개 낀", "Turbid 탁한, 혼탁한", "Murky 어둡고 탁한, 불투명한", "Obscure 불분명한, 모호한", "Opaque 불투명한", "Nebulous 희미한, 애매모호한"]], ["광택", ["Matte", "Dull", "Flat", "Roughened", "Satin", "Eggshell", "Luster 약간의 광택이 있는", "Semi-gloss", "Frosted 약간 흐린 광택이 있는", "Glossy", "Polished 광택있는, 정교한", "Shiny", "Lustrous 광택있는, 반짝이는", "Reflective", "Gleaming 반짝이는, 빛나는", "Glistening 반짝이는, 눈부신", "Sparkling", "Radiant 빛나는, 광채 나는", "Mirrored 거울같은, 반짝이는", "Glittering", "Brilliant", "Incandescent 백열의, 빛나는 ", "Iridescent 색채가 변화는", "Luminous 빛나는, 밝은"]], ["마감", ["Unfinished", "Raw", "Rough", "Coarse 거친, 결이 고른", "Textured", "Brushed", "Aged", "Painted", "Lacquered 래커칠한", "Varnished", "Stained", "Patina 녹정", "Polished 광택있는, 정교한", "Plated 도금된", "Galvanized 아연도금된", "Chrome", "Holographic 홀로그래픽", "Prismatic 빛을 분산시키는"]]]], ["광원 효과", [["빛 산란", ["Soft Shadows", "Diffused Light", "Warm Glow", "Gentle Shading", "Muted Colors", "Translucent Skin", "Soft Reflections", "Ambient Lighting", "Gentle Highlights", "Shiny Surfaces", "Glossy Reflections", "Sparkling Highlights", "Metallic Sheen", "Smooth Shadows", "Transparent Objects", "Rainbows and Prisms", "Shimmering Lights", "Ethereal Glow", "Misty Environments", "Luminous Fog", "Glowing Particles", "Radiant Beans", "Otherworldly Light"]], ["질감", ["Smooth Silk", "Soft Cotton", "Polished Marble", "Sleek Plastic", "Shiny Metal", "Fine Sand", "Smooth Wood", "Matte Paper", "Frosted Glass", "Soft Leather", "Rough Stone", "Coarse Sandpaper", "Textured Fabric", "Weathered Wood ", "Rusty Metal 녹슨 금속", "Jagged Rocks 뾰족한 바위", "Gritty Concrete 거친 콘크리트", "Cracked Paint", "Peeling Wallpaper", "Corroded Steel 부식된 철", "Prickly Thorns 가시돋친 가시", "Crumbling Ruins 부서져가는 폐허", "Splintered Wood", "Molten Lava 녹아내리는 용암"]], ["빛 연출", ["Bright Daylight", "Soft Indoor Lighting", "Warm Candlelight", "Gentle Table Lamp", "Natural Window Light", "Romantic Moonlight", "Colorful Party Lights", "Bright Stadium Lights", "Mysterious Street Lamps", "Soft Gallery Spotlights", "Dramatic Stage Lighting", "Glamorous Hollywood Lighting", "Neon City Lights", "Eerie Dungeon Torches", "Enchanting Forest Lanterns", "Majestic Cathedral Lighting", "Futuristic Spaceship Lights", "Mysterious Underwater Lights", "Eerie Ghost Town Lamps", "Enchanting Fairy Lights 매혹적인 요정 조명", "Majestic Northern Lights 신비로운 생물 발광", "Futuristic Holographic Lights 미래적인 호로그램 조명", "Mysterious Bioluminescence 으스스한 귀신 저택 조명", "Enchanting Crystal Cavern 매혹적인 수정 동굴"]], ["필름 효과", ["Soft Focus", "Warm Color Tone", "Gentle Grain 은은한 입자감", "Nostalgic Sepia", "Classic Black and White", "Dreamy Glow", "Faded Vintage Colors", "Retro Film Grain ", "Smooth Cinematic Motion 부드러운 영화적 움직임", "Soft Vignette 부드러운 비네팅", "Vivid Technicolor ", "Gritty Film Noir 거친 필름 느와르", "Stylized Anime Aesthetic", "Atmospheric Haze Effect 대기연무 효과", "Cinematic Anamorphic Flares 영화적인 아나모픽 렌즈 플레어", "Surreal Infrared Colors 초현실적인 적외선 색감", "Intense Color Grading 강렬한 색보정", "Dynamic Slow Motion ", "Dreamlike Double Exposure 꿈같은 이중 노출", "Psychedelic Kaleidoscope 사이키델릭한 만화경", "Glitchy Datamosh Effect 글리치한 데이터모쉬 효과", "Trippy Fractal patterns 환각적인 프랙탈 패턴", "Abstract Experimental Visuals 추상적인 실험적 비주얼", "Mind-Bending Optical Illusions 정신을 뒤흔드는 착시 효과"]]]], ["행동", [["포즈", ["Front View", "Half side view", "side view", "behind view", "standing", "seated", "reclining", "knee bend", "squatting", "crossed arms", "hands on hips", "leaning forward", "jump shot", "lying on side pose", "cross-legged sitting", "kneeling", "fist-on-shin", "hand on face", "leg-up, yoga pose", "arms in the air", "dynamic pose", "fashion model pose", "cosmetic model pose", "walking forward", "running pose"]], ["표정", ["Big Smile", "Happy Face", "Joyful Look", "Excited Expression", "Laughing Face", "Calm Smile", "Peaceful Face", "Relaxed Look", "Friendly Expression", "Kind Face", "Thinking faces", "Focused Look", "Serious Expression", "Calm Face", "Straight Face", "Concerned", "Troubled", "Desperate"]], ["움직임", ["Still", "Motionless", "Stationary", "Steady", "Unmoving", "Gentle Movement", "Slow Motion", "Drifting", "Swaying", "Gliding", "Flowing", "Fluid Motion", "Graceful Movement", "Smooth Transition", "Continuous Motion", "Lively Movement", "Energetic Motion", "Vibrant Activity", "Dynamic Flow", "Rhythmic Motion", "Fast-paced Action", "Rapid Movement", "Swift Motion", "High-speed Dynamics", "Whirlwind Activity"]], ["세련", ["Refined Elegance", "Polished Appearance", "Chic Style", "Classy Design", "Tasteful Aesthetics", "Stylish Presentation", "Fashionable Look", "Sleek Lines", "Glamorous Appearance", "Trendy Composition", "Posh Details", "Swanky Ambiance", "Dapper Aesthetics", "Cultured Presentation", "Upscale Design", "Ritzy Style", "Debonair Look", "Posh Appearance", "Modish Aesthetics", "Well-Groomed Visuals"]]]], ["인물", [["인종", ["Caucasian", "British", "French", "Hispanic", "Southeast Asian"]], ["옷", ["Basic T-shirt", "V-neck T-chart", "Sleevesless blouse", "Denim shirt", "hoodie", "Wide-leg pants", "Blazer", "Spacesuit", "Windbreaker", "School Uniform", "Bomber Jacket", "Trench Coat", "Varsity Jacket 야구잠바"]], ["눈", ["Monolid 무쌍커플", "Round eyes", "Upturned eyes 위로 올라간 눈", "Wide-set eyes 멀리 떨어진 눈", "Close-set eyes 서로 가까이 붙은", "Deep-set eyes 깊숙이 박힌", "Prominent 돌출된 눈", "Sharp gaze 날카로운 눈매", "Straight eyebrows 일자눈썹", "Thin arched eyebrows 아치형 눈썹"]], ["신체", ["Forehead", "pupils 눈동자", "thigh", "mole 점", "calf 종아리", "square chin 각진턱", "round chin 둥근턱", "pointed chin 뾰족한 턱", "receding chin 뒤로 물러난 턱", "eyelashes 속눈썹", "eyelid 눈매"]]]]];
@@ -157,74 +157,11 @@ function paint(el,str,query){
 }
 function topResults(){const y=$('nav').getBoundingClientRect().top-$('header').offsetHeight;if(y>0&&window.scrollY===0)return;window.scrollTo(0,Math.max(0,$('main').getBoundingClientRect().top+scrollY-$('header').offsetHeight-$('nav').offsetHeight-16))}
 
-const referenceSets = {
- '카메라 각도': ['눈높이','위에서 내려다보기','카메라 높이를 올리면 바닥과 물체 윗면이 차지하는 면적이 늘어납니다.'],
- '구도':['중앙 구도','삼분할 구도','같은 피사체를 중앙과 화면의 3분의 1 지점에 놓아 여백을 비교해 보세요.'],
- '조명':['부드러운 조명','측면광','광원의 방향에 따라 물체의 밝은 면과 그림자 윤곽이 달라집니다.'],
- '재질':['도자기','나무','같은 형태에 균일한 도자기 표면과 결이 있는 목재를 적용했습니다.'],
- '광택':['Matte · 무광','Glossy · 유광','유광 표면에는 광원이 작고 선명한 하이라이트로 나타납니다.'],
- '필름 효과':['컬러','흑백·필름 입자','같은 장면의 색을 제거하고 입자를 더하면 명암과 표면 질감이 두드러집니다.']
-};
-function renderPlate(canvas,topic,variant){
- const w=240,h=156,ctx=canvas.getContext('2d');
- canvas.width=w; canvas.height=h;
- const pixels=ctx.createImageData(w,h);
- const elevated=topic==='카메라 각도'&&variant;
- const angle=elevated ? .90 : .18, tilt=Math.sin(angle),forward=Math.cos(angle);
- const cameraY=.74+4.6*tilt,cameraZ=4.6*forward;
- const shift=topic==='구도'&&variant ? .45 : 0;
- const side=topic==='조명'&&variant;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const u=(x-w/2)/(h*1.35)+shift*.5,v=(h/2-y)/(h*1.35);
-  const length=Math.hypot(u,v,1);
-  const dx=u/length,dy=(-tilt+v*forward)/length,dz=(-forward-v*tilt)/length;
-  const floor=dy<0?-cameraY/dy:Infinity;
-  const oy=cameraY-.78,b=oy*dy+cameraZ*dz,disc=b*b-(oy*oy+cameraZ*cameraZ-.78*.78);
-  const sphere=disc>=0?-b-Math.sqrt(disc):Infinity;
-  let rgb;
-  if(sphere>0&&sphere<floor&&Number.isFinite(sphere)){
-   const nx=dx*sphere/.78,ny=(oy+dy*sphere)/.78,nz=(cameraZ+dz*sphere)/.78;
-   const lx=side?-.97:-.44,ly=side ? .20 : .76,lz=side ? .13 : .48;
-   const light=Math.max(0,nx*lx+ny*ly+nz*lz);
-   const glossy=topic==='광택'&&variant;
-   const spec=Math.pow(Math.max(0,-dx*(2*light*nx-lx)-dy*(2*light*ny-ly)-dz*(2*light*nz-lz)),glossy?60:15)*(glossy?225:8);
-   const wood=topic==='재질'&&variant;
-   const grain=wood?Math.sin(nx*70+4*Math.sin(ny*4)+nz*9)*.10:0;
-   rgb=(wood?[176,108,62]:[109,136,183]).map(n=>n*((side ? .18 : .38)+light*.82+grain)+spec);
-  }else if(Number.isFinite(floor)){
-   const fx=dx*floor,fz=cameraZ+dz*floor;
-   const shadow=Math.exp(-((fx-.26)**2+((fz+.15)*1.4)**2)*1.6);
-   rgb=[226,224,216].map(n=>n*(1-.32*shadow));
-  }else rgb=[220,225,232];
-  if(topic==='필름 효과'&&variant){
-   const grey=rgb[0]*.299+rgb[1]*.587+rgb[2]*.114;
-   const noise=Math.sin(x*127.1+y*311.7)*43758.5453;
-   rgb=Array(3).fill(grey+(noise-Math.floor(noise)-.5)*32);
-  }
-  const i=(y*w+x)*4;
-  for(let c=0;c<3;c++)pixels.data[i+c]=rgb[c];
-  pixels.data[i+3]=255;
- }
- ctx.putImageData(pixels,0,0);
-}
-function referenceGuide(topic='카메라 각도'){
- const body=openPanel('이미지 레퍼런스');
- const tabs=node('div','ref-tabs');body.append(tabs);
- for(const name of Object.keys(referenceSets))action(tabs,name,()=>referenceGuide(name),topic===name);
- const group=node('div','ref-pair');body.append(group);
- referenceSets[topic].slice(0,2).forEach((caption,i)=>{
-  const figure=node('figure'),canvas=node('canvas');
-  canvas.setAttribute('role','img');canvas.setAttribute('aria-label',caption+' 비교 예시');
-  figure.append(canvas,node('figcaption','',caption));group.append(figure);renderPlate(canvas,topic,i);
- });
- body.append(node('p','',referenceSets[topic][2]),node('p','note','같은 구체를 사용한 비교용 렌더링입니다.'));
-}
-
 const byId=new Map(all.flatMap(group=>group.items.map(item=>[item.id,{...item,group}])));
 function readSetting(key,fallback){try{return JSON.parse(localStorage.getItem('ik-'+key))??fallback}catch{return fallback}}
 function writeSetting(key,value){try{localStorage.setItem('ik-'+key,JSON.stringify(value))}catch{}}
 function readIds(key){const ids=readSetting(key,[]);return Array.isArray(ids)?[...new Set(ids.filter(id=>byId.has(id)))]:[]}
-let recentIds=readIds('recent').slice(0,10), promptIds=readIds('prompt'), recentView=false;
+let promptIds=readIds('prompt');
 let showKorean=readSetting('korean',true),alpha=readSetting('alpha',false);
 const panel=$('#panel');
 function node(tag,cls='',text=''){const el=document.createElement(tag);el.className=cls;el.textContent=text;return el}
@@ -238,31 +175,20 @@ $('#dismiss').onclick=()=>panel.close();
 panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}});
 function syncTools(){
  $('#korean').checked=showKorean;document.body.classList.toggle('hide-ko',!showKorean);
- $('#ordering').value=alpha?'alpha':'meaning';$('#recent').textContent='최근 복사 '+recentIds.length;
+ $('#ordering').value=alpha?'alpha':'meaning';
  $('#builder').textContent='내 프롬프트 '+promptIds.length;
 }
-function remember(id){
- recentIds=[id,...recentIds.filter(old=>old!==id)].slice(0,10);writeSetting('recent',recentIds);syncTools();
-}
-async function copyItem(id){if(await copy(byId.get(id).en)){remember(id);if(recentView)recentPanel()}}
+function copyItem(id){return copy(byId.get(id).en)}
 function togglePrompt(id){
  promptIds=promptIds.includes(id)?promptIds.filter(old=>old!==id):[...promptIds,id];
  writeSetting('prompt',promptIds);syncTools();render();
-}
-function recentPanel(){
- recentView=true;const body=openPanel('최근 복사한 단어');
- if(!recentIds.length)body.append(node('p','note','단어를 복사하면 최근 10개가 여기에 표시됩니다.'));
- for(const id of recentIds){
-  const item=byId.get(id),row=node('div','build-row');body.append(row);row.append(node('span','build-name',item.en));
-  action(row,'복사',()=>copyItem(id));action(row,promptIds.includes(id)?'빼기':'추가',()=>{togglePrompt(id);recentPanel()});
- }
 }
 function shiftPrompt(from,to){
  if(from===to||from<0||to<0||to>=promptIds.length)return;
  const moved=promptIds.splice(from,1)[0];promptIds.splice(to,0,moved);writeSetting('prompt',promptIds);builderPanel();
 }
 function builderPanel(){
- recentView=false;const body=openPanel('내 프롬프트');
+ const body=openPanel('내 프롬프트');
  if(!promptIds.length){body.append(node('p','note','단어 옆의 + 버튼으로 프롬프트에 추가하세요.'));return}
  promptIds.forEach((id,i)=>{
   const row=node('div','build-row');row.draggable=true;body.append(row);row.append(node('span','build-name',byId.get(id).en));
@@ -362,7 +288,7 @@ function detailsFor(item){
  return {description,example};
 }
 function detailPanel(id){
- recentView=false;const item=byId.get(id),group=item.group,{description,example}=detailsFor(item);
+ const item=byId.get(id),group=item.group,{description,example}=detailsFor(item);
  const body=openPanel(item.en);
  body.append(node('p','detail-path',[group.name,group.label,item.section].join(' / ')),
  node('p','',item.ko+' · '+description));
@@ -371,9 +297,7 @@ function detailPanel(id){
  action(controls,'영어 단어 복사',()=>copyItem(id));action(controls,'예시 복사',()=>copy(example));
  action(controls,promptIds.includes(id)?'프롬프트에서 빼기':'내 프롬프트에 추가',()=>{togglePrompt(id);detailPanel(id)});
 }
-panel.addEventListener('close',()=>{recentView=false});
-$('#recent').onclick=recentPanel;$('#builder').onclick=builderPanel;
-$('#references').onclick=()=>{recentView=false;referenceGuide()};
+$('#builder').onclick=builderPanel;
 $('#korean').onchange=e=>{showKorean=e.target.checked;writeSetting('korean',showKorean);syncTools()};
 $('#ordering').onchange=e=>{alpha=e.target.value==='alpha';writeSetting('alpha',alpha);render()};
 syncTools();
