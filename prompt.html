@@ -36,6 +36,18 @@ body.hide-ko .translation{display:none}
 .ref-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ref-pair figure{margin:0}.ref-pair canvas{width:100%;height:auto;border-radius:6px;display:block}.ref-pair figcaption{font-size:14px;margin:6px 0}
 .letter{color:var(--blue);font-weight:600;margin:14px 0 6px}
 @media(max-width:750px){.tools{align-items:flex-start;gap:8px}.browse-tools,.make-tools{gap:5px}.tools button,.tools label{font-size:13px}.dialog-head{flex-wrap:nowrap}.entry .mini{flex-basis:32px}}
+
+@media (hover: hover) and (pointer: fine) {
+  .entry > :is(.mini, .save) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .entry:hover > :is(.mini, .save),
+  .entry:has(:focus-visible) > :is(.mini, .save) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
 </style>
 <div class="wrap"><header><div class="brand"><span class="brand-name">PROMPT LIBRARY</span><span class="collection-counts"><span>7개 카테고리</span> · <span>35개 하위 분류</span> · <span>489개 용어</span></span></div><label class="find"><span id="lens" style="display:flex"></span><input id="q" type="search" aria-label="전체 용어 검색" placeholder="한글·영어 검색 (예: 몽환적인)"><kbd>/</kbd></label><button id="saved"></button></header>
 <div class="hero" lang="en"><h1>Image Keywords</h1><p class="intro">A curated collection of visual keywords for AI image generation.</p></div>
