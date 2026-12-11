@@ -59,7 +59,7 @@ const $=s=>document.querySelector(s),paths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7
 const wand=paths.push('M3 18 15 6l3 3L6 21z M12 9l3 3 M6 3v6 M3 6h6 M20 2v4 M18 4h4 M19 14v6 M16 17h6')-1;
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>';
 $('#lens').innerHTML=icon(7);
-let cat=0,sub=-1,list=false,fav=false,book=new Set(),timer;
+let cat=-1,sub=-1,list=false,fav=false,book=new Set(),timer;
 try{book=new Set(JSON.parse(localStorage.getItem('mj-library-v1')||'[]'))}catch{}
 const q=$('#q'),btn=(parent,html,action,on,label)=>{let b=document.createElement('button');b.innerHTML=html;b.onclick=action;if(on!=null){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(label)b.title=label,b.setAttribute('aria-label',label);parent.append(b);return b};
 const all=data.flatMap(([name,g],c)=>g.map(([label,ts],s)=>({name,label,c,s,items:ts.flatMap((text,i)=>{
