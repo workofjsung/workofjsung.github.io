@@ -116,6 +116,7 @@ const families=[
 all.forEach((g,i)=>{
  g.topic=topics[i];g.path=[g.name,g.label,...g.topic.split(' ')].map(norm);
  g.items.forEach(a=>{
+ a.t = a.t.replace(/^[a-z]/, first => first.toUpperCase());
  const [section,ko]=dict[a.id];const en=a.t.split(/\s+(?=[가-힣])/)[0];
  Object.assign(a,{section,ko,en,english:norm(en),korean:norm(ko),tags:families.filter(([,targets])=>targets.some(v=>norm(en).includes(v))).flatMap(([words])=>words)});
  });
