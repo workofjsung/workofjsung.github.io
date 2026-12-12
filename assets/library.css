@@ -79,3 +79,15 @@ mark { background:#e9ecff; color:#2837b7; border-radius:3px }
  #library > section { padding:9px 0 } #library h2 { font-size:23px }
 }
 @media(max-height:480px) { #library header,#categories,#library aside { position:static } }
+#library main[data-multi=true] { grid-template-columns:minmax(0,1fr) }
+#categories .astryx-tab-list { flex:1; min-width:0 }
+#categories [role=tab][aria-selected=true] { color:var(--blue) }
+#library article .astryx-list-item .astryx-stack button[aria-pressed=true] { color:var(--blue) }
+@media(max-width:750px) {
+ #library header { display:flex; flex-wrap:wrap }
+ #library header > :first-child { flex:1 1 auto; width:auto; min-width:0 }
+ #library header > :first-child .astryx-text { display:none }
+ #library header > :last-child { flex:none }
+ #library search { order:3; flex:1 0 100%; width:100% }
+ #library main[data-multi=true] { display:block }
+}

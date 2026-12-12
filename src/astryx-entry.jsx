@@ -4,6 +4,8 @@ import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Theme} from '@astryxdesign/core/theme';
 import {Button} from '@astryxdesign/core/Button';
+import {IconButton} from '@astryxdesign/core/IconButton';
+import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -93,7 +95,7 @@ function App() {
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); }
     catch { const area = document.createElement('textarea'); area.value = text; (dialog.current?.open ? dialog.current : document.body).append(area); area.select(); const ok = document.execCommand('copy'); area.remove(); if (!ok) { window.prompt('용어를 복사하세요', text); return; } }
-    setNotice('복사했습니다'); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(''), 1700);
+    setNotice(`복사됨 · ${text}`); clearTimeout(timer.current); timer.current = setTimeout(() => setNotice(''), 1700);
   }
   const sideOptions = multi ? sections.map(([name], i) => [i, name, count(groups.filter(g => g.c === i))]).filter(x => x[2]) : groups.map(g => [g.s, g.label, g.items.length]);
   const action = (label, onClick, props = {}) => <Button label={label} variant="ghost" size="sm" onClick={onClick} {...props} />;
@@ -121,24 +123,23 @@ function App() {
         <Text as="p" type="supporting">A curated collection of visual keywords for AI image generation.</Text>
       </VStack>
       <HStack id="categories" align="center">
-        <HStack as="nav" aria-label="카테고리">
-          {action('전체 보기', () => choose(-1), {'aria-pressed':category===-1 && !term && !favorites})}
-          {sections.map(([name], i) => <Button key={name} label={name} variant="ghost" size="sm" onClick={() => choose(i)}
-            aria-pressed={!multi && category===i} icon={<AppIcon index={i===6 ? 10 : i}/>}/>)}
-        </HStack>
+        <TabList aria-label="카테고리" value={!multi ? String(category) : '-1'} onChange={value => choose(Number(value))} overflow="scroll">
+          <Tab value="-1" label="전체 보기"/>
+          {sections.map(([name], i) => <Tab key={name} value={String(i)} label={name} icon={<AppIcon index={i===6 ? 10 : i}/>}/>)}
+        </TabList>
         <HStack role="group" aria-label="보기 설정" align="center" gap={1}>
           <CheckboxInput label="한국어 뜻" size="sm" value={showKorean} onChange={setShowKorean}/>
           <Selector label="정렬" size="sm" isLabelHidden value={alpha?'alpha':'meaning'} onChange={value => setAlpha(value==='alpha')}
             options={[{value:'meaning',label:'의미순'},{value:'alpha',label:'A–Z'}]}/>
         </HStack>
       </HStack>
-      <HStack as="main">
-        <VStack as="aside" aria-label="하위 분류" gap={0}>
+      <HStack as="main" data-multi={multi ? "true" : "false"}>
+        {!multi && <VStack as="aside" aria-label="하위 분류" gap={0}>
           <Text type="supporting">{multi?'카테고리':'하위 분류'}</Text>
           {[[-1,'전체',count(groups)], ...sideOptions].map(([value,name,n]) =>
             <Button key={value} label={`${name} ${n}`} variant="ghost" size="sm" aria-pressed={subcategory===value}
               endContent={<small>{n}</small>} onClick={() => setSubcategory(value)}>{name}</Button>)}
-        </VStack>
+        </VStack>}
         <article data-view={list?'list':'grid'} data-sort={alpha?'alpha':'meaning'}>
           <HStack align="center" gap={2}>
             <Heading level={2}>{title}<small>{count(filtered)}개</small></Heading>
@@ -176,9 +177,9 @@ function App() {
                         {showKorean && <Text type="supporting" lang="ko" display="block"><Highlight text={item.ko} query={term}/></Text>}
                       </Text>})}
                     endContent={<HStack align="center" gap={0}>
-                      {action('ⓘ', () => setPanel(item.id), {'aria-label':`${item.en} 설명과 사용 예시`})}
-                      {action(promptIds.includes(item.id)?'✓':'+', () => togglePrompt(item.id), {'aria-label':`${item.en} 프롬프트 추가 또는 제거`, 'aria-pressed':promptIds.includes(item.id)})}
-                      {action(`${item.en} 북마크`, () => toggleBook(item.id), {icon:<AppIcon index={6} filled={book.has(item.id)}/>, isIconOnly:true, 'aria-pressed':book.has(item.id)})}
+                      <IconButton label={`${item.en} 설명과 사용 예시`} icon={<Text type="inherit">ⓘ</Text>} variant="ghost" size="sm" onClick={() => setPanel(item.id)}/>
+                      <IconButton label={`${item.en} 프롬프트 추가 또는 제거`} icon={<Text type="inherit">{promptIds.includes(item.id)?'✓':'+'}</Text>} variant="ghost" size="sm" onClick={() => togglePrompt(item.id)} aria-pressed={promptIds.includes(item.id)}/>
+                      <IconButton label={`${item.en} 북마크`} icon={<AppIcon index={6} filled={book.has(item.id)}/>} variant="ghost" size="sm" onClick={() => toggleBook(item.id)} aria-pressed={book.has(item.id)}/>
                     </HStack>}
                   />;
                 })}</List>
