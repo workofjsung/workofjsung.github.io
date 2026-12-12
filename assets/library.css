@@ -91,3 +91,6 @@ mark { background:#e9ecff; color:#2837b7; border-radius:3px }
  #library search { order:3; flex:1 0 100%; width:100% }
  #library main[data-multi=true] { display:block }
 }
+
+#library #library-counts { margin-top:6px; font-size:13px; color:#717584 }
+@media(max-width:750px) { #category-counts { display:none } }

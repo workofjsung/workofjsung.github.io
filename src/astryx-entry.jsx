@@ -104,7 +104,7 @@ function App() {
   return <>
     <VStack id="library" gap={0}>
       <HStack as="header" align="center" gap={4}>
-        <HStack align="center" gap={2}><strong>PROMPT LIBRARY</strong><Text type="inherit">7개 카테고리 · 35개 하위 분류 · 489개 용어</Text></HStack>
+        <HStack align="center" gap={2}><strong>PROMPT LIBRARY</strong></HStack>
         <HStack as="search" align="center">
           <TextInput ref={input} id="q" type="search" label="전체 용어 검색" isLabelHidden value={query}
             placeholder="한글·영어 검색 (예: 몽환적인)" startIcon={<AppIcon index={7}/>}
@@ -121,6 +121,7 @@ function App() {
       <VStack as="section" lang="en" gap={0}>
         <Heading level={1}>Image Keywords</Heading>
         <Text as="p" type="supporting">A curated collection of visual keywords for AI image generation.</Text>
+        <Text as="p" type="supporting" id="library-counts" lang="en">489 keywords<Text type="inherit" id="category-counts"> · 7 categories · 35 subcategories</Text></Text>
       </VStack>
       <HStack id="categories" align="center">
         <TabList aria-label="카테고리" value={!multi ? String(category) : '-1'} onChange={value => choose(Number(value))} overflow="scroll">
