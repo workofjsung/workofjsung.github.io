@@ -10,8 +10,9 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {HStack} from '@astryxdesign/core/HStack';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
-import {Selector} from '@astryxdesign/core/Selector';
+import {Popover} from '@astryxdesign/core/Popover';
+import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
+import {Switch} from '@astryxdesign/core/Switch';
 import {Dialog} from '@astryxdesign/core/Dialog';
 import {AppIcon} from './icons.jsx';
 import {List, ListItem} from '@astryxdesign/core/List';
@@ -56,7 +57,8 @@ function App() {
   });
   const [showKorean, setShowKorean] = useState(() => read('ik-korean', true));
   const [alpha, setAlpha] = useState(() => read('ik-alpha', false));
-  const [list, setList] = useState(false);
+  const [list, setList] = useState(() => read('ik-list', false));
+  useEffect(() => { save('ik-list', list); }, [list]);
   const [panel, setPanel] = useState(null);
   const [notice, setNotice] = useState('');
   const dialog = useRef(null), input = useRef(null), dragged = useRef(null), timer = useRef(null);
@@ -81,7 +83,7 @@ function App() {
   useEffect(() => { save('ik-alpha', alpha); }, [alpha]);
   useEffect(() => { save('ik-prompt', promptIds); }, [promptIds]);
   useEffect(() => {
-    const handler = event => { if (document.querySelector('dialog[open]')) return; if (event.key === '/' && document.activeElement !== input.current) { event.preventDefault(); input.current.focus(); } if (event.key === 'Escape') { setQuery(''); setSubcategory(-1); input.current.blur(); } };
+    const handler = event => { if (document.querySelector('dialog[open], [aria-haspopup="dialog"][aria-expanded="true"]')) return; if (event.key === '/' && document.activeElement !== input.current) { event.preventDefault(); input.current.focus(); } if (event.key === 'Escape') { setQuery(''); setSubcategory(-1); input.current.blur(); } };
     document.addEventListener('keydown', handler); return () => document.removeEventListener('keydown', handler);
   }, []);
   useEffect(() => {
@@ -119,8 +121,7 @@ function App() {
         </HStack>
       </HStack>
       <VStack as="section" lang="en" gap={0}>
-        <Heading level={1}>Image Keywords</Heading>
-        <Text as="p" type="supporting">A curated collection of visual keywords for AI image generation.</Text>
+        <Heading level={1}>Visual Keywords for AI Image Generation</Heading>
         <Text as="p" type="supporting" id="library-counts" lang="en">489 keywords<Text type="inherit" id="category-counts"> · 7 categories · 35 subcategories</Text></Text>
       </VStack>
       <HStack id="categories" align="center">
@@ -128,15 +129,30 @@ function App() {
           <Tab value="-1" label="전체 보기"/>
           {sections.map(([name], i) => <Tab key={name} value={String(i)} label={name} icon={<AppIcon index={i===6 ? 10 : i}/>}/>)}
         </TabList>
-        <HStack role="group" aria-label="보기 설정" align="center" gap={1}>
-          <CheckboxInput label="한국어 뜻" size="sm" value={showKorean} onChange={setShowKorean}/>
-          <Selector label="정렬" size="sm" isLabelHidden value={alpha?'alpha':'meaning'} onChange={value => setAlpha(value==='alpha')}
-            options={[{value:'meaning',label:'의미순'},{value:'alpha',label:'A–Z'}]}/>
-        </HStack>
+        <Popover label="보기 설정" alignment="end" width="18rem" closeButtonLabel="보기 설정 닫기" content={
+          <VStack gap={3}>
+            <HStack align="center" justify="between" gap={2}>
+              <Text>보기 방식</Text>
+              <SegmentedControl label="보기 방식" size="sm" value={list?'list':'grid'} onChange={value => setList(value==='list')}>
+                <SegmentedControlItem label="격자" value="grid" icon={<AppIcon index={0}/>}/>
+                <SegmentedControlItem label="목록" value="list" icon={<AppIcon index={8}/>}/>
+              </SegmentedControl>
+            </HStack>
+            <HStack align="center" justify="between" gap={2}>
+              <Text>정렬</Text>
+              <SegmentedControl label="정렬" size="sm" value={alpha?'alpha':'meaning'} onChange={value => setAlpha(value==='alpha')}>
+                <SegmentedControlItem label="의미별" value="meaning"/>
+                <SegmentedControlItem label="알파벳순" value="alpha"/>
+              </SegmentedControl>
+            </HStack>
+            <Switch label="한국어 뜻" value={showKorean} onChange={setShowKorean} width="100%" labelPosition="start" labelSpacing="spread"/>
+          </VStack>
+        }>
+          <Button label="보기 설정" icon={<AppIcon index={12}/>} variant="ghost" size="sm"/>
+        </Popover>
       </HStack>
       <HStack as="main" data-multi={multi ? "true" : "false"}>
         {!multi && <VStack as="aside" aria-label="하위 분류" gap={0}>
-          <Text type="supporting">{multi?'카테고리':'하위 분류'}</Text>
           {[[-1,'전체',count(groups)], ...sideOptions].map(([value,name,n]) =>
             <Button key={value} label={`${name} ${n}`} variant="ghost" size="sm" aria-pressed={subcategory===value}
               endContent={<small>{n}</small>} onClick={() => setSubcategory(value)}>{name}</Button>)}
@@ -145,10 +161,6 @@ function App() {
           <HStack align="center" gap={2}>
             <Heading level={2}>{title}<small>{count(filtered)}개</small></Heading>
             <Text type="supporting">용어를 클릭하면 복사됩니다</Text>
-            <HStack role="group" aria-label="보기 방식" gap={0}>
-              {action('그리드 보기', () => setList(false), {'aria-pressed':!list, icon:<AppIcon index={0}/>, isIconOnly:true})}
-              {action('목록 보기', () => setList(true), {'aria-pressed':list, icon:<AppIcon index={8}/>, isIconOnly:true})}
-            </HStack>
           </HStack>
           {!filtered.length && <VStack align="start">
             <Text>{term?'검색 결과가 없습니다. 다른 용어를 입력해 보세요.':'저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.'}</Text>

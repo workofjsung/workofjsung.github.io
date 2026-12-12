@@ -15,7 +15,7 @@ kbd { background:white; border:1px solid var(--line); border-radius:5px; padding
 #library header button { white-space:nowrap; font-weight:550 }
 #library header b { background:#f1f2f6; padding:2px 8px; border-radius:6px; font-size:13px; font-weight:500 }
 #library > section { padding:18px 0 12px }
-#library h1 { font-size:clamp(28px,3.2vw,48px); line-height:1.1; letter-spacing:-.06em; margin:0 0 10px }
+#library h1 { color:black; font-size:clamp(1.5rem,3vw,2.25rem); line-height:1.2; letter-spacing:-.035em; text-wrap:balance; margin:0 }
 #library > section p { margin:0; color:#606579; font-size:14px }
 #categories { top:var(--hh,76px); z-index:4; gap:14px; border-bottom:1px solid var(--line) }
 #categories nav { flex:1; gap:clamp(14px,1.6vw,26px); overflow:auto; scrollbar-width:none; min-width:0 }
@@ -30,9 +30,7 @@ kbd { background:white; border:1px solid var(--line); border-radius:5px; padding
 #library article { min-width:0 }
 #library article > .astryx-stack:first-child { margin-bottom:25px }
 #library article > .astryx-stack:first-child > .astryx-text { margin-left:auto }
-#library article [aria-label="보기 방식"] { margin-left:auto; background:#f3f4f8; padding:3px; border-radius:9px }
-#library article [aria-label="보기 방식"] button { width:35px; height:31px; padding:0 }
-#library article [aria-label="보기 방식"] button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #19234920 }
+#categories > nav + div { flex:none; white-space:nowrap }
 #library h2,#library h3 { margin:0; letter-spacing:-.035em }
 #library h2 { font-size:28px } #library h3 { font-size:19px }
 #library h2 small { font:400 14px sans-serif; margin-left:10px; color:#737687 }
