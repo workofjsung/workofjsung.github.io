@@ -122,7 +122,7 @@ function App() {
       </HStack>
       <VStack as="section" lang="en" gap={0}>
         <Heading level={1}>Visual Keywords for AI Image Generation</Heading>
-        <Text as="p" type="supporting" id="library-counts" lang="en">489 keywords<Text type="inherit" id="category-counts"> · 7 categories · 35 subcategories</Text></Text>
+        <Text as="p" type="supporting" id="library-counts" lang="en">585 keywords<Text type="inherit" id="category-counts"> · 7 categories · 40 subcategories</Text></Text>
       </VStack>
       <HStack id="categories" align="center">
         <TabList aria-label="카테고리" value={!multi ? String(category) : '-1'} onChange={value => choose(Number(value))} overflow="scroll">
