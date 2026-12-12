@@ -62,19 +62,21 @@ all.forEach((g,i)=>{
 });
 // Keep the original IDs and search aliases when moving groups between categories.
 const sections=[
- ['스타일·배경',[[8,'표현 스타일'],[0,'작가·스튜디오'],[2,'색상·배색'],[11,'분위기'],[3,'장소·배경']]],
- ['카메라·구도',[[5,'촬영 유형'],[13],[7,'시점·화각'],[12],[14],[15],[16],[9,'필름 종류']]],
- ['재질',[[19],[20],[21],[22]]],
- ['광원 효과',[[10,'기본 조명'],[23],[24],[25],[26]]],
- ['행동',[[27],[1,'기본 감정'],[28],[29],[30]]],
  ['인물',[[6,'성별·연령'],[4,'지역·민족 배경'],[31],[32],[33],[34]]],
- ['연출 지시어',[[17,'장식·디테일'],[18,'강조·스타일 참조']]]
+ ['행동',[[27],[1,'기본 감정'],[28],[29]]],
+ ['스타일·배경',[[8,'표현 스타일'],[0,'작가·스튜디오'],[2,'색상·배색'],[11,'분위기'],[30],[3,'장소·배경']]],
+ ['연출 지시어',[[17,'장식·디테일'],[18,'강조·스타일 참조']]],
+ ['재질',[[19],[24],[20],[21],[22]]],
+ ['광원 효과',[[10,'기본 조명'],[23],[25]]],
+ ['카메라·구도',[[5,'촬영 유형'],[13],[7,'시점·화각'],[12],[14],[15],[16],[9,'필름 종류'],[26]]]
 ];
+// Guides follow the original group order, independent of the displayed order.
+const guideOrder=[8,0,2,11,3,5,13,7,12,14,15,16,9,19,20,21,22,10,23,24,25,26,27,1,28,29,30,6,4,31,32,33,34,17,18];
 const originalGroups=all.slice();
 all.length=0;
 sections.forEach(([name,refs],c)=>refs.forEach(([idx,title],s)=>{
  const group=originalGroups[idx],label=title||group.label.trim();
- all.push({...group,name,label,c,s,path:[...group.path.filter(x=>x!=="카메라/명령"),norm(name),norm(label)]});
+ all.push({...group,name,label,c,s,guideIndex:guideOrder.indexOf(idx),path:[...group.path.filter(x=>x!=="카메라/명령"),norm(name),norm(label)]});
 }));
 function rank(a,g,v){
  if(!v)return 1;
@@ -165,11 +167,11 @@ const extraDescriptions={
  'Dutch Angle':'카메라를 옆으로 기울여 수평선을 비스듬히 배치하고 불안정한 인상을 줍니다.'
 };
 function detailsFor(item){
- const group=item.group,guide=uses[all.indexOf(group)];
+ const group=item.group,guide=uses[group.guideIndex];
  const description=extraDescriptions[item.en]||guide[0];
  let example=guide[1]+', '+item.en;
  if(group.label==='상대위치')example='a red vase '+item.en+' blue ceramic bowls';
- if(group.c===6)example=guide[1]+', '+item.en+' floral motifs';
+ if(group.name==='연출 지시어')example=guide[1]+', '+item.en+' floral motifs';
  return {description,example};
 }
 export {all, sections, byId, book, norm, rank, detailsFor};

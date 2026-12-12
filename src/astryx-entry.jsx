@@ -127,7 +127,7 @@ function App() {
       <HStack id="categories" align="center">
         <TabList aria-label="카테고리" value={!multi ? String(category) : '-1'} onChange={value => choose(Number(value))} overflow="scroll">
           <Tab value="-1" label="전체 보기"/>
-          {sections.map(([name], i) => <Tab key={name} value={String(i)} label={name} icon={<AppIcon index={i===6 ? 10 : i}/>}/>)}
+          {sections.map(([name], i) => <Tab key={name} value={String(i)} label={name} icon={<AppIcon index={[5,4,0,10,2,3,1][i]}/>}/>)}
         </TabList>
         <Popover label="보기 설정" alignment="end" width="18rem" closeButtonLabel="보기 설정 닫기" content={
           <VStack gap={3}>
