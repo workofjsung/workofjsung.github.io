@@ -1,0 +1,14 @@
+{
+  "scripts": {
+    "build:astryx": "esbuild src/astryx-entry.jsx --bundle --minify --format=esm --outfile=assets/astryx/app.js --loader:.woff2=file --loader:.woff=file"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "^0.7.23",
+    "@astryxdesign/core": "^0.7.23",
+    "@astryxdesign/theme-neutral": "^0.7.23",
+    "@stylexjs/stylex": "^0.19.2",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
