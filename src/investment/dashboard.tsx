@@ -61,12 +61,15 @@ function Figures({rows}){
     {rows.map(row=><Card key={row[0]} padding={5}><Figure row={row}/></Card>)}
   </Grid>
 }
-function Records({title,head,rows,note=null,action=null}){
+function Records({title,head,rows,note=null,action=null,compact=false}){
   const small=useMediaQuery('(max-width: 70rem)');
-  const columns=head.map((header,i)=>({key:'v'+i,header,width:proportional(i?1:1.25),align:i?'end':'start'}));
+  const columns=head.map((header,i)=>({
+    key:'v'+i,header,align:i?'end':'start',
+    width:compact?(i===head.length-1?proportional(1.7):undefined):proportional(i?1:1.25)
+  }));
   const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
   return <VStack gap={4}><Title action={action}>{title}</Title>
-    {small?<VStack gap={4}>{rows.map(([name,...values],index)=><VStack key={index} gap={2}><Divider/>
+    {small&&!compact?<VStack gap={4}>{rows.map(([name,...values],index)=><VStack key={index} gap={2}><Divider/>
       <Text weight="semibold" type="large">{name}</Text>
       {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight="medium">{v}</Text></Row>)}
     </VStack>)}</VStack>:<Table aria-label={title} data={data} columns={columns} idKey="id" density="balanced" dividers="rows" hasHover/>}
@@ -129,15 +132,13 @@ function AnnualChart({d,yr,setYear}){
   </VStack></Card>
 }
 function Commissions({d,yr}){
-  const year=d.years[yr]?.y;
-  const entries=(d.commissions??d.pl.map((row,i)=>({year:d.years[i].y,amount:row[2],blank:false})))
-    .filter(c=>!year||c.year===year).sort((a,b)=>b.year-a.year);
-  const total=sum(entries.map(c=>c.amount));
+  const years=revenueSeries(d,'KRW').filter((_,i)=>yr==='all'||i===yr).reverse();
+  const entries=d.commissions?.filter(c=>yr==='all'||c.year===d.years[yr].y);
+  const total=sum(years.map(r=>r.external));
   const action=<Text size="2xl" weight="semibold">{krw(total)}</Text>;
-  if(!entries.length)return <VStack gap={2}><Title action={action}>외주</Title>{sub('해당 연도에 기록된 외주가 없습니다.')}</VStack>;
-  return <Records title="외주" action={action} head={['연도','구분','금액 · KRW']}
-    rows={entries.map(c=>[String(c.year)+'년','외주',krw(c.amount)])}
-    note={!d.commissions?'연도별 합계 기준입니다.':
+  return <Records title="외주" action={action} compact head={['연도','건수','합계']}
+    rows={years.map(({year,external})=>[year+'년',entries?amount(entries.filter(c=>c.year===year).length):'—',krw(external)])}
+    note={!entries?'연도별 합계만 있는 파일입니다.':
       'Annual R 기준 · '+entries.length+'건'+(entries.some(c=>c.blank)?' · 금액이 비어 있는 항목은 0원으로 계산했습니다.':'')}/>
 }
 function Overview({d,yr,setYear,go}){
