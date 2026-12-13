@@ -11,7 +11,7 @@ import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {AppShell} from '@astryxdesign/core/AppShell';
 import {SideNav,SideNavHeading,SideNavSection,SideNavItem} from '@astryxdesign/core/SideNav';
 import {Layout,LayoutContent,LayoutFooter} from '@astryxdesign/core/Layout';
-import {HStack,VStack} from '@astryxdesign/core/Stack';
+import {HStack,VStack,StackItem} from '@astryxdesign/core/Stack';
 import {Card} from '@astryxdesign/core/Card';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Text,Heading} from '@astryxdesign/core/Text';
@@ -27,7 +27,7 @@ import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {List,ListItem} from '@astryxdesign/core/List';
-import {periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+import {revenueSeries,periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
 
 const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
 const source=new URLSearchParams(location.search).get('source');
@@ -61,11 +61,11 @@ function Figures({rows}){
     {rows.map(row=><Card key={row[0]} padding={5}><Figure row={row}/></Card>)}
   </Grid>
 }
-function Records({title,head,rows,note=null}){
+function Records({title,head,rows,note=null,action=null}){
   const small=useMediaQuery('(max-width: 70rem)');
   const columns=head.map((header,i)=>({key:'v'+i,header,width:proportional(i?1:1.25),align:i?'end':'start'}));
   const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
-  return <VStack gap={4}><Title>{title}</Title>
+  return <VStack gap={4}><Title action={action}>{title}</Title>
     {small?<VStack gap={4}>{rows.map(([name,...values],index)=><VStack key={index} gap={2}><Divider/>
       <Text weight="semibold" type="large">{name}</Text>
       {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight="medium">{v}</Text></Row>)}
@@ -78,42 +78,67 @@ function Notice({title,body,go}){
     <VStack gap={1}><HStack align="center" gap={2}><Icon icon="info" color="secondary"/><Text weight="semibold">{title}</Text></HStack>
     {sub(body)}</VStack>{go&&<Button label="근거 보기" size="sm" onClick={()=>go(4)}/>}</Row></Card>
 }
+const orange='var(--color-data-categorical-orange)';
+function Legend({color,label,value}){
+  return <HStack gap={1} align="center">
+    <svg width="0.75rem" height="0.75rem" viewBox="0 0 12 12" aria-hidden="true">
+      <rect width="12" height="12" rx="3" fill={color}/>
+    </svg>
+    <Text type="supporting">{label}</Text>
+    <Text type="supporting" weight="semibold">{value}</Text>
+  </HStack>
+}
 function AnnualChart({d,yr,setYear}){
-  const narrow=useMediaQuery("(max-width: 24rem)");
-  const values=d.years.map(r=>sum(r.rev)), max=Math.max(...values,1);
+  const [currency,setCurrency]=useState('KRW');
+  const won=currency==='KRW',format=won?krw:usd;
+  const series=revenueSeries(d,currency);
+  const max=Math.max(...series.map(r=>r.total),1);
+  const selected=yr==='all'?series:[series[yr]];
+  const width=amount=>100*amount/max;
+  const period=yr==='all'?'전체':series[yr].year+'년';
   return <Card padding={5}><VStack gap={4}>
-    <Title action={sub('USD')}>연도별 스톡 매출</Title>
-    <Grid columns={5} gap={1}>
-      {values.map((v,i)=><VStack align="center" justify="end" gap={2} key={i}>
-        <Text size="xsm" weight="semibold">{narrow?v.toFixed(2):n(v,2)}</Text>
-        <svg width="84%" height="9rem" viewBox="0 0 60 145" preserveAspectRatio="none" aria-hidden="true"
-          style={{cursor:'pointer'}} onClick={()=>setYear(i)}>
-          {i===4&&<defs><pattern id="partial" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
-            <rect width="7" height="7" fill="var(--color-data-orange-1)"/><rect width="3.5" height="7" fill="var(--color-data-categorical-orange)"/>
-          </pattern></defs>}
-          <rect width="60" height="145" rx="4" fill="var(--color-data-gray-1)" opacity=".4"/>
-          <rect width="60" rx="4" y={145-145*v/max} height={145*v/max} fill={i===4?'url(#partial)':blue} opacity={i===yr||i===4?1:0.52}/>
-        </svg>
-        <Button size="sm" variant={i===yr?'primary':'ghost'} aria-pressed={i===yr} label={String(d.years[i].y)} onClick={()=>setYear(i)}>{narrow?'’'+String(d.years[i].y).slice(-2):String(d.years[i].y)}</Button>
-      </VStack>)}
-    </Grid>
-    {sub('연도를 선택해 실적을 비교하세요. 빗금은 부분 집계입니다.')}
+    <Title action={<SegmentedControl size="sm" label="매출 통화" value={currency} onChange={setCurrency}>
+      <SegmentedControlItem label="KRW" value="KRW"/>
+      <SegmentedControlItem label="USD" value="USD"/>
+    </SegmentedControl>}>연도별 매출</Title>
+    <HStack gap={3} wrap="wrap" align="center" aria-live="polite">
+      {sub(period)}
+      <Legend color={blue} label="스톡" value={format(sum(selected.map(r=>r.stock)))}/>
+      {won&&<Legend color={orange} label="외주" value={krw(sum(selected.map(r=>r.external)))}/>}
+    </HStack>
+    <VStack gap={2}>
+      {series.map(({year,stock,external,total},i)=>{
+        const description=year+'년 스톡 '+format(stock)+(won?' · 외주 '+krw(external):'')+' · 합계 '+format(total);
+        return <HStack key={year} gap={2} align="center">
+          <StackItem size="static"><Button label={String(year)} tooltip={description} size="sm" variant={i===yr?'primary':'ghost'}
+            aria-pressed={i===yr} onClick={()=>setYear(i)}/></StackItem>
+          <StackItem size="fill">
+            <svg width="100%" height="1.15rem" viewBox="0 0 100 16" preserveAspectRatio="none" role="img"
+              aria-label={description} style={{cursor:'pointer',display:'block'}} onClick={()=>setYear(i)}>
+              <title>{description}</title>
+              <rect width="100" height="16" rx="2" fill="var(--color-data-gray-1)"/>
+              <rect width={width(stock)} height="16" fill={blue}/>
+              {won&&<rect x={width(stock)} width={width(external)} height="16" fill={orange}/>}
+            </svg>
+          </StackItem>
+          <StackItem size="static"><VStack width="5.5rem" align="end"><Text size="sm" weight="semibold">{format(total)}</Text></VStack></StackItem>
+        </HStack>
+      })}
+    </VStack>
+    {sub(won?(d.hasIncome?'원화 장부 기준입니다. 2026년은 부분 집계입니다.':'2026년 원화 수입은 미입력으로 0원입니다. USD에서 스톡 매출을 확인할 수 있습니다.'):'플랫폼에 기록된 스톡 매출입니다. 2026년은 부분 집계입니다.')}
   </VStack></Card>
 }
 function Commissions({d,yr}){
   const year=d.years[yr]?.y;
-  const entries=(d.commissions??d.pl.map((row,i)=>({year:d.years[i].y,title:'연간 합계',amount:row[2],blank:false})))
+  const entries=(d.commissions??d.pl.map((row,i)=>({year:d.years[i].y,amount:row[2],blank:false})))
     .filter(c=>!year||c.year===year).sort((a,b)=>b.year-a.year);
   const total=sum(entries.map(c=>c.amount));
-  const period=year?year+'년':'전체 기간';
-  return <VStack gap={4}>
-    <Title action={<Text size="2xl" weight="semibold">{krw(total)}</Text>}>{period} 외주 매출</Title>
-    {entries.length?<Records title="외주 내역" head={['연도','프로젝트','금액 · KRW']}
-      rows={entries.map(c=>[String(c.year)+'년',c.title,krw(c.amount)])}
-      note={!d.commissions?'이전 집계 파일에는 연간 합계만 있습니다. 내 시트를 열면 프로젝트별로 볼 수 있습니다.':
-        'Annual R 기준 · '+entries.length+'건'+(entries.some(c=>c.blank)?' · 금액이 비어 있는 항목은 0원으로 계산했습니다.':'')}/>:
-      sub('해당 연도에 기록된 외주 내역이 없습니다.')}
-  </VStack>
+  const action=<Text size="2xl" weight="semibold">{krw(total)}</Text>;
+  if(!entries.length)return <VStack gap={2}><Title action={action}>외주</Title>{sub('해당 연도에 기록된 외주가 없습니다.')}</VStack>;
+  return <Records title="외주" action={action} head={['연도','구분','금액 · KRW']}
+    rows={entries.map(c=>[String(c.year)+'년','외주',krw(c.amount)])}
+    note={!d.commissions?'연도별 합계 기준입니다.':
+      'Annual R 기준 · '+entries.length+'건'+(entries.some(c=>c.blank)?' · 금액이 비어 있는 항목은 0원으로 계산했습니다.':'')}/>
 }
 function Overview({d,yr,setYear,go}){
   const all=yr==='all';
@@ -129,7 +154,7 @@ function Overview({d,yr,setYear,go}){
     <Grid columns={{minWidth:350,max:2,repeat:'fit'}} gap={4}>
       <AnnualChart {...{d,yr,setYear}}/>
       <Card padding={5}><VStack gap={5}>
-        <Title action={<Button label="상세 보기" size="sm" onClick={()=>go(1)}/>}>{all?'전체 기간':r.y+'년'} 매출 비중</Title>
+        <Title action={<Button label="상세 보기" size="sm" onClick={()=>go(1)}/>}>{all?'전체 기간':r.y+'년'} 스톡 매출 비중</Title>
         {ranked.map(({name,v})=><VStack key={name} gap={2}>
           <Row><Text weight="medium">{name}</Text><HStack gap={2} align="center"><Text weight="semibold">{usd(v)}</Text>{sub(pct(div(v,t)))}</HStack></Row>
           <ProgressBar label={name+' 매출 비중'} value={v} max={t||1} isLabelHidden/>

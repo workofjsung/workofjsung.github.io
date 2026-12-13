@@ -17,8 +17,8 @@ function normalize(data){
     }
     return result;
   });
-  const commissions=data.commissions?.map(c=>({...c,amount:zero(c.amount),blank:!!c.blank||blank(c.amount)}));
-  return {...data,commissions,years,blanks,count:data.count.map(zero),pl:data.pl.map(row=>row.map(zero)),
+  const commissions=data.commissions?.map(c=>({year:c.year,amount:zero(c.amount),blank:!!c.blank||blank(c.amount)}));
+  return {...data,commissions,years,blanks,currentStock:zero(data.currentStock??0),count:data.count.map(zero),pl:data.pl.map(row=>row.map(zero)),
     goals:data.goals.map(zero),current:zero(data.current),expense:zero(data.expense)};
 }
 export const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -35,10 +35,10 @@ export function validate(data){
   const units=x=>num(x)&&Number.isInteger(x);
   if(!many(d.years,5,(r,i)=>r.y===2022+i&&many(r.rev,4,num)&&many(r.up,4,units)&&many(r.down,4,units))||
     !many(d.pl,4,(r,i)=>Array.isArray(r)&&r[0]===accountingPeriods[i]&&many(r.slice(1),3,num))||
-    !many(d.goals,3,num)||!many(d.count,4,units)||!num(d.current)||!num(d.expense)||
+    !many(d.goals,3,num)||!many(d.count,4,units)||!num(d.currentStock)||!num(d.current)||!num(d.expense)||
     !many(d.months,2,x=>x===null||(units(x)&&x>=1&&x<=12))||typeof d.hasIncome!=='boolean'||!Number.isFinite(Date.parse(d.date))) throw Error('Invalid Investment dataset');
   if(d.commissions){
-    const valid=d.commissions.every(c=>d.years.some(r=>r.y===c.year)&&typeof c.title==='string'&&c.title.trim()&&num(c.amount));
+    const valid=d.commissions.every(c=>d.years.some(r=>r.y===c.year)&&num(c.amount));
     if(!valid||!d.pl.every((row,i)=>sum(d.commissions.filter(c=>c.year===d.years[i].y).map(c=>c.amount))===row[2]))
       throw Error('Invalid commission detail');
   }
@@ -47,6 +47,14 @@ export function validate(data){
 export function periodTotals(years){
   const totals=key=>names.map((_,i)=>sum(years.map(r=>r[key][i])));
   return {rev:totals('rev'),up:totals('up'),down:totals('down')};
+}
+// KRW is the recorded ledger amount. USD is platform revenue and is never added to KRW.
+export function revenueSeries(d,mode){
+  return d.years.map((r,i)=>{
+    const stock=mode==='USD'?sum(r.rev):(d.pl[i]?.[1]??d.currentStock);
+    const external=mode==='USD'?0:(d.pl[i]?.[2]??sum((d.commissions??[]).filter(c=>c.year===r.y).map(c=>c.amount)));
+    return {year:r.y,stock,external,total:stock+external};
+  });
 }
 export function profit(d,override){
   const [stock,other,cost]=[1,2,3].map(i=>sum(d.pl.map(r=>r[i])));
