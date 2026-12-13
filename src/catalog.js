@@ -48,10 +48,6 @@ export const catalog = [
         ["0-4-0-1", "Latin American", "라틴아메리카계", "라틴아메리카와 관련된 인물의 문화적 배경을 나타냅니다.", "an environmental portrait, Latin American"],
         ["0-4-3", "Indigenous", "원주민", "원주민 정체성을 나타냅니다. 특정 공동체를 묘사한다면 그 이름을 함께 적습니다.", "an environmental portrait, Indigenous"],
       ]],
-      ["국적", [
-        ["5-0-1", "British", "영국인", "영국 국적이나 영국과의 문화적 연관성을 나타냅니다.", "a documentary portrait, British"],
-        ["5-0-2", "French", "프랑스인", "프랑스 국적이나 프랑스와의 문화적 연관성을 나타냅니다.", "a documentary portrait, French"],
-      ]],
       ["문화적 배경", [
         ["5-0-3", "Hispanic", "히스패닉계", "스페인어권의 문화적 배경을 나타냅니다.", "a documentary portrait, Hispanic"],
       ]],
