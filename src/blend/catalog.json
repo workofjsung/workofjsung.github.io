@@ -1,0 +1,1526 @@
+[
+  {
+    "en": "Space Type",
+    "ko": "공간 유형",
+    "terms": [
+      [
+        "Living room",
+        "거실"
+      ],
+      [
+        "Kitchen",
+        "주방"
+      ],
+      [
+        "Dining room",
+        "다이닝룸"
+      ],
+      [
+        "Master bedroom",
+        "안방"
+      ],
+      [
+        "Guest bedroom",
+        "게스트룸"
+      ],
+      [
+        "Bathroom",
+        "욕실"
+      ],
+      [
+        "Powder room",
+        "파우더룸"
+      ],
+      [
+        "Laundry room",
+        "세탁실"
+      ],
+      [
+        "Utility room",
+        "다용도실"
+      ],
+      [
+        "Walk-in closet",
+        "드레스룸"
+      ],
+      [
+        "Home office",
+        "홈 오피스"
+      ],
+      [
+        "Entryway",
+        "현관"
+      ],
+      [
+        "Foyer",
+        "입구 홀"
+      ],
+      [
+        "Hallway",
+        "복도"
+      ],
+      [
+        "Pantry",
+        "식료품 수납 공간"
+      ],
+      [
+        "Loft",
+        "복층형 공간"
+      ],
+      [
+        "Courtyard",
+        "중정"
+      ],
+      [
+        "Terrace",
+        "테라스"
+      ],
+      [
+        "Open-plan living space",
+        "개방형 통합 생활 공간"
+      ],
+      [
+        "Studio apartment",
+        "원룸형 주거 공간"
+      ]
+    ]
+  },
+  {
+    "en": "Interior Style",
+    "ko": "인테리어 스타일",
+    "terms": [
+      [
+        "Scandinavian",
+        "북유럽 스타일"
+      ],
+      [
+        "Japandi",
+        "일본과 북유럽 스타일의 결합"
+      ],
+      [
+        "Wabi-sabi",
+        "불완전함과 자연스러움"
+      ],
+      [
+        "Mid-century Modern",
+        "20세기 중반 모던 디자인"
+      ],
+      [
+        "Warm Minimalism",
+        "따뜻한 미니멀리즘"
+      ],
+      [
+        "Brutalism",
+        "거친 소재와 구조적 조형미"
+      ],
+      [
+        "Contemporary",
+        "현대적인 인테리어"
+      ],
+      [
+        "Mediterranean",
+        "지중해 스타일"
+      ],
+      [
+        "Organic Modern",
+        "유기적인 형태의 모던 디자인"
+      ],
+      [
+        "Industrial",
+        "산업적 소재와 노출 구조"
+      ],
+      [
+        "Bauhaus",
+        "기능주의와 기하학적 조형"
+      ],
+      [
+        "Quiet Luxury",
+        "절제된 고급스러움"
+      ]
+    ]
+  },
+  {
+    "en": "Spatial Layout",
+    "ko": "공간 구조 및 레이아웃",
+    "terms": [
+      [
+        "Open-plan layout",
+        "개방형 공간 구성"
+      ],
+      [
+        "Floor plan",
+        "평면도"
+      ],
+      [
+        "Spatial zoning",
+        "기능별 공간 구획"
+      ],
+      [
+        "Circulation flow",
+        "공간 내 이동 동선"
+      ],
+      [
+        "Spatial hierarchy",
+        "공간의 위계"
+      ],
+      [
+        "Visual continuity",
+        "시각적 연속성"
+      ],
+      [
+        "Negative space",
+        "여백 공간"
+      ],
+      [
+        "Focal point",
+        "시각적 중심점"
+      ],
+      [
+        "Symmetrical layout",
+        "대칭형 배치"
+      ],
+      [
+        "Asymmetrical layout",
+        "비대칭형 배치"
+      ],
+      [
+        "Linear layout",
+        "선형 배치"
+      ],
+      [
+        "L-shaped layout",
+        "L자형 배치"
+      ],
+      [
+        "U-shaped layout",
+        "U자형 배치"
+      ],
+      [
+        "Parallel layout",
+        "평행형 배치"
+      ],
+      [
+        "Central axis",
+        "중심축"
+      ],
+      [
+        "Double-height space",
+        "두 층 높이의 공간"
+      ],
+      [
+        "Sunken living room",
+        "바닥이 낮게 설계된 거실"
+      ],
+      [
+        "Seamless transition",
+        "공간 간 끊김 없는 연결"
+      ],
+      [
+        "Sightline",
+        "시선이 이어지는 경로"
+      ],
+      [
+        "Clearance",
+        "가구 및 구조물 사이의 여유 거리"
+      ],
+      [
+        "Recessed area",
+        "안쪽으로 들어간 공간"
+      ]
+    ]
+  },
+  {
+    "en": "Architectural Elements",
+    "ko": "건축 구조 요소",
+    "terms": [
+      [
+        "Floor-to-ceiling window",
+        "바닥부터 천장까지 이어지는 창"
+      ],
+      [
+        "Recessed ceiling",
+        "안쪽으로 들어간 천장"
+      ],
+      [
+        "Arched doorway",
+        "아치형 출입구"
+      ],
+      [
+        "Flush door",
+        "벽과 동일한 면의 도어"
+      ],
+      [
+        "Slatted partition",
+        "세로 살 구조의 파티션"
+      ],
+      [
+        "Wall niche",
+        "벽 안쪽으로 들어간 수납 공간"
+      ],
+      [
+        "Partition wall",
+        "공간 분리벽"
+      ],
+      [
+        "Load-bearing wall",
+        "내력벽"
+      ],
+      [
+        "Feature wall",
+        "포인트 벽면"
+      ],
+      [
+        "Accent wall",
+        "강조 벽면"
+      ],
+      [
+        "Ceiling beam",
+        "천장 보"
+      ],
+      [
+        "Exposed beam",
+        "노출형 천장 보"
+      ],
+      [
+        "Vaulted ceiling",
+        "높게 솟은 경사형 천장"
+      ],
+      [
+        "Skylight",
+        "천창"
+      ],
+      [
+        "Clerestory window",
+        "상부 채광창"
+      ],
+      [
+        "Bay window",
+        "돌출형 창문"
+      ],
+      [
+        "Sliding door",
+        "슬라이딩 도어"
+      ],
+      [
+        "Pocket door",
+        "벽 내부로 들어가는 슬라이딩 도어"
+      ],
+      [
+        "French door",
+        "양개형 유리 도어"
+      ],
+      [
+        "Window sill",
+        "창문 하부 선반"
+      ],
+      [
+        "Baseboard / Skirting board",
+        "걸레받이"
+      ],
+      [
+        "Crown molding",
+        "천장과 벽 사이의 몰딩"
+      ],
+      [
+        "Wall paneling",
+        "벽면 패널 마감"
+      ],
+      [
+        "Shadow gap",
+        "구조물 사이의 얇은 음영 틈"
+      ]
+    ]
+  },
+  {
+    "en": "Furniture",
+    "ko": "거실 및 공용 가구",
+    "terms": [
+      [
+        "Modular sofa",
+        "모듈형 소파"
+      ],
+      [
+        "Sectional sofa",
+        "조합형 소파"
+      ],
+      [
+        "Curved sofa",
+        "곡선형 소파"
+      ],
+      [
+        "Low-profile sofa",
+        "낮은 높이의 소파"
+      ],
+      [
+        "Lounge chair",
+        "라운지 체어"
+      ],
+      [
+        "Accent chair",
+        "포인트 의자"
+      ],
+      [
+        "Armchair",
+        "팔걸이 의자"
+      ],
+      [
+        "Ottoman",
+        "스툴 겸 발 받침대"
+      ],
+      [
+        "Coffee table",
+        "소파 앞 테이블"
+      ],
+      [
+        "Side table",
+        "사이드 테이블"
+      ],
+      [
+        "Console table",
+        "벽면에 배치하는 좁은 테이블"
+      ],
+      [
+        "Nesting table",
+        "겹쳐 사용하는 테이블"
+      ],
+      [
+        "Credenza",
+        "낮고 긴 수납장"
+      ],
+      [
+        "Sideboard",
+        "거실·다이닝 수납장"
+      ],
+      [
+        "Media console",
+        "TV 및 미디어 수납장"
+      ],
+      [
+        "Built-in shelving",
+        "빌트인 선반"
+      ],
+      [
+        "Floating shelf",
+        "하부 지지대가 보이지 않는 선반"
+      ],
+      [
+        "Bookshelf",
+        "책장"
+      ],
+      [
+        "Display cabinet",
+        "장식장"
+      ],
+      [
+        "Dining table",
+        "식탁"
+      ],
+      [
+        "Dining chair",
+        "식탁 의자"
+      ],
+      [
+        "Bench seating",
+        "벤치형 좌석"
+      ]
+    ]
+  },
+  {
+    "en": "Kitchen",
+    "ko": "주방 가구 및 설비",
+    "terms": [
+      [
+        "Waterfall island",
+        "상판 소재가 측면까지 이어지는 아일랜드"
+      ],
+      [
+        "Handleless cabinetry",
+        "손잡이 없는 주방 수납장"
+      ],
+      [
+        "Integrated appliances",
+        "가구와 일체화된 가전제품"
+      ],
+      [
+        "Undermount sink",
+        "상판 아래에 설치되는 싱크"
+      ],
+      [
+        "Backsplash",
+        "주방 작업대 뒤 벽면 마감"
+      ],
+      [
+        "Tall cabinet",
+        "높은 키큰장"
+      ],
+      [
+        "Kitchen island",
+        "아일랜드 조리대"
+      ],
+      [
+        "Peninsula counter",
+        "벽이나 가구에 연결된 반도형 조리대"
+      ],
+      [
+        "Countertop / Worktop",
+        "주방 상판"
+      ],
+      [
+        "Base cabinet",
+        "하부장"
+      ],
+      [
+        "Upper cabinet",
+        "상부장"
+      ],
+      [
+        "Full-height cabinet",
+        "천장까지 이어지는 수납장"
+      ],
+      [
+        "Flat-panel cabinet",
+        "평면형 도어 수납장"
+      ],
+      [
+        "Shaker cabinet",
+        "프레임 형태의 도어 수납장"
+      ],
+      [
+        "Toe kick",
+        "하부장 바닥의 발끝 공간"
+      ],
+      [
+        "Open shelving",
+        "개방형 선반"
+      ],
+      [
+        "Induction cooktop",
+        "인덕션 조리기"
+      ],
+      [
+        "Range hood",
+        "주방 후드"
+      ],
+      [
+        "Built-in oven",
+        "빌트인 오븐"
+      ],
+      [
+        "Integrated dishwasher",
+        "가구 일체형 식기세척기"
+      ],
+      [
+        "Freestanding refrigerator",
+        "독립형 냉장고"
+      ],
+      [
+        "Panel-ready refrigerator",
+        "가구 도어를 부착할 수 있는 냉장고"
+      ],
+      [
+        "Kitchen faucet",
+        "주방 수전"
+      ],
+      [
+        "Bar stool",
+        "아일랜드용 높은 의자"
+      ],
+      [
+        "Breakfast nook",
+        "간단한 식사를 위한 작은 공간"
+      ]
+    ]
+  },
+  {
+    "en": "Materials",
+    "ko": "소재",
+    "terms": [
+      [
+        "White oak",
+        "화이트 오크"
+      ],
+      [
+        "Walnut",
+        "월넛"
+      ],
+      [
+        "Travertine",
+        "트래버틴 석재"
+      ],
+      [
+        "Marble",
+        "대리석"
+      ],
+      [
+        "Microcement",
+        "미세 시멘트 마감재"
+      ],
+      [
+        "Limewash",
+        "석회 도장"
+      ],
+      [
+        "Brushed steel",
+        "헤어라인 스틸"
+      ],
+      [
+        "Brass",
+        "황동"
+      ],
+      [
+        "Bouclé",
+        "부클 원단"
+      ],
+      [
+        "Linen",
+        "리넨"
+      ],
+      [
+        "Fluted glass",
+        "세로 줄무늬 유리"
+      ],
+      [
+        "Rattan",
+        "라탄"
+      ],
+      [
+        "Solid wood",
+        "원목"
+      ],
+      [
+        "Wood veneer",
+        "천연 무늬목"
+      ],
+      [
+        "Plywood",
+        "합판"
+      ],
+      [
+        "Natural stone",
+        "천연 석재"
+      ],
+      [
+        "Limestone",
+        "석회암"
+      ],
+      [
+        "Granite",
+        "화강암"
+      ],
+      [
+        "Engineered quartz",
+        "인조 석영 상판"
+      ],
+      [
+        "Terrazzo",
+        "테라조"
+      ],
+      [
+        "Porcelain tile",
+        "포세린 타일"
+      ],
+      [
+        "Exposed concrete",
+        "노출 콘크리트"
+      ],
+      [
+        "Stucco",
+        "스터코 미장재"
+      ],
+      [
+        "Plaster",
+        "회반죽 마감재"
+      ],
+      [
+        "Ceramic",
+        "세라믹"
+      ],
+      [
+        "Frosted glass",
+        "불투명 유리"
+      ],
+      [
+        "Smoked glass",
+        "스모크 컬러 유리"
+      ],
+      [
+        "Powder-coated metal",
+        "분체 도장 금속"
+      ],
+      [
+        "Anodized aluminum",
+        "아노다이징 알루미늄"
+      ],
+      [
+        "Wool",
+        "울"
+      ],
+      [
+        "Velvet",
+        "벨벳"
+      ],
+      [
+        "Suede",
+        "스웨이드"
+      ],
+      [
+        "Leather",
+        "가죽"
+      ]
+    ]
+  },
+  {
+    "en": "Surface Finish & Texture",
+    "ko": "표면 마감과 질감",
+    "terms": [
+      [
+        "Matte finish",
+        "무광 마감"
+      ],
+      [
+        "Satin finish",
+        "은은한 반광 마감"
+      ],
+      [
+        "Glossy finish",
+        "유광 마감"
+      ],
+      [
+        "Honed finish",
+        "매끄러운 저광택 석재 마감"
+      ],
+      [
+        "Polished finish",
+        "광택 연마 마감"
+      ],
+      [
+        "Brushed finish",
+        "결이 살아 있는 표면 마감"
+      ],
+      [
+        "Sandblasted finish",
+        "모래 분사로 거칠게 가공한 마감"
+      ],
+      [
+        "Textured surface",
+        "질감이 있는 표면"
+      ],
+      [
+        "Natural grain",
+        "자연스러운 나뭇결"
+      ],
+      [
+        "Fine-grained texture",
+        "미세한 입자 질감"
+      ],
+      [
+        "Rough surface",
+        "거친 표면"
+      ],
+      [
+        "Porous surface",
+        "다공성 표면"
+      ],
+      [
+        "Patina",
+        "시간에 의해 형성된 표면 변화"
+      ],
+      [
+        "Weathered finish",
+        "풍화된 표면"
+      ],
+      [
+        "Distressed finish",
+        "의도적으로 낡게 표현한 마감"
+      ],
+      [
+        "Fluted surface",
+        "홈이 반복되는 표면"
+      ],
+      [
+        "Ribbed surface",
+        "돌출된 줄무늬 표면"
+      ],
+      [
+        "Seamless surface",
+        "이음새가 없는 표면"
+      ],
+      [
+        "Subtle imperfections",
+        "미세하고 자연스러운 불완전함"
+      ]
+    ]
+  },
+  {
+    "en": "Flooring & Wall Patterns",
+    "ko": "바닥 및 벽면 패턴",
+    "terms": [
+      [
+        "Herringbone",
+        "헤링본 패턴"
+      ],
+      [
+        "Chevron",
+        "V자형 패턴"
+      ],
+      [
+        "Wide-plank flooring",
+        "폭이 넓은 마루"
+      ],
+      [
+        "Large-format tile",
+        "대형 타일"
+      ],
+      [
+        "Stacked bond",
+        "정렬형 타일 패턴"
+      ],
+      [
+        "Fluted panel",
+        "반복적인 홈이 있는 패널"
+      ],
+      [
+        "Straight plank",
+        "직선형 마루 패턴"
+      ],
+      [
+        "Parquet flooring",
+        "목재 조각을 조합한 마루"
+      ],
+      [
+        "Seamless flooring",
+        "이음새 없는 바닥"
+      ],
+      [
+        "Checkerboard pattern",
+        "체커보드 패턴"
+      ],
+      [
+        "Running bond",
+        "벽돌식 엇갈림 패턴"
+      ],
+      [
+        "Mosaic tile",
+        "모자이크 타일"
+      ],
+      [
+        "Grout line",
+        "타일 줄눈"
+      ],
+      [
+        "Vertical wood slats",
+        "수직 목재 슬랫"
+      ],
+      [
+        "Tongue and groove",
+        "홈과 돌기를 결합하는 방식"
+      ],
+      [
+        "Continuous grain",
+        "연속적으로 이어지는 나뭇결"
+      ]
+    ]
+  },
+  {
+    "en": "Color Palette & Atmosphere",
+    "ko": "컬러 및 공간 분위기",
+    "terms": [
+      [
+        "Tonal palette",
+        "유사한 색조의 컬러 구성"
+      ],
+      [
+        "Monochromatic",
+        "단일 색상 계열"
+      ],
+      [
+        "Low saturation",
+        "낮은 채도"
+      ],
+      [
+        "Soft contrast",
+        "부드러운 대비"
+      ],
+      [
+        "Muted tones",
+        "차분하게 억제된 색조"
+      ],
+      [
+        "Desaturated colors",
+        "채도를 낮춘 컬러"
+      ],
+      [
+        "Airy",
+        "개방적이고 가벼운 분위기"
+      ],
+      [
+        "Serene",
+        "고요하고 평온한"
+      ],
+      [
+        "Refined",
+        "정제된"
+      ],
+      [
+        "Sophisticated",
+        "세련된"
+      ],
+      [
+        "Understated",
+        "과장되지 않고 절제된"
+      ],
+      [
+        "Timeless",
+        "유행을 타지 않는"
+      ],
+      [
+        "Authentic",
+        "진정성 있고 자연스러운"
+      ],
+      [
+        "Inviting",
+        "편안하게 다가오는"
+      ],
+      [
+        "Organic",
+        "유기적이고 자연스러운"
+      ],
+      [
+        "Lived-in",
+        "실제 생활감이 느껴지는"
+      ],
+      [
+        "Uncluttered",
+        "불필요한 요소 없이 정돈된"
+      ],
+      [
+        "Architectural",
+        "건축적 구조미가 강조된"
+      ]
+    ]
+  },
+  {
+    "en": "Lighting",
+    "ko": "조명 및 자연광",
+    "terms": [
+      [
+        "Diffused daylight",
+        "부드럽게 확산된 자연광"
+      ],
+      [
+        "Directional sunlight",
+        "방향성이 있는 직사광"
+      ],
+      [
+        "Overcast daylight",
+        "흐린 날의 균일한 자연광"
+      ],
+      [
+        "Cove lighting",
+        "천장 구조를 활용한 간접조명"
+      ],
+      [
+        "Under-cabinet lighting",
+        "주방 상부장 하단 조명"
+      ],
+      [
+        "Wall washer",
+        "벽면 전체를 비추는 조명"
+      ],
+      [
+        "Ambient lighting",
+        "공간 전체의 기본 조명"
+      ],
+      [
+        "Task lighting",
+        "작업을 위한 기능성 조명"
+      ],
+      [
+        "Accent lighting",
+        "특정 대상을 강조하는 조명"
+      ],
+      [
+        "Indirect lighting",
+        "간접조명"
+      ],
+      [
+        "Recessed lighting",
+        "매입형 조명"
+      ],
+      [
+        "Pendant light",
+        "펜던트 조명"
+      ],
+      [
+        "Track lighting",
+        "트랙 조명"
+      ],
+      [
+        "Wall sconce",
+        "벽 부착형 조명"
+      ],
+      [
+        "Floor lamp",
+        "플로어 스탠드"
+      ],
+      [
+        "Linear LED lighting",
+        "선형 LED 조명"
+      ],
+      [
+        "Soft shadows",
+        "부드러운 그림자"
+      ],
+      [
+        "Hard shadows",
+        "경계가 선명한 그림자"
+      ],
+      [
+        "Contact shadows",
+        "물체 접촉면의 그림자"
+      ],
+      [
+        "Bounce light",
+        "표면에서 반사된 빛"
+      ],
+      [
+        "Volumetric lighting",
+        "공간의 부피감이 드러나는 빛"
+      ],
+      [
+        "Global illumination",
+        "간접광까지 고려하는 조명 계산"
+      ],
+      [
+        "HDRI lighting",
+        "환경 이미지를 이용한 조명"
+      ],
+      [
+        "Warm white",
+        "따뜻한 백색 조명"
+      ],
+      [
+        "Neutral white",
+        "중성 백색 조명"
+      ],
+      [
+        "Color temperature",
+        "색온도"
+      ]
+    ]
+  },
+  {
+    "en": "Camera & Composition",
+    "ko": "카메라와 화면 구도",
+    "terms": [
+      [
+        "Straight-on view",
+        "정면 구도"
+      ],
+      [
+        "Three-quarter view",
+        "공간 모서리 방향의 사선 구도"
+      ],
+      [
+        "Wide-angle view",
+        "공간 전체를 담는 광각 구도"
+      ],
+      [
+        "Detail shot",
+        "가구 및 소재 디테일"
+      ],
+      [
+        "Isometric view",
+        "등각 투영 구도"
+      ],
+      [
+        "Top-down view",
+        "수직으로 내려다보는 구도"
+      ],
+      [
+        "Eye-level perspective",
+        "사람의 눈높이 시점"
+      ],
+      [
+        "Low-angle shot",
+        "낮은 위치에서 올려다보는 구도"
+      ],
+      [
+        "High-angle shot",
+        "높은 위치에서 내려다보는 구도"
+      ],
+      [
+        "One-point perspective",
+        "1점 투시"
+      ],
+      [
+        "Two-point perspective",
+        "2점 투시"
+      ],
+      [
+        "Orthographic view",
+        "평행 투영"
+      ],
+      [
+        "Focal length",
+        "렌즈 초점거리"
+      ],
+      [
+        "Field of view",
+        "카메라 화각"
+      ],
+      [
+        "Depth of field",
+        "피사계 심도"
+      ],
+      [
+        "Leading lines",
+        "시선을 유도하는 선"
+      ],
+      [
+        "Foreground",
+        "전경"
+      ],
+      [
+        "Midground",
+        "중경"
+      ],
+      [
+        "Background",
+        "배경"
+      ],
+      [
+        "Off-center composition",
+        "중심에서 벗어난 구도"
+      ],
+      [
+        "Architectural framing",
+        "건축 요소를 활용한 프레이밍"
+      ],
+      [
+        "Vertical alignment",
+        "수직선 정렬"
+      ],
+      [
+        "Perspective correction",
+        "원근 왜곡 보정"
+      ],
+      [
+        "Lens shift",
+        "렌즈 시프트"
+      ],
+      [
+        "Aspect ratio",
+        "화면 종횡비"
+      ]
+    ]
+  },
+  {
+    "en": "Geometry & Modeling",
+    "ko": "Blender 모델링 용어",
+    "terms": [
+      [
+        "Mesh",
+        "3D 모델을 구성하는 메시"
+      ],
+      [
+        "Vertex",
+        "꼭짓점"
+      ],
+      [
+        "Edge",
+        "모서리"
+      ],
+      [
+        "Face",
+        "면"
+      ],
+      [
+        "Extrude",
+        "면이나 선을 돌출"
+      ],
+      [
+        "Inset",
+        "면 안쪽에 새로운 면 생성"
+      ],
+      [
+        "Bevel",
+        "모서리를 깎거나 둥글게 처리"
+      ],
+      [
+        "Chamfer",
+        "모서리를 사선으로 가공"
+      ],
+      [
+        "Fillet",
+        "모서리를 곡면으로 가공"
+      ],
+      [
+        "Subdivision Surface",
+        "면을 세분화하여 부드럽게 표현"
+      ],
+      [
+        "Solidify",
+        "면에 두께 부여"
+      ],
+      [
+        "Boolean",
+        "형태 합치기 또는 빼기"
+      ],
+      [
+        "Array",
+        "동일 오브젝트 반복 배치"
+      ],
+      [
+        "Mirror",
+        "대칭 복제"
+      ],
+      [
+        "Curve",
+        "곡선"
+      ],
+      [
+        "Topology",
+        "메시의 구조"
+      ],
+      [
+        "Smooth shading",
+        "부드러운 표면 음영"
+      ],
+      [
+        "Hard surface modeling",
+        "가구·기계 등 단단한 구조 모델링"
+      ],
+      [
+        "Parametric modeling",
+        "수치 기반 모델링"
+      ],
+      [
+        "Geometry Nodes",
+        "노드 기반 지오메트리 생성"
+      ],
+      [
+        "Object origin",
+        "오브젝트의 기준점"
+      ],
+      [
+        "Instancing",
+        "동일 데이터를 공유하는 복제"
+      ],
+      [
+        "UV mapping",
+        "3D 모델에 텍스처 좌표 배치"
+      ],
+      [
+        "Real-world scale",
+        "실제 치수를 기반으로 한 스케일"
+      ]
+    ]
+  },
+  {
+    "en": "PBR Material & Rendering",
+    "ko": "물리 기반 소재와 렌더링",
+    "terms": [
+      [
+        "PBR material",
+        "물리 기반 렌더링 소재"
+      ],
+      [
+        "Principled BSDF",
+        "Blender의 범용 물리 기반 셰이더"
+      ],
+      [
+        "Base color",
+        "소재의 기본 색상"
+      ],
+      [
+        "Roughness",
+        "표면 거칠기"
+      ],
+      [
+        "Metallic",
+        "금속성"
+      ],
+      [
+        "Specular reflection",
+        "정반사"
+      ],
+      [
+        "Normal map",
+        "표면 요철의 방향 정보"
+      ],
+      [
+        "Bump map",
+        "미세한 높낮이 표현"
+      ],
+      [
+        "Displacement map",
+        "실제 또는 렌더링상의 표면 변위"
+      ],
+      [
+        "Transmission",
+        "빛의 투과"
+      ],
+      [
+        "Subsurface scattering",
+        "소재 내부에서의 빛 산란"
+      ],
+      [
+        "Index of refraction (IOR)",
+        "굴절률"
+      ],
+      [
+        "Anisotropic reflection",
+        "방향성을 가진 반사"
+      ],
+      [
+        "Procedural texture",
+        "수학적 노드 기반 텍스처"
+      ],
+      [
+        "Seamless texture",
+        "반복 경계가 없는 텍스처"
+      ],
+      [
+        "Texture mapping",
+        "텍스처 배치"
+      ],
+      [
+        "Texture scale",
+        "텍스처 크기"
+      ],
+      [
+        "Ray tracing",
+        "광선 추적"
+      ],
+      [
+        "Path tracing",
+        "빛의 경로 추적"
+      ],
+      [
+        "Ambient occlusion",
+        "주변 구조에 의한 빛 차폐 표현"
+      ],
+      [
+        "Cycles",
+        "Blender의 경로 추적 렌더링 엔진"
+      ],
+      [
+        "EEVEE",
+        "Blender의 실시간 렌더링 엔진"
+      ],
+      [
+        "Render samples",
+        "렌더링 샘플 수"
+      ],
+      [
+        "Denoising",
+        "렌더링 노이즈 제거"
+      ],
+      [
+        "AgX",
+        "명암과 색상을 관리하는 뷰 변환"
+      ],
+      [
+        "Photorealistic rendering",
+        "실사 수준의 렌더링"
+      ]
+    ]
+  },
+  {
+    "en": "Object Placement & Relationships",
+    "ko": "오브젝트 배치 및 공간 관계",
+    "terms": [
+      [
+        "Align with",
+        "특정 요소에 맞춰 정렬"
+      ],
+      [
+        "Centered on",
+        "특정 요소의 중심에 배치"
+      ],
+      [
+        "Adjacent to",
+        "바로 옆에 배치"
+      ],
+      [
+        "Parallel to",
+        "평행하게 배치"
+      ],
+      [
+        "Perpendicular to",
+        "수직 방향으로 배치"
+      ],
+      [
+        "Facing toward",
+        "특정 방향을 바라보도록 배치"
+      ],
+      [
+        "Flush with",
+        "동일한 면에 맞춰 배치"
+      ],
+      [
+        "Recessed into",
+        "구조물 안쪽으로 삽입"
+      ],
+      [
+        "Embedded in",
+        "내부에 매립"
+      ],
+      [
+        "Integrated into",
+        "다른 구조물과 일체화"
+      ],
+      [
+        "Mounted on",
+        "표면에 부착"
+      ],
+      [
+        "Suspended from",
+        "위쪽 구조물에 매달기"
+      ],
+      [
+        "Floating above",
+        "일정 높이만큼 띄우기"
+      ],
+      [
+        "Offset from",
+        "일정 거리만큼 이동하여 배치"
+      ],
+      [
+        "Evenly spaced",
+        "동일한 간격으로 배치"
+      ],
+      [
+        "Distributed along",
+        "특정 축이나 경로를 따라 배치"
+      ],
+      [
+        "Rotate around the Z-axis",
+        "Z축을 기준으로 회전"
+      ],
+      [
+        "Extend along the X-axis",
+        "X축 방향으로 확장"
+      ],
+      [
+        "Maintain uniform spacing",
+        "균일한 간격 유지"
+      ],
+      [
+        "Avoid intersections",
+        "오브젝트 간 겹침 방지"
+      ],
+      [
+        "Maintain realistic proportions",
+        "실제와 같은 비례 유지"
+      ]
+    ]
+  },
+  {
+    "en": "Design Direction & Action Verbs",
+    "ko": "디자인 작업 지시 용어",
+    "terms": [
+      [
+        "Generate",
+        "새롭게 생성"
+      ],
+      [
+        "Construct",
+        "구조물을 구축"
+      ],
+      [
+        "Refine",
+        "정교하게 다듬기"
+      ],
+      [
+        "Simplify",
+        "단순화"
+      ],
+      [
+        "Replace",
+        "기존 요소를 교체"
+      ],
+      [
+        "Preserve",
+        "기존 요소를 유지"
+      ],
+      [
+        "Enhance",
+        "특정 특성을 강화"
+      ],
+      [
+        "Emphasize",
+        "특정 요소를 강조"
+      ],
+      [
+        "Reduce",
+        "크기나 강도를 감소"
+      ],
+      [
+        "Eliminate",
+        "불필요한 요소 제거"
+      ],
+      [
+        "Enlarge",
+        "크기 확대"
+      ],
+      [
+        "Reposition",
+        "위치 재조정"
+      ],
+      [
+        "Reconfigure",
+        "구성 변경"
+      ],
+      [
+        "Apply",
+        "소재나 효과 적용"
+      ],
+      [
+        "Assign",
+        "속성 또는 소재 지정"
+      ],
+      [
+        "Duplicate",
+        "복제"
+      ],
+      [
+        "Distribute",
+        "분산 배치"
+      ],
+      [
+        "Unify",
+        "전체적인 표현 통일"
+      ],
+      [
+        "Soften",
+        "형태나 조명을 부드럽게 변경"
+      ],
+      [
+        "Introduce variation",
+        "자연스러운 변주 추가"
+      ],
+      [
+        "Optimize geometry",
+        "지오메트리 최적화"
+      ],
+      [
+        "Maintain consistency",
+        "일관성 유지"
+      ],
+      [
+        "Organize into collections",
+        "컬렉션 단위로 정리"
+      ],
+      [
+        "Keep objects editable",
+        "오브젝트를 편집 가능한 상태로 유지"
+      ],
+      [
+        "Use non-destructive modifiers",
+        "비파괴 방식의 모디파이어 사용"
+      ]
+    ]
+  }
+]

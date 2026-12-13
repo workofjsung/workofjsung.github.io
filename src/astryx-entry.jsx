@@ -144,6 +144,7 @@ function App() {
                 <SegmentedControlItem label="알파벳순" value="alpha"/>
               </SegmentedControl>
             </HStack>
+            <Button href="./blendprompt.html" label="Blender 인테리어 용어집 ↗"/>
             <Switch label="한국어 뜻" value={showKorean} onChange={setShowKorean} width="100%" labelPosition="start" labelSpacing="spread"/>
           </VStack>
         }>
