@@ -1,6 +1,19 @@
 // Each entry contains its persistent ID, English keyword, Korean label, definition and copyable example.
 export const catalog = [
-  ["인물", [
+  ["피사체·인물", [
+    ["피사체 유형", ["피사체"], [
+      ["사람·캐릭터", [
+        ["sheet-person", "Person", "사람", "사람을 주된 피사체로 삼습니다. 인원수나 행동을 덧붙이면 장면이 구체화됩니다.", "a person waiting at a rainy bus stop"],
+        ["sheet-character", "Character", "캐릭터", "작품 속 등장인물을 중심으로 외형과 복장을 설계합니다.", "an original character wearing a patched flight jacket"],
+      ]],
+      ["동물", [
+        ["sheet-animal", "Animal", "동물", "동물을 중심에 둡니다. 종과 자세를 함께 적을 수 있습니다.", "a red fox curled up in snow"],
+      ]],
+      ["공간·사물", [
+        ["sheet-location", "Location", "장소", "장소 자체를 주인공으로 삼아 공간의 구조와 특징을 보여 줍니다.", "an abandoned railway station at dusk"],
+        ["sheet-object", "Object", "사물", "사물을 중심에 둡니다. 물건의 이름·재료·형태를 함께 적습니다.", "a brass compass on a map"],
+      ]],
+    ]],
     ["성별·연령", ["sex", "성별", "인물", "성별·연령"], [
       ["남성", [
         ["0-6-0", "Male", "남성", "인물의 성별을 남성으로 지정할 때 쓰며 나이는 따로 적습니다.", "a studio portrait, male"],
@@ -407,36 +420,6 @@ export const catalog = [
       ]],
       ["날씨·환경", [
         ["3-0-18", "Misty environments", "안개 낀 환경", "안개 때문에 먼 배경의 대비가 낮아지는 공간을 표현합니다.", "a misty valley with distant hills fading into fog"],
-      ]],
-    ]],
-    ["피사체", ["스타일·배경", "피사체"], [
-      ["사람·캐릭터", [
-        ["sheet-person", "Person", "사람", "사람을 주된 피사체로 삼습니다. 인원수나 행동을 덧붙이면 장면이 구체화됩니다.", "a person waiting at a rainy bus stop"],
-        ["sheet-character", "Character", "캐릭터", "작품 속 등장인물을 중심으로 외형과 복장을 설계합니다.", "an original character wearing a patched flight jacket"],
-      ]],
-      ["동물", [
-        ["sheet-animal", "Animal", "동물", "동물을 중심에 둡니다. 종과 자세를 함께 적을 수 있습니다.", "a red fox curled up in snow"],
-      ]],
-      ["공간·사물", [
-        ["sheet-location", "Location", "장소", "장소 자체를 주인공으로 삼아 공간의 구조와 특징을 보여 줍니다.", "an abandoned railway station at dusk"],
-        ["sheet-object", "Object", "사물", "사물을 중심에 둡니다. 물건의 이름·재료·형태를 함께 적습니다.", "a brass compass on a map"],
-      ]],
-    ]],
-    ["이미지 품질", ["스타일·배경", "이미지품질"], [
-      ["전반적 품질", [
-        ["sheet-bestquality", "Best quality", "최고 품질", "전반적으로 완성도 높은 결과를 요청하는 포괄적인 표현입니다. 원하는 세부 특징을 함께 적습니다.", "best quality, clearly defined stitching on a leather bag"],
-      ]],
-      ["해상도·확대", [
-        ["sheet-ultrahd", "Ultra-HD", "초고화질", "고해상도 화면을 연상시키는 선명함을 요청합니다. 실제 픽셀 수는 출력 설정에서 정합니다.", "an ultra-HD panorama of a mountain ridge"],
-        ["sheet-8k", "8K", "8K 해상도", "미세한 디테일이 드러나는 8K급 이미지를 요청하는 표현입니다. 실제 해상도는 생성 도구의 출력 설정에서 정합니다.", "8K detail, individual threads visible in a linen scarf"],
-        ["sheet-superresolution", "Super-resolution", "초해상도", "작은 원본을 확대하면서 세부를 복원하는 초해상도 처리를 가리킵니다.", "super-resolution restoration of a scanned family photograph"],
-      ]],
-      ["명암 범위", [
-        ["sheet-hdr", "HDR", "넓은 명암 범위", "밝은 하늘과 어두운 그늘 양쪽의 디테일이 함께 보이는 넓은 명암 범위를 표현합니다.", "HDR landscape, details in both the sunlit clouds and shaded cliffs"],
-      ]],
-      ["디테일·선명도", [
-        ["sheet-hyperdetailed", "Hyper-detailed", "매우 정교한 디테일", "옷감의 실밥이나 금속의 흠집처럼 작은 요소까지 촘촘하게 묘사합니다.", "a hyper-detailed pocket watch with engraved gears"],
-        ["sheet-sharpdetails", "Sharp details", "선명한 디테일", "윤곽과 미세한 무늬가 흐려지지 않고 또렷하게 보이도록 합니다.", "sharp details in the veins of a maple leaf"],
       ]],
     ]],
     ["스케치 기법", ["스타일·배경", "스케치기법"], [
@@ -976,6 +959,23 @@ export const catalog = [
       ]],
       ["초점거리", [
         ["sheet-50mmlens", "50mm lens", "50mm 렌즈", "초점거리 50mm 렌즈를 지정합니다. 실제 화각은 센서 크기에 따라 달라집니다.", "a street portrait taken with a 50mm lens"],
+      ]],
+    ]],
+    ["이미지 품질", ["이미지품질"], [
+      ["전반적 품질", [
+        ["sheet-bestquality", "Best quality", "최고 품질", "전반적으로 완성도 높은 결과를 요청하는 포괄적인 표현입니다. 원하는 세부 특징을 함께 적습니다.", "best quality, clearly defined stitching on a leather bag"],
+      ]],
+      ["해상도·확대", [
+        ["sheet-ultrahd", "Ultra-HD", "초고화질", "고해상도 화면을 연상시키는 선명함을 요청합니다. 실제 픽셀 수는 출력 설정에서 정합니다.", "an ultra-HD panorama of a mountain ridge"],
+        ["sheet-8k", "8K", "8K 해상도", "미세한 디테일이 드러나는 8K급 이미지를 요청하는 표현입니다. 실제 해상도는 생성 도구의 출력 설정에서 정합니다.", "8K detail, individual threads visible in a linen scarf"],
+        ["sheet-superresolution", "Super-resolution", "초해상도", "작은 원본을 확대하면서 세부를 복원하는 초해상도 처리를 가리킵니다.", "super-resolution restoration of a scanned family photograph"],
+      ]],
+      ["명암 범위", [
+        ["sheet-hdr", "HDR", "넓은 명암 범위", "밝은 하늘과 어두운 그늘 양쪽의 디테일이 함께 보이는 넓은 명암 범위를 표현합니다.", "HDR landscape, details in both the sunlit clouds and shaded cliffs"],
+      ]],
+      ["디테일·선명도", [
+        ["sheet-hyperdetailed", "Hyper-detailed", "매우 정교한 디테일", "옷감의 실밥이나 금속의 흠집처럼 작은 요소까지 촘촘하게 묘사합니다.", "a hyper-detailed pocket watch with engraved gears"],
+        ["sheet-sharpdetails", "Sharp details", "선명한 디테일", "윤곽과 미세한 무늬가 흐려지지 않고 또렷하게 보이도록 합니다.", "sharp details in the veins of a maple leaf"],
       ]],
     ]],
   ]],
