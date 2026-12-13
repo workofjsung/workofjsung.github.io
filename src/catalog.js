@@ -30,20 +30,30 @@ export const catalog = [
       ]],
     ]],
     ["인종", ["인물", "인종", "민족", "race"], [
+      ["인종적 배경", [
+        ["black-person", "Black person", "흑인", "흑인으로 정체화하는 인물을 묘사할 때 씁니다. 국적이나 거주지는 별도로 지정할 수 있습니다.", "a Black person selecting records in a music shop"],
+        ["5-0-0", "White person", "백인", "백인으로 정체화하는 인물을 묘사할 때 씁니다. 장면에 필요한 복장이나 행동을 함께 적을 수 있습니다.", "a White person mending a bicycle by a window"],
+        ["multiracial-person", "Multiracial person", "둘 이상의 인종적 배경을 지닌 사람", "여러 인종적 배경을 지닌 인물을 폭넓게 표현할 때 씁니다.", "a multiracial person sketching the view from a train"],
+        ["biracial-person", "Biracial person", "두 인종적 배경을 지닌 사람", "인물에게 두 가지 인종적 배경이 있다는 점을 명시할 때 씁니다.", "a biracial person taking a self-portrait in a home studio"],
+      ]],
       ["지역·민족 배경", [
         ["0-4-0-0", "Asian", "아시아계", "아시아 지역과 관련된 배경을 나타냅니다. 구체적인 장소나 문화가 중요하면 함께 적습니다.", "an environmental portrait, Asian"],
+        ["east-asian", "East Asian", "동아시아계", "인물의 배경을 동아시아 지역으로 구체화합니다.", "an East Asian designer arranging fabric samples"],
+        ["5-0-4", "Southeast Asian", "동남아시아계", "동남아시아 지역과 관련된 인물의 배경을 나타냅니다.", "a documentary portrait, Southeast Asian"],
+        ["south-asian", "South Asian", "남아시아계", "인물의 배경을 남아시아 지역으로 구체화합니다.", "a South Asian musician tuning a guitar before rehearsal"],
+        ["central-asian", "Central Asian", "중앙아시아계", "인물의 배경을 중앙아시아 지역으로 구체화합니다.", "a Central Asian photographer preparing a print for an exhibition"],
         ["0-4-2", "Middle Eastern", "중동계", "중동 지역과 관련된 인물의 배경을 나타냅니다.", "an environmental portrait, Middle Eastern"],
         ["0-4-0-2", "African", "아프리카계", "아프리카 지역과 관련된 배경을 나타냅니다. 특정 국가나 문화권을 함께 적을 수 있습니다.", "an environmental portrait, African"],
         ["0-4-1", "European", "유럽계", "유럽 지역과 관련된 인물의 배경을 나타냅니다.", "an environmental portrait, European"],
         ["0-4-0-1", "Latin American", "라틴아메리카계", "라틴아메리카와 관련된 인물의 문화적 배경을 나타냅니다.", "an environmental portrait, Latin American"],
         ["0-4-3", "Indigenous", "원주민", "원주민 정체성을 나타냅니다. 특정 공동체를 묘사한다면 그 이름을 함께 적습니다.", "an environmental portrait, Indigenous"],
       ]],
-      ["지역·문화적 배경", [
-        ["5-0-0", "Caucasian", "백인", "영어권에서 백인을 지칭해 온 표현입니다. 인물의 외형은 필요한 특징을 따로 적습니다.", "a documentary portrait, Caucasian"],
+      ["국적", [
         ["5-0-1", "British", "영국인", "영국 국적이나 영국과의 문화적 연관성을 나타냅니다.", "a documentary portrait, British"],
         ["5-0-2", "French", "프랑스인", "프랑스 국적이나 프랑스와의 문화적 연관성을 나타냅니다.", "a documentary portrait, French"],
+      ]],
+      ["문화적 배경", [
         ["5-0-3", "Hispanic", "히스패닉계", "스페인어권의 문화적 배경을 나타냅니다.", "a documentary portrait, Hispanic"],
-        ["5-0-4", "Southeast Asian", "동남아시아계", "동남아시아 지역과 관련된 인물의 배경을 나타냅니다.", "a documentary portrait, Southeast Asian"],
       ]],
     ]],
     ["옷", ["인물", "옷", "의상", "패션", "clothing"], [
@@ -1010,6 +1020,7 @@ export const redirects = {
 };
 
 export const searchAliases = {
+  "5-0-0": ["Caucasian"],
   "1-1-5": ["Full-body shot", "전신 사진"],
   "1-1-3": ["Medium Shot", "미디엄 숏"],
   "1-1-1": ["Close-up", "클로즈업", "Closeup shot", "클로즈업 숏"],
