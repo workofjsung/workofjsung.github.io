@@ -105,7 +105,10 @@ function App() {
   return <>
     <VStack id="library" gap={0}>
       <HStack as="header" align="center" gap={4}>
-        <HStack align="center" gap={2}><strong>PROMPT LIBRARY</strong></HStack>
+        <HStack align="center" gap={2}>
+          <strong>PROMPT LIBRARY</strong>
+          <Button href="./blendprompt.html" label="Blender Prompt ↗" size="sm"/>
+        </HStack>
         <HStack as="search" align="center">
           <TextInput ref={input} id="q" type="search" label="전체 용어 검색" isLabelHidden value={query}
             placeholder="한글·영어 검색 (예: 몽환적인)" startIcon={<AppIcon index={7}/>}
