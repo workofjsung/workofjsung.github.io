@@ -35,13 +35,17 @@ kbd { background:white; border:1px solid var(--line); border-radius:5px; padding
 #library h2 { font-size:28px } #library h3 { font-size:19px }
 #library h2 small { font:400 14px sans-serif; margin-left:10px; color:#737687 }
 #library h4 { display:flex; align-items:center; gap:12px; font-size:14px; margin:14px 0 5px }
-#library [data-sort=meaning] h4 { color:#757575; font-size:13px; font-weight:400 }
+#library article[data-sort=meaning] h4 { color:#414858; font-size:.625rem; font-weight:650; line-height:1.45; margin:22px 0 6px; gap:10px }
 #library h4::after { content:""; flex:1; height:1px; background:var(--line) }
 #library article .astryx-list { display:grid; align-items:start; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px 32px; padding:0; margin:0 0 16px }
+#library article[data-sort=meaning] h4::after { background:#d8dce4 }
+#library article[data-sort=meaning] .astryx-list { margin-bottom:0 }
+#library article section { margin-bottom:22px }
 #library article[data-view=list] .astryx-list { grid-template-columns:1fr }
 #library article .astryx-list-item { padding:0; min-width:0 }
-#library article .astryx-list-item button[title] { height:auto; width:100%; justify-content:flex-start; white-space:normal; overflow-wrap:anywhere; padding:5px 3px 5px 0; text-align:left }
-#library article [lang=ko] { color:#717584; font-size:13px; margin-top:2px }
+#library article .astryx-list-item button[title] { height:auto; width:100%; justify-content:flex-start; white-space:normal; overflow-wrap:anywhere; padding:5px 3px 5px 0; text-align:left; font-size:1rem; font-weight:500; line-height:1.4; color:#151724 }
+#library article .astryx-list-item button[title] .astryx-text { font-size:inherit; font-weight:inherit; line-height:inherit }
+#library article .astryx-list-item button[title] [lang=ko].astryx-text { color:#606575; font-size:.8125rem; font-weight:400; line-height:1.5; margin-top:2px }
 #library article .astryx-list-item .astryx-stack button { width:32px; min-width:32px; height:32px; padding:0; color:#73788b }
 #library .astryx-icon { flex:none }
 #library img.astryx-icon { width:19px; height:19px }
