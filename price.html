@@ -1,27 +1,38 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-astryx-theme="neutral">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fcfaf5">
 <title>한국·일본 주얼리 가격 비교 | Work of J Sung</title>
+<link rel="stylesheet" href="./assets/astryx/app.css">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#093123;background:#fcfaf5;font:16px/1.55 'Noto Sans KR','Apple SD Gothic Neo',sans-serif;word-break:keep-all}
-main{width:min(1140px,90%);margin:auto;padding:40px 0 64px}h2{font-size:21px;letter-spacing:-.04em;margin-bottom:14px}
-section+section{margin-top:46px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;border-top:2px solid}
-td,th{padding:18px 12px;text-align:right;border-bottom:1px solid #d7ddd5}
-th:first-child{text-align:left}tbody th{font-weight:500}
-thead th{font-size:14px;color:#50655c;padding-block:13px}
-td:last-child{font-weight:700;color:#126449}
-tfoot,section+section tbody tr:last-child{background:#e5efe4;font-weight:700}
-main p{color:#53675e;margin-top:14px}
-@media(max-width:960px){
-table,tbody,tfoot,tr,th,td{display:block}thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
-tr{padding:16px 12px;border-bottom:1px solid #c8d2cb}
-th,td{border:none;padding:3px 0}tbody th,tfoot th{font-weight:700;margin-bottom:6px}
-td{display:flex;justify-content:space-between;gap:8px}
-td:before{content:attr(data-label);font-size:14px;color:#53675e;font-weight:400}
-main{padding-top:26px}
+html{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-background-body,#f1f1f1);color:var(--color-text-primary,#181818);font:var(--font-size-base,1rem)/1.5 var(--font-family-body,sans-serif);word-break:keep-all}
+main{width:min(1160px,94%);margin:clamp(16px,4vw,56px) auto;display:grid;gap:var(--spacing-6,24px)}
+section{min-width:0;background:var(--color-background-card,white);border:1px solid var(--color-border,#ddd);border-radius:var(--radius-container,12px);overflow:hidden}
+h2{margin:0;padding:var(--spacing-5,20px) var(--spacing-6,24px);font-size:var(--font-size-xl,20px);font-weight:600;letter-spacing:-.025em}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:var(--spacing-4,16px);border-top:1px solid var(--color-border,#ddd);white-space:nowrap}
+th:first-child{text-align:left;padding-left:var(--spacing-6,24px);white-space:normal}
+td:last-child,th:last-child{padding-right:var(--spacing-6,24px)}
+thead, tfoot{background:color-mix(in srgb,var(--color-text-primary) 4%,transparent)}
+thead th,p,td:before{font-size:var(--font-size-sm,14px);color:var(--color-text-secondary,#555);font-weight:500}
+tbody th{font-weight:500}
+tfoot,td:last-child,section+section tbody tr:last-child>*{font-weight:600}
+td:last-child,section+section tbody tr:not(:first-child) td:nth-child(3){color:var(--color-text-success,#17632d)}
+span{display:inline-block;padding:var(--spacing-0-5,2px) var(--spacing-2,8px);background:var(--color-background-green,#bce0bb);color:var(--color-text-green,#164320);border-radius:var(--radius-full,99px);font-size:var(--font-size-sm,14px)}
+p{margin:0;border-top:1px solid var(--color-border,#ddd);padding:var(--spacing-4,16px) var(--spacing-6,24px);font-weight:400}
+@media(hover:hover){tbody tr:hover{background:color-mix(in srgb,var(--color-text-primary) 3%,transparent)}}
+@media(max-width:1000px){
+main{gap:16px}
+table,tbody,tfoot,tr,th,td{display:block}
+thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tr{padding:14px 16px;border-top:1px solid var(--color-border,#ddd)}
+h2,p{padding:16px}
+tr>th:first-child,tr>td,tr>td:last-child{padding:3px 0;border:0}
+tr>th:first-child{font-weight:600;margin-bottom:6px}
+tr>td{display:flex;align-items:center;justify-content:space-between;gap:6px}
+td:before{content:attr(data-label);white-space:normal}
 }
 </style>
 <main aria-label="2026년 12월 한국·일본 주얼리 가격 비교">
@@ -33,7 +44,7 @@ main{padding-top:26px}
 <p>일본 가격은 엔화(¥), 나머지 금액은 원화입니다. 절약 금액은 한국 가격에서 일본의 8% 할인 적용가를 뺀 값입니다.</p></section>
 <section><h2>총 구매 금액 비교</h2>
 <table><thead><tr><th scope="col">구매 조건</th><th scope="col">총금액(원)</th><th scope="col">한국 대비 절약(원)</th><th scope="col">절약률</th></tr></thead><tbody><tr><th scope="row">한국 구매</th><td data-label="총금액(원)">14,190,000</td><td data-label="한국 대비 절약(원)">—</td><td data-label="절약률">—</td></tr>
-<tr><th scope="row">일본 구매 · 100엔당 835원</th><td data-label="총금액(원)">12,831,445</td><td data-label="한국 대비 절약(원)">1,358,555</td><td data-label="절약률">9.57%</td></tr>
-<tr><th scope="row">일본 구매 · 8% 추가 할인</th><td data-label="총금액(원)">11,804,928</td><td data-label="한국 대비 절약(원)">2,385,072</td><td data-label="절약률">16.81%</td></tr></tbody></table>
+<tr><th scope="row">일본 구매 · 100엔당 835원</th><td data-label="총금액(원)">12,831,445</td><td data-label="한국 대비 절약(원)">1,358,555</td><td data-label="절약률"><span>9.57%</span></td></tr>
+<tr><th scope="row">일본 구매 · 8% 추가 할인</th><td data-label="총금액(원)">11,804,928</td><td data-label="한국 대비 절약(원)">2,385,072</td><td data-label="절약률"><span>16.81%</span></td></tr></tbody></table>
 <p>일본에서 8% 할인을 받으면 환산 금액에서 1,026,517원을 더 절약합니다. 관세 등 추가 비용은 제외했습니다.</p></section>
 </main></html>
