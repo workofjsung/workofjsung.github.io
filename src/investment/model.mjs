@@ -1,16 +1,6 @@
-// Only fictional examples belong in the public bundle. Private values live in memory.
+// A session starts empty. Only the private Sheets wrapper or a selected file can supply records.
 export const names = ['Shutterstock','Adobe Stock','Getty','YWF'];
-export const sample = normalize({
-  years:[
-    {y:2022, rev:[300,240,180,80], down:[260,180,null,20], up:[75,92,80,7]},
-    {y:2023, rev:[500,410,270,120], down:[520,350,260,38], up:[141,145,98,11]},
-    {y:2024, rev:[810,936,405,249], down:[801,970,397,47], up:[173,266,108,23]},
-    {y:2025, rev:[1420,1300,720,560], down:[1670,1320,653,104], up:[214,365,146,30]},
-    {y:2026, rev:[1136,1240,472,352], down:[1450,1200,498,82], up:[185,219,96,20]}
-  ],
-  pl:[['2021–22',900000,750000,1800000],['2023',1500000,800000,960000],['2024',2800000,1200000,1480000],['2025',5200000,1250000,1600000]],
-  goals:[4000,5000,6000],count:[790,1087,528,91],expense:5980000,current:720000,hasIncome:false,months:[8,8]
-});
+const accountingPeriods=['2021–22','2023','2024','2025'];
 // Preserve the location of blank cells for auditing, without treating invalid values as zero.
 function normalize(data){
   const blank=x=>x===null||(typeof x==='string'&&!x.trim());
@@ -27,7 +17,8 @@ function normalize(data){
     }
     return result;
   });
-  return {...data,years,blanks,count:data.count.map(zero),pl:data.pl.map(row=>row.map(zero)),
+  const commissions=data.commissions?.map(c=>({...c,amount:zero(c.amount),blank:!!c.blank||blank(c.amount)}));
+  return {...data,commissions,years,blanks,count:data.count.map(zero),pl:data.pl.map(row=>row.map(zero)),
     goals:data.goals.map(zero),current:zero(data.current),expense:zero(data.expense)};
 }
 export const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -43,10 +34,19 @@ export function validate(data){
   const num=x=>Number.isFinite(x)&&x>=0&&x<1e13;
   const units=x=>num(x)&&Number.isInteger(x);
   if(!many(d.years,5,(r,i)=>r.y===2022+i&&many(r.rev,4,num)&&many(r.up,4,units)&&many(r.down,4,units))||
-    !many(d.pl,4,(r,i)=>Array.isArray(r)&&r[0]===sample.pl[i][0]&&many(r.slice(1),3,num))||
+    !many(d.pl,4,(r,i)=>Array.isArray(r)&&r[0]===accountingPeriods[i]&&many(r.slice(1),3,num))||
     !many(d.goals,3,num)||!many(d.count,4,units)||!num(d.current)||!num(d.expense)||
     !many(d.months,2,x=>x===null||(units(x)&&x>=1&&x<=12))||typeof d.hasIncome!=='boolean'||!Number.isFinite(Date.parse(d.date))) throw Error('Invalid Investment dataset');
+  if(d.commissions){
+    const valid=d.commissions.every(c=>d.years.some(r=>r.y===c.year)&&typeof c.title==='string'&&c.title.trim()&&num(c.amount));
+    if(!valid||!d.pl.every((row,i)=>sum(d.commissions.filter(c=>c.year===d.years[i].y).map(c=>c.amount))===row[2]))
+      throw Error('Invalid commission detail');
+  }
   return d;
+}
+export function periodTotals(years){
+  const totals=key=>names.map((_,i)=>sum(years.map(r=>r[key][i])));
+  return {rev:totals('rev'),up:totals('up'),down:totals('down')};
 }
 export function profit(d,override){
   const [stock,other,cost]=[1,2,3].map(i=>sum(d.pl.map(r=>r[i])));

@@ -27,10 +27,12 @@ import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {List,ListItem} from '@astryxdesign/core/List';
-import {sample,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+import {periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
 
 const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
-const live=new URLSearchParams(location.search).get('source')==='sheets';
+const source=new URLSearchParams(location.search).get('source');
+const live=source==='sheets'&&window.parent!==window;
+const openPrivate=window.top===window&&source!=='file';
 const sections=['사업 개요','플랫폼 비교','사업 손익','목표 계획','데이터 검산'];
 const icons=['viewColumns','arrowsUpDown','funnel','calendar','checkDouble'];
 const blue='var(--color-data-categorical-blue)';
@@ -64,7 +66,7 @@ function Records({title,head,rows,note=null}){
   const columns=head.map((header,i)=>({key:'v'+i,header,width:proportional(i?1:1.25),align:i?'end':'start'}));
   const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
   return <VStack gap={4}><Title>{title}</Title>
-    {small?<VStack gap={4}>{rows.map(([name,...values])=><VStack key={name} gap={2}><Divider/>
+    {small?<VStack gap={4}>{rows.map(([name,...values],index)=><VStack key={index} gap={2}><Divider/>
       <Text weight="semibold" type="large">{name}</Text>
       {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight="medium">{v}</Text></Row>)}
     </VStack>)}</VStack>:<Table aria-label={title} data={data} columns={columns} idKey="id" density="balanced" dividers="rows" hasHover/>}
@@ -83,7 +85,7 @@ function AnnualChart({d,yr,setYear}){
     <Title action={sub('USD')}>연도별 스톡 매출</Title>
     <Grid columns={5} gap={1}>
       {values.map((v,i)=><VStack align="center" justify="end" gap={2} key={i}>
-        <Text size="xsm" weight="semibold">{n(v)}</Text>
+        <Text size="xsm" weight="semibold">{narrow?v.toFixed(2):n(v,2)}</Text>
         <svg width="84%" height="9rem" viewBox="0 0 60 145" preserveAspectRatio="none" aria-hidden="true"
           style={{cursor:'pointer'}} onClick={()=>setYear(i)}>
           {i===4&&<defs><pattern id="partial" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
@@ -98,9 +100,25 @@ function AnnualChart({d,yr,setYear}){
     {sub('연도를 선택해 실적을 비교하세요. 빗금은 부분 집계입니다.')}
   </VStack></Card>
 }
+function Commissions({d,yr}){
+  const year=d.years[yr]?.y;
+  const entries=(d.commissions??d.pl.map((row,i)=>({year:d.years[i].y,title:'연간 합계',amount:row[2],blank:false})))
+    .filter(c=>!year||c.year===year).sort((a,b)=>b.year-a.year);
+  const total=sum(entries.map(c=>c.amount));
+  const period=year?year+'년':'전체 기간';
+  return <VStack gap={4}>
+    <Title action={<Text size="2xl" weight="semibold">{krw(total)}</Text>}>{period} 외주 매출</Title>
+    {entries.length?<Records title="외주 내역" head={['연도','프로젝트','금액 · KRW']}
+      rows={entries.map(c=>[String(c.year)+'년',c.title,krw(c.amount)])}
+      note={!d.commissions?'이전 집계 파일에는 연간 합계만 있습니다. 내 시트를 열면 프로젝트별로 볼 수 있습니다.':
+        'Annual R 기준 · '+entries.length+'건'+(entries.some(c=>c.blank)?' · 금액이 비어 있는 항목은 0원으로 계산했습니다.':'')}/>:
+      sub('해당 연도에 기록된 외주 내역이 없습니다.')}
+  </VStack>
+}
 function Overview({d,yr,setYear,go}){
-  const r=d.years[yr],t=sum(r.rev),p=profit(d);
-  const trend=yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
+  const all=yr==='all';
+  const r=all?periodTotals(d.years):d.years[yr],t=sum(r.rev),p=profit(d);
+  const trend=all?'2022–2026년 · 부분 집계 포함':yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
   const ranked=names.map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
   return <>
     <Figures rows={[
@@ -111,14 +129,15 @@ function Overview({d,yr,setYear,go}){
     <Grid columns={{minWidth:350,max:2,repeat:'fit'}} gap={4}>
       <AnnualChart {...{d,yr,setYear}}/>
       <Card padding={5}><VStack gap={5}>
-        <Title action={<Button label="상세 보기" size="sm" onClick={()=>go(1)}/>}>{r.y}년 매출 비중</Title>
+        <Title action={<Button label="상세 보기" size="sm" onClick={()=>go(1)}/>}>{all?'전체 기간':r.y+'년'} 매출 비중</Title>
         {ranked.map(({name,v})=><VStack key={name} gap={2}>
           <Row><Text weight="medium">{name}</Text><HStack gap={2} align="center"><Text weight="semibold">{usd(v)}</Text>{sub(pct(div(v,t)))}</HStack></Row>
           <ProgressBar label={name+' 매출 비중'} value={v} max={t||1} isLabelHidden/>
         </VStack>)}
       </VStack></Card>
     </Grid>
-    {yr===4&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
+    <Commissions d={d} yr={yr}/>
+    {(all||yr===4)&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Divider/>
     <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>누적 사업 이익</Title>
     <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 원화 기준'+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
@@ -141,8 +160,8 @@ function AllYears({d,go}){
       rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...r.rev.map(usd),usd(sum(r.rev))])}/>
   </>
 }
-function Platforms({d,yr,go,allYears}){
-  const r=d.years[yr],total=sum(r.rev);
+function Platforms({d,yr,go}){
+  const allYears=yr==='all',r=d.years[yr],total=allYears?null:sum(r.rev);
   return <>
     {allYears?<AllYears d={d} go={go}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
       rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
@@ -199,17 +218,14 @@ function Audit({d}){
 
 function App(){
   const mobile=useMediaQuery('(max-width: 55rem)');
-  const [page,setPage]=useState(0),[yr,setYearIndex]=useState(4);
-  const [allYears,setAllYears]=useState(false);
-  function setYear(i){setAllYears(false);setYearIndex(i)}
-  function overviewGo(i){if(i===1)setAllYears(false);setPage(i)}
-  const [d,setData]=useState(live?null:sample);
-  const [ratio,setRatio]=useState(null),[goal,setGoal]=useState(sample.goals[1]);
+  const [page,setPage]=useState(0),[yr,setYear]=useState('all');
+  const [d,setData]=useState(null);
+  const [ratio,setRatio]=useState(null),[goal,setGoal]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(live);
   const input=useRef(null), timer=useRef(null), request=useRef(0);
   const go=i=>setPage(i);
   function apply(data){
-    setData(data);setRatio(null);setGoal(data.goals[1]);setError('');setLoading(false);
+    setData(data);setRatio(null);setGoal(data?.goals[1]??null);setError('');setLoading(false);
   }
   function refresh(){
     clearTimeout(timer.current);
@@ -238,7 +254,7 @@ function App(){
       if(id===request.current)apply(result);
     }catch{if(id===request.current)setError('Investment 집계 JSON 파일을 선택하세요. 기존 화면은 유지됩니다.')}
   }
-  const status=live?'Google Sheets · 읽기 전용':d===sample?'예시 데이터':'내 파일 · 기기에서 열림';
+  const status=live?'Google Sheets · 읽기 전용':d?'내 파일 · 기기에서 열림':'집계 파일 선택';
   const action=live&&parent!==window?<Button label="새로고침" isLoading={loading} onClick={refresh}/>:<Button label="내 시트 열기" variant="primary" href={endpoint} target="_blank" rel="noopener noreferrer" icon={<Icon icon="externalLink"/>}/>;
   const side=<SideNav header={<SideNavHeading heading="Investment" superheading="Work of J Sung" superheadingHref={live?undefined:'./'}/>}
     footer={<VStack gap={3} padding={3}>
@@ -260,29 +276,31 @@ function App(){
         <VStack gap={6} paddingBlock={mobile?0:3} style={{fontVariantNumeric:'tabular-nums',wordBreak:'keep-all'}}>
           {mobile&&<Row><VStack gap={1}><Text weight="bold">Investment</Text>{sub(status)}</VStack>{action}</Row>}
           <Row><Heading level={1} type="display-3">{page===3?'2027 ':''}{sections[page]}</Heading>
-            {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={page===1&&allYears?'all':String(yr)} width="9rem"
-              onChange={v=>v==='all'?setAllYears(true):setYear(+v)}
-              options={[...(page===1?[{label:'전체 보기',value:'all'}]:[]),
+            {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={String(yr)} width="9rem"
+              onChange={v=>setYear(v==='all'?'all':Number(v))}
+              options={[{label:'전체 보기',value:'all'},
                 ...d.years.map((r,i)=>({label:r.y+(i===4?' · 부분':'년'),value:String(i)})).reverse()]}/>}
           </Row>
           {mobile&&d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
           {error&&<Text role="alert">{error}</Text>}
           {loading&&<ProgressBar label="장부를 읽는 중" isIndeterminate/>}
           {!live&&<Row>
-            <HStack gap={2} align="center"><Icon icon="info" color="secondary"/>{sub(d===sample?'실제 장부는 ‘내 시트 열기’에서 확인하세요.':'이 파일은 서버에 전송되지 않습니다.')}</HStack>
+            <HStack gap={2} align="center"><Icon icon="info" color="secondary"/>{sub(d?'이 파일은 서버에 전송되지 않습니다.':'집계 파일을 선택하거나 내 시트를 열어 주세요.')}</HStack>
             <HStack gap={2} wrap="wrap"><input ref={input} hidden type="file" accept=".json,application/json" onChange={openFile}/>
               <Button size="sm" label="집계 파일 열기" onClick={()=>input.current.click()}/>
-              {d!==sample&&<Button label="파일 닫기" size="sm" onClick={()=>{request.current++;apply(sample)}}/>}
+              {d&&<Button label="파일 닫기" size="sm" onClick={()=>{request.current++;apply(null)}}/>}
             </HStack>
           </Row>}
-          {d&&[<Overview {...{d,yr,setYear}} go={overviewGo}/>,<Platforms {...{d,yr,go,allYears}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
+          {d&&[<Overview {...{d,yr,setYear,go}}/>,<Platforms {...{d,yr,go}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
           {d&&sub('비용 배분율과 목표 변경은 원본에 저장되지 않습니다. 새로고침하면 기본값으로 돌아갑니다.')}
         </VStack>
       </LayoutContent>
     }/>
   </AppShell>
 }
-createRoot(document.getElementById('app')).render(
+// Open the owner-only app on first visit. Its iframe loads this same UI with source=sheets.
+if(openPrivate)location.replace(endpoint);
+else createRoot(document.getElementById('app')).render(
   <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
     <Theme theme={themes[defaultThemeSlug]} mode="light"><App/></Theme>
   </InternationalizationProvider>
