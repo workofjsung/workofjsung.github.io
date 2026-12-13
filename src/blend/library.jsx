@@ -49,16 +49,16 @@ const highlights = [
 ];
 
 function Navigation({page, mobile}) {
-  const brand = <Link href="./" weight="bold" size="lg" hasUnderline={false}>Work of J Sung</Link>;
-  const related = <Button label="Image Keywords" variant="ghost" size="sm" icon={<AppIcon index={0}/>} href="./prompt.html"/>;
-  const tabs = <TabList aria-label="인테리어 도구" value={page} hasDivider={false}
-    size={mobile?'sm':'md'} layout={mobile?'fill':'hug'} overflow="scroll" onChange={id=>{location.hash=id}}>
-    {Object.entries(pages).map(([id,label])=><Tab key={id} label={label} value={id} href={'#'+id}
-      icon={mobile?undefined:<AppIcon index={pageIcons[id]}/>}/>)}
-  </TabList>;
-  return mobile ? <VStack gap={2} width="100%">
-    <HStack align="center" justify="between">{brand}{related}</HStack>{tabs}
-  </VStack> : <HStack width="100%" align="center" justify="between" gap={4}>{brand}{tabs}{related}</HStack>;
+  const compact=useMediaQuery('(max-width: 30rem)');
+  return <HStack width="100%" align="center" justify="between" gap={mobile?1:4}>
+    <TabList aria-label="인테리어 도구" value={page} hasDivider={false} edge="outsetStart"
+      size={mobile?'sm':'md'} layout="hug" overflow="scroll" onChange={id=>{location.hash=id}}>
+      {Object.entries(pages).map(([id,label])=><Tab key={id} label={label} value={id} href={'#'+id}
+        icon={mobile?undefined:<AppIcon index={pageIcons[id]}/>}/>)}
+    </TabList>
+    <Button label="Image Keywords" variant="ghost" size="sm" icon={<AppIcon index={0}/>}
+      isIconOnly={compact} tooltip={compact?'Image Keywords':undefined} href="./prompt.html"/>
+  </HStack>;
 }
 
 function Highlights({browse,mobile}) {
