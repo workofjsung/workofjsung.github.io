@@ -1,0 +1,268 @@
+// Adapted from the Astryx dashboard template, Copyright (c) Meta Platforms, Inc. and affiliates.
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import React, {useEffect, useRef, useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {Theme} from '@astryxdesign/core/theme';
+import {InternationalizationProvider} from '@astryxdesign/core/i18n';
+import korean from '@astryxdesign/core/locales/ko-KR.generated.js';
+import {themes,defaultThemeSlug} from '../../astryx-themes.js';
+import {useMediaQuery} from '@astryxdesign/core/hooks';
+import {AppShell} from '@astryxdesign/core/AppShell';
+import {SideNav,SideNavHeading,SideNavSection,SideNavItem} from '@astryxdesign/core/SideNav';
+import {Layout,LayoutContent,LayoutFooter} from '@astryxdesign/core/Layout';
+import {HStack,VStack} from '@astryxdesign/core/Stack';
+import {Card} from '@astryxdesign/core/Card';
+import {Grid} from '@astryxdesign/core/Grid';
+import {Text,Heading} from '@astryxdesign/core/Text';
+import {Button} from '@astryxdesign/core/Button';
+import {Divider} from '@astryxdesign/core/Divider';
+import {Icon} from '@astryxdesign/core/Icon';
+import {TabList,Tab} from '@astryxdesign/core/TabList';
+import {Link} from '@astryxdesign/core/Link';
+import {Table,proportional} from '@astryxdesign/core/Table';
+import {Slider} from '@astryxdesign/core/Slider';
+import {SegmentedControl,SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
+import {NumberInput} from '@astryxdesign/core/NumberInput';
+import {Selector} from '@astryxdesign/core/Selector';
+import {ProgressBar} from '@astryxdesign/core/ProgressBar';
+import {List,ListItem} from '@astryxdesign/core/List';
+import {sample,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+
+const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
+const live=new URLSearchParams(location.search).get('source')==='sheets';
+const sections=['사업 개요','플랫폼 비교','사업 손익','목표 계획','데이터 검산'];
+const icons=['viewColumns','arrowsUpDown','funnel','calendar','checkDouble'];
+const blue='var(--color-data-categorical-blue)';
+const sub=text=><Text type="supporting" color="secondary">{text}</Text>;
+const amount=x=>x==null?'산출 불가':n(x)+'건';
+function Row({children}){return <HStack align="center" justify="between" gap={2} wrap="wrap">{children}</HStack>}
+function Title({children,action=null}){return <Row><Heading level={2}>{children}</Heading>{action}</Row>}
+function Figure({row,compact=false}){
+  const [label,value,foot]=row;
+  return <VStack gap={compact?1:2}>
+    <Text color="secondary" weight="medium">{label}</Text>
+    <Text weight="semibold" size={compact?'xl':'3xl'}>{value}</Text>
+    {sub(foot)}
+  </VStack>
+}
+function Figures({rows}){
+  const compact=useMediaQuery('(max-width: 44rem), (min-width: 55rem) and (max-width: 64rem)');
+  const tiny=useMediaQuery('(max-width: 23rem)');
+  if(compact)return <Card padding={4}><VStack gap={3} aria-live="polite">
+    <Figure row={rows[0]}/><Divider/>
+    <Grid columns={tiny&&rows[1][1].length>6?1:2} gap={3}>
+      {rows.slice(1).map(row=><Figure key={row[0]} row={row} compact/>)}
+    </Grid>
+  </VStack></Card>;
+  return <Grid columns={3} gap={4} aria-live="polite">
+    {rows.map(row=><Card key={row[0]} padding={5}><Figure row={row}/></Card>)}
+  </Grid>
+}
+function Records({title,head,rows,note=null}){
+  const small=useMediaQuery('(max-width: 70rem)');
+  const columns=head.map((header,i)=>({key:'v'+i,header,width:proportional(i?1:1.25),align:i?'end':'start'}));
+  const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
+  return <VStack gap={4}><Title>{title}</Title>
+    {small?<VStack gap={4}>{rows.map(([name,...values])=><VStack key={name} gap={2}><Divider/>
+      <Text weight="semibold" type="large">{name}</Text>
+      {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight="medium">{v}</Text></Row>)}
+    </VStack>)}</VStack>:<Table aria-label={title} data={data} columns={columns} idKey="id" density="balanced" dividers="rows" hasHover/>}
+    {note&&sub(note)}
+  </VStack>
+}
+function Notice({title,body,go}){
+  return <Card variant="muted" padding={4}><Row>
+    <VStack gap={1}><HStack align="center" gap={2}><Icon icon="info" color="secondary"/><Text weight="semibold">{title}</Text></HStack>
+    {sub(body)}</VStack>{go&&<Button label="근거 보기" size="sm" onClick={()=>go(4)}/>}</Row></Card>
+}
+function AnnualChart({d,yr,setYear}){
+  const narrow=useMediaQuery("(max-width: 24rem)");
+  const values=d.years.map(r=>sum(r.rev)), max=Math.max(...values,1);
+  return <Card padding={5}><VStack gap={4}>
+    <Title action={sub('USD')}>연도별 스톡 매출</Title>
+    <Grid columns={5} gap={1}>
+      {values.map((v,i)=><VStack align="center" justify="end" gap={2} key={i}>
+        <Text size="xsm" weight="semibold">{n(v)}</Text>
+        <svg width="84%" height="9rem" viewBox="0 0 60 145" preserveAspectRatio="none" aria-hidden="true"
+          style={{cursor:'pointer'}} onClick={()=>setYear(i)}>
+          {i===4&&<defs><pattern id="partial" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+            <rect width="7" height="7" fill="var(--color-data-orange-1)"/><rect width="3.5" height="7" fill="var(--color-data-categorical-orange)"/>
+          </pattern></defs>}
+          <rect width="60" height="145" rx="4" fill="var(--color-data-gray-1)" opacity=".4"/>
+          <rect width="60" rx="4" y={145-145*v/max} height={145*v/max} fill={i===4?'url(#partial)':blue} opacity={i===yr||i===4?1:0.52}/>
+        </svg>
+        <Button size="sm" variant={i===yr?'primary':'ghost'} aria-pressed={i===yr} label={String(d.years[i].y)} onClick={()=>setYear(i)}>{narrow?'’'+String(d.years[i].y).slice(-2):String(d.years[i].y)}</Button>
+      </VStack>)}
+    </Grid>
+    {sub('연도를 선택해 실적을 비교하세요. 빗금은 부분 집계입니다.')}
+  </VStack></Card>
+}
+function Overview({d,yr,setYear,go}){
+  const r=d.years[yr],t=sum(r.rev),p=profit(d);
+  const trend=yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
+  const ranked=names.map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
+  return <>
+    <Figures rows={[
+      ['스톡 매출 · USD',usd(t),trend],
+      ['다운로드',r.down.includes(null)?'일부 누락':amount(sum(r.down)),r.down.includes(null)?'미입력 플랫폼 있음':'4개 플랫폼 합계'],
+      ['업로드',amount(sum(r.up)),'사이트별 등록 건수']
+    ]}/>
+    <Grid columns={{minWidth:350,max:2,repeat:'fit'}} gap={4}>
+      <AnnualChart {...{d,yr,setYear}}/>
+      <Card padding={5}><VStack gap={5}>
+        <Title action={<Button label="상세 보기" size="sm" onClick={()=>go(1)}/>}>{r.y}년 매출 비중</Title>
+        {ranked.map(({name,v})=><VStack key={name} gap={2}>
+          <Row><Text weight="medium">{name}</Text><HStack gap={2} align="center"><Text weight="semibold">{usd(v)}</Text>{sub(pct(div(v,t)))}</HStack></Row>
+          <ProgressBar label={name+' 매출 비중'} value={v} max={t||1} isLabelHidden/>
+        </VStack>)}
+      </VStack></Card>
+    </Grid>
+    {yr===4&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
+    {r.down.includes(null)&&<Notice title="다운로드 일부 누락" body={checks(d)[2][2]} go={go}/>}
+    <Divider/>
+    <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>누적 사업 이익</Title>
+    <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 원화 기준'+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
+  </>
+}
+function Platforms({d,yr,go}){
+  const r=d.years[yr],total=sum(r.rev);
+  return <>
+    <Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
+      rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),r.down[i]==null?'미기입':n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>
+    {yr===4&&<Notice title="부분 집계" body={checks(d)[1][2]} go={go}/>}
+    <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개','2026 USD/개']}
+      rows={names.map((x,i)=>{const s=sum(d.years.map(a=>a.rev[i]));return [x,usd(s),n(d.count[i]),usd(div(s,d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))]})}
+      note="2022년부터 2026년 부분 집계까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다."/>
+    <Button label="등록 수량 검산" onClick={()=>go(4)}/>
+  </>
+}
+function Profit({d,ratio,setRatio,go}){
+  const p=profit(d,ratio);
+  return <>
+    <Card padding={5}><VStack gap={4}>
+      <Title action={<Button label="기본값 복원" size="sm" onClick={()=>setRatio(null)}/>}>스톡 비용 배분율</Title>
+      <Slider label="스톡 비용 배분율" isLabelHidden width="100%" value={Number(((p.share??0)*100).toFixed(1))} min={0} max={100} step={0.1}
+        onChange={x=>setRatio(x/100)} formatValue={x=>n(x,1)+'%'} valueDisplay="text"/>
+      {sub('기본값은 전체 매출 중 스톡 비중입니다. 모든 지출을 스톡에 배분하면 ROI는 '+pct(p.full)+'입니다.')}
+    </VStack></Card>
+    <Figures rows={[[ '전체 이익',krw(p.total),'2021–22 ~ 2025'],['스톡 이익',p.share==null?'—':krw(p.stockProfit),'배분 비용 '+krw(p.budget)],['스톡 ROI',pct(p.roi),'외주 이익 '+(p.share==null?'—':krw(p.otherProfit))]]}/>
+    <Records title="연도별 손익 · KRW" head={['기간','스톡 매출','외주 매출','실제 지출','스톡 이익','외주 이익']}
+      rows={[...d.pl,['누적',p.stock,p.other,p.cost]].map(([y,a,b,c])=>[y,n(a),n(b),n(c),p.share==null?'—':n(a-c*p.share),p.share==null?'—':n(b-c*(1-p.share))])}
+      note="이월 적자는 지출에서 제외합니다. 스톡 ROI는 스톡 이익을 배분 비용으로 나눈 값입니다. 비용이 0원이면 계산하지 않습니다."/>
+    <Notice title={checks(d)[3][0]} body={checks(d)[3][2]} go={go}/>
+  </>
+}
+function Planner({d,goal,setGoal}){
+  const labels=['보수','기준','도전'],{rows,total}=plan(d,goal);
+  return <>
+    <Card padding={5}><Row>
+      <VStack gap={2}><Text weight="medium">목표 시나리오</Text>
+        <SegmentedControl label="목표 시나리오" value={String(d.goals.indexOf(goal))} onChange={i=>setGoal(d.goals[Number(i)])}>
+          {labels.map((label,i)=><SegmentedControlItem key={i} value={String(i)} label={label}/>)}
+        </SegmentedControl></VStack>
+      <NumberInput label="연간 목표 매출 · USD" value={goal} min={1} max={99999999} step={1} width="15rem" onChange={x=>{if(Number.isFinite(x)&&x>0)setGoal(x)}}/>
+    </Row></Card>
+    <Figures rows={[[ '월 매출 목표',usd(goal/12),'연간 '+usd(goal)],['연간 등록 추정',amount(total),'사이트별 올림 후 합계'],['월평균 등록',total==null?'—':n(total/12,2)+'건','연간 등록 ÷ 12']]}/>
+    <Records title="2027년 플랫폼별 등록 계획" head={['플랫폼','2025 매출 비중','USD/등록','연간 등록','월평균 등록']}
+      rows={rows.map(x=>[x.name,pct(x.share),usd(x.unit),amount(x.target),x.target==null?'—':n(x.target/12,2)+'건'])}
+      note="목표 매출에 2025년 매출 비중을 곱하고, 2024–25년 등록당 매출로 나눠 사이트마다 올림합니다. 단가가 없으면 추정을 보류합니다."/>
+    <Notice title="등록 건수와 고유 디자인 수는 다릅니다" body="같은 디자인을 여러 사이트에 올리면 각각 한 건으로 셉니다. 단가에 이전 작품의 매출도 포함되므로 신규 등록의 수익을 보장하지 않습니다."/>
+  </>
+}
+function Audit({d}){
+  return <>
+    <List>{checks(d).map(([label,source,description])=><ListItem key={source} label={label}
+      description={<VStack gap={1}><Text>{description}</Text>{sub(source)}</VStack>}/>)}</List>
+    <Divider/>
+    <Records title="업로드 수량 대조" head={['플랫폼','연도별 합계','현재 아이템','차이']}
+      rows={names.map((x,i)=>{const v=sum(d.years.map(y=>y.up[i])),delta=d.count[i]-v;return [x,n(v),n(d.count[i]),(delta>0?'+':'')+n(delta)]})}
+      note="사업 대시보드 F13:F16의 현재 아이템 수에서 연도별 등록 합계를 뺍니다. 차이는 특정 연도에 배정하지 않습니다."/>
+  </>
+}
+
+function App(){
+  const mobile=useMediaQuery('(max-width: 55rem)');
+  const [page,setPage]=useState(0),[yr,setYear]=useState(4);
+  const [d,setData]=useState(live?null:sample);
+  const [ratio,setRatio]=useState(null),[goal,setGoal]=useState(sample.goals[1]);
+  const [error,setError]=useState(''),[loading,setLoading]=useState(live);
+  const input=useRef(null), timer=useRef(null), request=useRef(0);
+  const go=i=>setPage(i);
+  function apply(data){
+    setData(data);setRatio(null);setGoal(data.goals[1]);setError('');setLoading(false);
+  }
+  function refresh(){
+    clearTimeout(timer.current);
+    setLoading(true);setError('');
+    if(window.parent===window){setLoading(false);setError('본인 전용 Google 화면에서 열어 주세요.');return}
+    // The first message never contains any user data. The private wrapper checks the exact origin and frame.
+    window.parent.postMessage('investment-read','*');
+    timer.current=setTimeout(()=>{setLoading(false);setError('응답 시간이 초과됐습니다. 시트를 다시 불러오세요.')},30000);
+  }
+  useEffect(()=>{
+    if(!live)return;
+    function read(event){
+      if(event.source!==window.parent||window.parent===window||!/^https:\/\/(?:[a-z0-9-]+-script\.googleusercontent\.com|script\.google\.com)$/.test(event.origin)||event.data?.kind!=='investment-result')return;
+      clearTimeout(timer.current);
+      try{apply(validate(event.data.payload))}catch{setLoading(false);setError('시트의 읽기 권한, 세 탭의 열 제목과 입력값을 확인하세요.')}
+    }
+    window.addEventListener('message',read);refresh();
+    return ()=>{clearTimeout(timer.current);window.removeEventListener('message',read)};
+  },[]);
+  async function openFile(e){
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    const id=++request.current;
+    try{
+      if(file.size>100000)throw Error();
+      const result=validate(JSON.parse(await file.text()));
+      if(id===request.current)apply(result);
+    }catch{if(id===request.current)setError('Investment 집계 JSON 파일을 선택하세요. 기존 화면은 유지됩니다.')}
+  }
+  const status=live?'Google Sheets · 읽기 전용':d===sample?'예시 데이터':'내 파일 · 기기에서 열림';
+  const action=live&&parent!==window?<Button label="새로고침" isLoading={loading} onClick={refresh}/>:<Button label="내 시트 열기" variant="primary" href={endpoint} target="_blank" rel="noopener noreferrer" icon={<Icon icon="externalLink"/>}/>;
+  const side=<SideNav header={<SideNavHeading heading="Investment" superheading="Work of J Sung" superheadingHref={live?undefined:'./'}/>}
+    footer={<VStack gap={3} padding={3}>
+      <Divider/><Text weight="medium">{status}</Text>
+      {d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
+      {action}
+      {!live&&<Link href="./prompt.html" color="secondary">Image Keywords ↗</Link>}
+    </VStack>}>
+    <SideNavSection title="사업 관리" isHeaderHidden>
+      {sections.map((label,i)=><SideNavItem key={i} label={label} icon={icons[i]} isSelected={page===i} onClick={()=>go(i)}/>)}
+    </SideNavSection>
+  </SideNav>;
+  const tabs=<LayoutFooter hasDivider padding={2}><TabList aria-label="사업 관리" value={String(page)} layout="fill" overflow="scroll" size="sm" hasDivider={false} onChange={i=>go(+i)}>
+    {['개요','플랫폼','손익','계획','검산'].map((label,i)=><Tab key={i} label={label} value={String(i)}/>)}
+  </TabList></LayoutFooter>;
+  return <AppShell variant="surface" sideNav={mobile?undefined:side}>
+    <Layout height="fill" contentWidth="76rem" footer={mobile?tabs:undefined} content={
+      <LayoutContent key={page} role="region" label={sections[page]} padding={mobile?4:6}>
+        <VStack gap={6} paddingBlock={mobile?0:3} style={{fontVariantNumeric:'tabular-nums',wordBreak:'keep-all'}}>
+          {mobile&&<Row><VStack gap={1}><Text weight="bold">Investment</Text>{sub(status)}</VStack>{action}</Row>}
+          <Row><Heading level={1} type="display-3">{page===3?'2027 ':''}{sections[page]}</Heading>
+            {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={String(yr)} width="9rem" onChange={v=>setYear(+v)}
+              options={d.years.map((r,i)=>({label:r.y+(i===4?' · 부분':'년'),value:String(i)})).reverse()}/>}
+          </Row>
+          {mobile&&d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
+          {error&&<Text role="alert">{error}</Text>}
+          {loading&&<ProgressBar label="장부를 읽는 중" isIndeterminate/>}
+          {!live&&<Row>
+            <HStack gap={2} align="center"><Icon icon="info" color="secondary"/>{sub(d===sample?'실제 장부는 ‘내 시트 열기’에서 확인하세요.':'이 파일은 서버에 전송되지 않습니다.')}</HStack>
+            <HStack gap={2} wrap="wrap"><input ref={input} hidden type="file" accept=".json,application/json" onChange={openFile}/>
+              <Button size="sm" label="집계 파일 열기" onClick={()=>input.current.click()}/>
+              {d!==sample&&<Button label="파일 닫기" size="sm" onClick={()=>{request.current++;apply(sample)}}/>}
+            </HStack>
+          </Row>}
+          {d&&[<Overview {...{d,yr,setYear,go}}/>,<Platforms {...{d,yr,go}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
+          {d&&sub('비용 배분율과 목표 변경은 원본에 저장되지 않습니다. 새로고침하면 기본값으로 돌아갑니다.')}
+        </VStack>
+      </LayoutContent>
+    }/>
+  </AppShell>
+}
+createRoot(document.getElementById('app')).render(
+  <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
+    <Theme theme={themes[defaultThemeSlug]} mode="light"><App/></Theme>
+  </InternationalizationProvider>
+);
