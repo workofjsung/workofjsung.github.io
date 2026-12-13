@@ -151,16 +151,14 @@ export const catalog = [
     ]],
     ["표정", ["행동", "표정", "expression", "감정"], [
       ["평온·친근함", [
-        ["4-1-13", "Calm face", "차분한 얼굴", "이마와 입 주변에 긴장이 적은 차분한 얼굴입니다.", "a close-up portrait, calm face"],
-        ["4-1-6", "Peaceful face", "평화로운 얼굴", "눈가와 입매가 편안해 평온해 보이는 얼굴입니다.", "a close-up portrait, peaceful face"],
-        ["4-1-7", "Relaxed look", "편안한 표정", "얼굴 근육에 힘을 빼고 편안하게 바라봅니다.", "a close-up portrait, relaxed look"],
+        ["4-1-13", "Calm face", "동요 없는 표정", "눈썹과 입가에 힘이 들어가지 않아 주변이 소란해도 차분해 보입니다.", "a pilot with a calm face amid a noisy crowd"],
+        ["4-1-7", "Relaxed look", "긴장이 풀린 표정", "턱과 눈가의 힘이 풀리고 얼굴 근육이 느슨해진 모습입니다.", "a traveler with a relaxed look, eyes half closed in the afternoon sun"],
         ["4-1-5", "Calm smile", "잔잔한 미소", "입꼬리를 살짝 올려 조용히 미소 짓습니다.", "a close-up portrait, calm smile"],
         ["4-1-9", "Kind face", "다정한 얼굴", "부드러운 눈길과 입매로 다정함을 드러냅니다.", "a close-up portrait, kind face"],
         ["4-1-8", "Friendly expression", "친근한 표정", "상대에게 말을 걸 듯 열린 시선과 미소를 짓습니다.", "a close-up portrait, friendly expression"],
       ]],
       ["기쁨·웃음", [
-        ["4-1-1", "Happy face", "행복한 얼굴", "기분 좋은 감정이 표정에 드러납니다.", "a close-up portrait, happy face"],
-        ["4-1-2", "Joyful look", "기쁜 표정", "눈가와 입매에 기쁨이 가득한 모습을 표현합니다.", "a close-up portrait, joyful look"],
+        ["4-1-1", "Happy face", "기쁜 표정", "눈매와 입꼬리에 기쁨이 드러나는 얼굴입니다. 웃음의 크기는 따로 정할 수 있습니다.", "a child with a happy face opening a letter from a friend"],
         ["4-1-0", "Big smile", "활짝 웃는 미소", "입꼬리를 크게 올려 활짝 웃습니다.", "a close-up portrait, big smile"],
         ["4-1-4", "Laughing face", "웃는 얼굴", "입을 벌리거나 눈을 접으며 소리 내어 웃는 순간입니다.", "a close-up portrait, laughing face"],
         ["4-1-3", "Excited expression", "들뜬 표정", "눈을 크게 뜨거나 얼굴을 밝히며 기대감을 드러냅니다.", "a close-up portrait, excited expression"],
@@ -179,11 +177,9 @@ export const catalog = [
     ]],
     ["움직임", ["행동", "움직임", "motion", "동작"], [
       ["정지·안정", [
-        ["4-2-0", "Still", "정지한", "움직임이 멎은 한순간을 보여 줍니다.", "a dancer in motion, still"],
-        ["4-2-1", "Motionless", "움직임이 없는", "몸이나 물체의 움직임이 거의 감지되지 않는 상태입니다.", "a dancer in motion, motionless"],
-        ["4-2-4", "Unmoving", "움직이지 않는", "대상이 그대로 멈춰 있는 모습을 강조합니다.", "a dancer in motion, unmoving"],
-        ["4-2-2", "Stationary", "제자리에 있는", "대상이 한 위치에 머무릅니다. 주변의 움직임과 대비할 수 있습니다.", "a dancer in motion, stationary"],
-        ["4-2-3", "Steady", "안정적인", "흔들림 없이 일정한 방향이나 속도를 유지합니다.", "a dancer in motion, steady"],
+        ["4-2-1", "Motionless", "꼼짝하지 않는", "바람이나 주변의 움직임 속에서도 피사체의 몸짓이 완전히 멎은 순간입니다.", "a motionless heron above rippling water"],
+        ["4-2-2", "Stationary", "한자리에 머무는", "대상의 위치가 고정된 상태입니다. 일부가 움직이는 모습과도 함께 쓸 수 있습니다.", "a stationary bicycle with its rear wheel spinning on a repair stand"],
+        ["4-2-3", "Steady", "흔들림 없이 일정한", "이동 중에도 속도나 방향, 카메라의 움직임이 안정적으로 유지됩니다.", "a steady tracking shot alongside a walking violinist"],
       ]],
       ["느리고 부드러운 움직임", [
         ["4-2-6", "Slow motion", "느린 동작", "영상의 시간이 느리게 흐르는 듯 동작의 단계를 강조합니다.", "a dancer in motion, slow motion"],
@@ -207,10 +203,8 @@ export const catalog = [
         ["4-2-16", "Energetic motion", "에너지 넘치는 움직임", "힘이 실린 큰 동작으로 활기를 표현합니다.", "a dancer in motion, energetic motion"],
       ]],
       ["속도", [
-        ["4-2-22", "Swift motion", "재빠른 동작", "짧은 순간에 재빠르게 움직이는 모습을 표현합니다.", "a dancer in motion, swift motion"],
-        ["4-2-21", "Rapid movement", "빠른 움직임", "빠른 이동이나 동작의 반복을 강조합니다.", "a dancer in motion, rapid movement"],
-        ["4-2-20", "Fast-paced action", "속도감 있는 액션", "여러 행동이 빠른 템포로 연이어 벌어집니다.", "a dancer in motion, fast-paced action"],
-        ["4-2-23", "High-speed dynamics", "고속의 역동성", "고속으로 움직이는 대상의 속도와 힘을 강조합니다.", "a dancer in motion, high-speed dynamics"],
+        ["4-2-21", "Rapid movement", "재빠른 움직임", "한 대상이 짧은 시간에 빠르게 움직이는 모습을 강조합니다.", "rapid movement of a hummingbird’s wings above a flower"],
+        ["4-2-20", "Fast-paced action", "빠르게 전개되는 장면", "추격이나 경기처럼 여러 행동이 빠른 템포로 이어집니다.", "fast-paced action as three cyclists overtake one another on a tight bend"],
         ["4-2-24", "Whirlwind activity", "소용돌이치는 움직임", "여러 움직임이 소용돌이처럼 정신없이 이어집니다.", "a dancer in motion, whirlwind activity"],
       ]],
     ]],
@@ -303,9 +297,8 @@ export const catalog = [
         ["sheet-dayglo", "Fluorescent colors", "형광색", "형광 잉크처럼 눈에 띄는 고채도 색을 사용합니다.", "an editorial still life, fluorescent colors"],
       ]],
       ["채도", [
-        ["sheet-muted", "Muted", "차분한 색감", "색의 강도를 눌러 전체 팔레트를 차분하게 만듭니다.", "an editorial still life, muted"],
-        ["sheet-desaturated", "Desaturated", "채도를 낮춘", "채도를 낮춰 색을 회색에 가깝게 보이게 합니다.", "an editorial still life, desaturated"],
-        ["3-0-4", "Muted colors", "차분한 색감", "강한 색을 눌러 화면의 채도를 낮춥니다.", "a window-lit interior, muted colors"],
+        ["sheet-desaturated", "Desaturated", "채도를 낮춘", "장면의 색을 회색 쪽으로 빼는 처리입니다. 약하게 적용하거나 거의 흑백까지 낮출 수 있습니다.", "a nearly desaturated street scene with only a trace of red in the signs"],
+        ["3-0-4", "Muted colors", "차분하게 누른 색감", "먼지 낀 장밋빛이나 회녹색처럼 강도가 낮은 색으로 팔레트를 구성합니다.", "a still life in muted colors, dusty rose linen beside a sage-green bowl"],
       ]],
       ["명도", [
         ["sheet-bright", "Bright", "밝은 색감", "명도가 높은 색을 써서 화면을 환하게 만듭니다.", "an editorial still life, bright"],
@@ -318,28 +311,27 @@ export const catalog = [
     ]],
     ["분위기", ["atmosphere", "분위기", "감성", "무드", "스타일·배경"], [
       ["평온·온기", [
-        ["0-11-0", "Serene", "고요한", "호수나 넓은 풍경처럼 마음이 편안해지는 고요함을 표현합니다.", "a quiet lakeside at dawn, serene"],
-        ["0-11-12", "Tranquil", "평온한", "소음과 움직임이 적은 장소의 정적을 강조합니다.", "a quiet lakeside at dawn, tranquil"],
+        ["0-11-0", "Serene", "마음이 평온해지는", "화면을 보는 사람이 편안함을 느끼도록 여백과 균형을 살립니다.", "a serene lake with a single boat reflected in pale morning light"],
+        ["0-11-12", "Tranquil", "인기척 없이 고요한", "움직임과 소리가 거의 느껴지지 않는 장소의 정적을 강조합니다.", "a tranquil courtyard before the first footsteps of the day"],
         ["0-11-6-1", "Cozy", "아늑한", "작은 실내나 따뜻한 불빛처럼 아늑한 느낌을 냅니다.", "a quiet lakeside at dawn, cozy"],
         ["0-11-7", "Nostalgic", "향수를 불러일으키는", "과거를 떠올릴 때의 그리움과 정겨움을 표현합니다.", "a quiet lakeside at dawn, nostalgic"],
-        ["sheet-sedate", "Sedate", "차분한", "들뜨지 않고 절제된 차분함을 표현합니다.", "a quiet lakeside at dawn, sedate"],
-        ["sheet-calm", "Calm", "평온한", "소란이나 긴장이 가라앉은 편안한 상태를 표현합니다.", "a quiet lakeside at dawn, calm"],
+        ["sheet-sedate", "Sedate", "차분하고 절제된", "색과 몸짓이 절제되고 장면의 템포가 느긋하게 느껴집니다.", "a sedate hotel lounge in muted brown, guests reading in armchairs"],
+        ["sheet-calm", "Calm", "소란이 가라앉은", "긴장이나 소동이 잦아든 장면의 상태를 표현합니다.", "a calm harbor after the storm, boats resting against the pier"],
       ]],
       ["밝고 유쾌한", [
-        ["0-11-2", "Radiant", "눈부시게 밝은", "장면에서 밝은 기운과 기쁨이 느껴지게 합니다.", "a quiet lakeside at dawn, radiant"],
+        ["0-11-2", "Radiant mood", "환희가 느껴지는 분위기", "사람들의 표정과 몸짓에서 기쁨이 장면 전체로 번지는 느낌입니다.", "a radiant mood at a reunion, friends laughing with their arms around each other"],
         ["0-11-5", "Whimsical", "기발하고 장난스러운", "뜻밖의 소품이나 장난스러운 형태로 유쾌한 상상을 불러옵니다.", "a quiet lakeside at dawn, whimsical"],
       ]],
       ["몽환·신비", [
-        ["0-11-4", "Dreamlike", "꿈같은", "꿈속처럼 장면의 경계나 사건의 연결이 흐릿한 느낌을 줍니다.", "a quiet lakeside at dawn, dreamlike"],
-        ["0-11-8", "Ethereal", "비현실적으로 아름다운", "가볍고 희미해 손에 잡히지 않을 듯한 인상을 줍니다.", "a quiet lakeside at dawn, ethereal"],
-        ["0-11-1", "Mystical", "신비로운", "숨은 의미나 초자연적인 존재가 느껴지는 신비로움을 표현합니다.", "a quiet lakeside at dawn, mystical"],
-        ["0-11-11", "Otherworldly", "이세계의", "일상에서 마주치기 어려운 낯선 세계의 인상을 줍니다.", "a quiet lakeside at dawn, otherworldly"],
+        ["0-11-4", "Dreamlike", "꿈처럼 이어지는", "현실에서 함께 있기 어려운 장소나 사건이 자연스럽게 연결되는 느낌입니다.", "a dreamlike hallway opening directly onto a moonlit ocean"],
+        ["0-11-8", "Ethereal", "가볍고 아스라한", "옅은 빛과 희미한 윤곽으로 손에 잡히지 않을 듯한 인상을 냅니다.", "an ethereal veil floating in pale light above a dancer"],
+        ["0-11-1", "Mystical", "숨은 힘이 느껴지는", "의식이나 상징을 통해 신비한 힘이 작용하는 듯한 인상을 줍니다.", "a mystical shrine ringed with glowing symbols in a forest"],
+        ["0-11-11", "Otherworldly", "다른 세계처럼 낯선", "익숙한 풍경에서 벗어난 형태와 색으로 낯선 세계를 표현합니다.", "an otherworldly plain of violet stone beneath two suns"],
       ]],
       ["긴장·어둠", [
         ["0-11-6-0", "Epic", "장대한", "거대한 규모나 극적인 전개가 느껴지게 합니다.", "a quiet lakeside at dawn, epic"],
         ["0-11-10", "Suspenseful", "긴장감 넘치는", "다음 순간에 무슨 일이 일어날지 모르는 긴장을 만듭니다.", "a quiet lakeside at dawn, suspenseful"],
-        ["0-11-9", "Haunting", "뇌리에 남는", "장면이 지나간 뒤에도 으스스한 여운이 남는 분위기입니다.", "a quiet lakeside at dawn, haunting"],
-        ["0-11-13", "Haunting", "잊히지 않는", "으스스하거나 애잔한 인상이 기억에 오래 남습니다.", "a quiet lakeside at dawn, haunting"],
+        ["0-11-9", "Haunting", "으스스한 여운이 남는", "장면을 떠난 뒤에도 떠오르는 애잔함이나 으스스함을 담습니다.", "a haunting image of a single lit window in an abandoned hotel"],
         ["0-11-3", "Gloomy", "음울한", "빛과 정서가 가라앉은 우울한 분위기를 표현합니다.", "a quiet lakeside at dawn, gloomy"],
         ["sheet-darkmood", "Dark mood", "어두운 분위기", "어둡고 무거운 감정이 장면을 지배하게 합니다.", "a quiet lakeside at dawn, dark mood"],
       ]],
@@ -367,10 +359,9 @@ export const catalog = [
       ]],
       ["패션·트렌드", [
         ["4-3-7", "Sleek lines", "매끈한 선", "매끄럽고 간결하게 이어지는 선을 강조합니다.", "an editorial fashion photograph, sleek lines"],
-        ["4-3-2", "Chic style", "시크한 스타일", "절제된 옷차림과 소품으로 세련된 인상을 줍니다.", "an editorial fashion photograph, chic style"],
+        ["4-3-2", "Chic style", "간결하고 세련된 스타일", "적은 수의 색과 잘 고른 소품으로 세련미를 냅니다.", "a chic style built around a black jacket and a single silver pin"],
         ["4-3-5", "Stylish presentation", "멋스러운 연출", "색·의상·소품 선택이 멋스럽게 어우러지도록 합니다.", "an editorial fashion photograph, stylish presentation"],
-        ["4-3-6", "Fashionable look", "유행에 맞는 모습", "해당 시대에 유행하는 옷차림이나 외양을 참고합니다.", "an editorial fashion photograph, fashionable look"],
-        ["4-3-18", "Modish aesthetics", "현대적인 미감", "최신 유행을 의식한 형태와 장식으로 꾸밉니다.", "an editorial fashion photograph, modish aesthetics"],
+        ["4-3-6", "Fashionable look", "유행을 따른 옷차림", "특정 시기에 유행한 실루엣이나 액세서리를 입은 모습을 표현합니다.", "a fashionable look from the 1980s, with broad shoulders and oversized sunglasses"],
         ["4-3-9", "Trendy composition", "트렌디한 구도", "동시대의 광고나 화보를 연상시키는 화면 배치를 사용합니다.", "an editorial fashion photograph, trendy composition"],
       ]],
       ["고급스러움", [
@@ -478,8 +469,7 @@ export const catalog = [
   ["연출 지시어", [
     ["장식·디테일", ["명령/장식", "장식", "꾸미기", "연출지시어", "장식·디테일"], [
       ["장식·강조", [
-        ["1-5-0-2", "Decorated with", "~로 장식한", "표면에 덧붙일 장식이나 무늬를 뒤에 적습니다.", "a ceramic bowl decorated with floral motifs"],
-        ["1-5-0-0", "Adorned with", "장식한", "꽃이나 보석처럼 대상을 꾸밀 요소를 연결합니다.", "a doorway adorned with flowers"],
+        ["1-5-0-2", "Decorated with", "~로 장식한", "장식의 종류를 뒤에 붙입니다. 꽃·리본처럼 대상에 더할 요소를 지정할 때 씁니다.", "a doorway decorated with paper flowers"],
         ["1-5-0-1", "Ornamented with", "장식물을 더한", "새김이나 장식 문양처럼 격식 있는 장식 요소를 연결합니다.", "a bronze frame ornamented with vines"],
         ["1-5-0-3", "Embellished with", "화려하게 꾸민", "기존 형태에 덧붙일 장식 디테일을 연결합니다.", "a bodice embellished with glass beads"],
         ["1-5-2-0", "Accented with", "~로 포인트를 준", "전체에서 포인트가 될 색이나 작은 장식을 연결합니다.", "a black vase accented with gold"],
@@ -503,8 +493,7 @@ export const catalog = [
     ]],
     ["강조·스타일 참조", ["명령/강조", "강조", "명령", "연출지시어", "강조·스타일참조"], [
       ["강조·집중", [
-        ["1-6-0-0", "Highlighting", "강조하는", "그림에서 눈에 띄게 할 요소를 뒤에 적습니다.", "a portrait highlighting the folds of a silk scarf"],
-        ["1-6-0-1", "Drawing attention to", "시선을 유도하는", "관람자의 시선을 끌 구체적인 대상이나 부분을 연결합니다.", "a composition drawing attention to a single red umbrella"],
+        ["1-6-0-0", "Highlighting", "~을 돋보이게 하는", "빛·색·구도로 관람자의 시선이 머물 요소를 지정합니다.", "a portrait highlighting the red stitching on a dark coat"],
         ["1-6-0-2", "Focusing on", "~에 초점을 맞춰", "구도나 묘사의 중심이 될 대상을 뒤에 적습니다.", "an editorial illustration focusing on the floral embroidery"],
         ["1-6-1-3", "Emphasizing the role of", "역할을 강조하는", "장면에서 특정 대상이 하는 역할을 부각합니다.", "an illustration emphasizing the role of water in the village"],
       ]],
@@ -566,7 +555,6 @@ export const catalog = [
       ["유리·보석", [
         ["2-0-14", "Glass", "유리", "유리의 투과와 반사, 가장자리의 두께를 표현합니다.", "a sculptural object, glass"],
         ["2-0-20", "Diamond", "다이아몬드", "다이아몬드의 절단면에서 꺾이고 반짝이는 빛을 표현합니다.", "a sculptural object, diamond"],
-        ["2-0-23", "Opalescent", "오팔빛", "오팔처럼 뽀얀 바탕에서 여러 색의 빛이 어른거리는 외관을 표현합니다.", "a sculptural object, opalescent"],
       ]],
     ]],
     ["질감", ["광원효과", "질감", "texture", "촉감", "재질"], [
@@ -608,7 +596,7 @@ export const catalog = [
     ["투명도", ["재질", "투명도", "transparency", "투과"], [
       ["맑고 투명한", [
         ["2-1-1", "Clear", "맑은", "이물질이나 뿌연 막이 없어 맑아 보이는 상태입니다.", "a sculptural vase, clear"],
-        ["2-1-0", "Transparent", "투명한", "뒤의 물체 윤곽과 세부가 또렷하게 비칩니다.", "a sculptural vase, transparent"],
+        ["2-1-0", "Transparent", "뒤가 또렷이 비치는", "재료 너머의 형태와 무늬가 선명하게 보입니다.", "a transparent glass vase with the striped wallpaper clearly visible through it"],
         ["2-1-2", "Crystalline", "수정처럼 맑은", "결정처럼 맑고 각진 면에서 빛이 꺾이는 느낌을 줍니다.", "a sculptural vase, crystalline"],
       ]],
       ["얇고 비치는", [
@@ -617,10 +605,8 @@ export const catalog = [
         ["2-1-5", "Filmy", "얇고 거의 투명한", "얇은 막이 한 겹 덮인 듯 희미하게 비칩니다.", "a sculptural vase, filmy"],
         ["2-1-6", "Gauzy", "거즈 같은, 얇고 투명한", "성긴 직조 사이로 빛이 퍼져 비치는 거즈 같은 상태입니다.", "a sculptural vase, gauzy"],
       ]],
-      ["반투명·진주빛", [
+      ["반투명", [
         ["2-1-7", "Translucent", "반투명한", "빛은 통과하지만 뒤쪽 물체의 윤곽은 흐릿하게 보입니다.", "a sculptural vase, translucent"],
-        ["2-1-8", "Pearlescent", "진주빛의", "진주층처럼 은은한 광택과 미묘한 색 변화를 보여 줍니다.", "a sculptural vase, pearlescent"],
-        ["2-1-9", "Opalescent", "유백색의, 오팔같은", "유백색 바탕에 오팔빛이 감도는 외관입니다. 비치는 정도는 따로 지정할 수 있습니다.", "a sculptural vase, opalescent"],
       ]],
       ["안개·흐림", [
         ["2-1-11", "Misty", "안개가 낀", "안개가 낀 듯 앞뒤 물체 사이의 대비가 옅어집니다.", "a sculptural vase, misty"],
@@ -636,7 +622,6 @@ export const catalog = [
       ]],
       ["투과·반투명", [
         ["3-0-5", "Translucent skin", "반투명한 피부", "빛이 피부에 들어갔다 퍼져 나와 얇은 부위가 은은하게 비칩니다.", "translucent skin along a backlit ear"],
-        ["3-0-14", "Transparent objects", "투명한 물체", "뒤쪽 사물이 비치는 투명한 물체를 배치합니다.", "transparent objects on a striped cloth, the stripes visible through the glass"],
       ]],
     ]],
     ["광택", ["재질", "광택", "gloss", "윤기"], [
@@ -651,13 +636,11 @@ export const catalog = [
         ["2-2-5", "Eggshell", "달걀 껍질 같은 은은한 광택", "달걀껍데기처럼 약한 윤기가 도는 마감을 표현합니다.", "a blue ceramic sphere, eggshell"],
         ["2-2-4", "Satin", "새틴 광택", "반사광이 가볍게 퍼져 무광과 유광 사이의 은은한 윤기를 냅니다.", "a blue ceramic sphere, satin"],
         ["2-2-7", "Semi-gloss", "반광", "무광과 고광택 사이의 또렷한 반사광을 냅니다.", "a blue ceramic sphere, semi-gloss"],
-        ["2-2-6", "Luster", "약간의 광택이 있는", "표면에서 보이는 윤기나 광채 자체를 강조합니다.", "a blue ceramic sphere, luster"],
       ]],
       ["유광", [
-        ["2-2-12", "Lustrous", "광택있는, 반짝이는", "윤기가 풍부하게 흐르는 표면을 묘사합니다.", "a blue ceramic sphere, lustrous"],
+        ["2-2-12", "Lustrous", "윤기가 흐르는", "넓은 면을 따라 빛이 부드럽게 이어지는 윤기를 강조합니다.", "lustrous silk with a ribbon of light running down each fold"],
         ["2-2-9", "Glossy", "윤기 나는", "매끈한 표면에 밝고 경계가 또렷한 반사광을 만듭니다.", "a blue ceramic sphere, glossy"],
-        ["2-2-10", "Polished", "광택있는, 정교한", "연마로 매끈해진 표면에 선명한 빛이 반사됩니다.", "a blue ceramic sphere, polished"],
-        ["2-2-11", "Shiny", "빛나는", "표면에서 밝게 튀는 하이라이트를 강조합니다.", "a blue ceramic sphere, shiny"],
+        ["2-2-11", "Shiny", "반짝이는 표면", "표면에 맺힌 밝은 반사점이 눈에 띄게 합니다. 가공 방식은 따로 정할 수 있습니다.", "shiny black balloons catching white points of light"],
       ]],
       ["반사·반짝임", [
         ["2-2-13", "Reflective", "빛을 반사하는", "주변의 빛이나 형상이 표면에 비치게 합니다.", "a blue ceramic sphere, reflective"],
@@ -666,18 +649,21 @@ export const catalog = [
         ["2-2-15", "Glistening", "반짝이는, 눈부신", "젖은 표면에 작은 반사광이 맺힌 듯 반짝입니다.", "a blue ceramic sphere, glistening"],
         ["2-2-16", "Sparkling", "반짝반짝 빛나는", "작은 빛점이 여기저기에서 반짝이는 효과입니다.", "a blue ceramic sphere, sparkling"],
         ["2-2-19", "Glittering", "화려하게 반짝이는", "여러 반사점이 촘촘하게 번쩍이는 화려한 광택입니다.", "a blue ceramic sphere, glittering"],
-        ["2-2-22", "Iridescent", "각도에 따라 색이 변하는", "보는 각도와 빛의 방향에 따라 표면의 색이 달라집니다.", "a blue ceramic sphere, iridescent"],
       ]],
       ["발광", [
         ["2-2-20", "Brilliant", "눈부신", "유난히 밝고 강한 광채를 표현합니다.", "a blue ceramic sphere, brilliant"],
-        ["2-2-17", "Radiant", "빛나는, 광채 나는", "표면에서 빛이 바깥으로 퍼져 나오는 인상을 줍니다.", "a blue ceramic sphere, radiant"],
-        ["2-2-23", "Luminous", "빛나는, 밝은", "물체가 스스로 은은한 빛을 내는 듯 표현합니다.", "a blue ceramic sphere, luminous"],
+        ["2-2-17", "Radiant glow", "밖으로 퍼지는 광채", "발광체 주변까지 환해지는 모습을 강조합니다.", "a pendant emitting a radiant glow that lights the folds of a dark cloak"],
+        ["2-2-23", "Luminous", "스스로 빛나는 듯한", "물체 자체가 어둠 속에서도 밝게 보일 때 씁니다.", "luminous watch hands visible in a pitch-dark room"],
         ["2-2-21", "Incandescent", "백열의, 빛나는", "가열된 필라멘트나 금속처럼 열을 받아 빛나는 상태입니다.", "a blue ceramic sphere, incandescent"],
+      ]],
+      ["표면의 색 변화", [
+        ["2-1-8", "Pearlescent", "진주빛 윤기가 도는", "진주층처럼 부드럽고 얇은 색광이 표면을 따라 흐릅니다.", "a pearlescent shell with a soft silvery sheen along its ridges"],
+        ["2-1-9", "Opalescent", "오팔빛이 감도는", "우윳빛 바탕에 분홍이나 푸른빛이 어른거리는 표면을 묘사합니다.", "an opalescent glass bead with shifting pink and blue patches"],
+        ["2-2-22", "Iridescent", "각도에 따라 색이 바뀌는", "빛이나 시선의 각도가 달라질 때 서로 다른 색이 선명하게 나타납니다.", "an iridescent beetle shell shifting from green to violet as it turns"],
       ]],
       ["표면 반사", [
         ["3-0-6", "Soft reflections", "부드러운 반사", "표면에 비친 형상의 윤곽이 부드럽게 퍼집니다.", "a window-lit interior, soft reflections"],
         ["3-0-10", "Glossy reflections", "윤기 나는 반사", "광택 있는 면에 밝은 형상이 반사되게 합니다.", "a window-lit interior, glossy reflections"],
-        ["3-0-9", "Shiny surfaces", "빛나는 표면", "물체의 표면이 빛을 강하게 반사해 번들거리게 합니다.", "a window-lit interior, shiny surfaces"],
         ["3-0-12", "Metallic sheen", "금속성 광택", "금속 특유의 방향성 있는 윤기와 반사광을 표현합니다.", "a window-lit interior, metallic sheen"],
       ]],
     ]],
@@ -701,7 +687,7 @@ export const catalog = [
       ]],
       ["금속 가공", [
         ["2-3-5", "Brushed", "결을 낸", "한 방향으로 난 미세한 결이 빛을 길게 반사하도록 표현합니다.", "a furniture detail, brushed"],
-        ["2-3-12", "Polished", "광택있는, 정교한", "표면을 문질러 다듬은 연마 마감입니다.", "a furniture detail, polished"],
+        ["2-3-12", "Polished", "매끄럽게 연마한", "표면을 문질러 고르게 다듬어 결 사이로 반사광이 이어지는 마감입니다.", "a polished brass handle reflecting the line of a window"],
         ["2-3-13", "Plated", "도금된", "바탕 재료 위에 다른 금속을 얇게 입힙니다.", "a furniture detail, plated"],
         ["2-3-14", "Galvanized", "아연도금된", "강철 등에 아연을 입힌 방청 마감의 외관을 표현합니다.", "a furniture detail, galvanized"],
         ["2-3-15", "Chrome", "크롬 마감", "크롬 도금처럼 밝고 거울 같은 금속 표면을 표현합니다.", "a furniture detail, chrome"],
@@ -715,7 +701,7 @@ export const catalog = [
   ["광원 효과", [
     ["기본 조명", ["lighting", "조명", "라이팅", "빛", "광원효과", "기본조명"], [
       ["부드러운 빛", [
-        ["0-10-0", "Soft light", "부드러운 조명", "넓게 퍼진 빛이 밝은 면과 그림자 사이에 완만한 경계를 만듭니다.", "a studio portrait, soft light"],
+        ["0-10-0", "Soft light", "그림자 경계가 부드러운 빛", "빛을 받은 면에서 그늘까지 밝기가 완만하게 변합니다.", "a face in soft light, with a gradual shadow across the cheek"],
         ["0-10-6", "Soft glow", "은은한 빛", "점광원이나 밝은 면 주위에 은은한 빛 번짐을 만듭니다.", "a studio portrait, soft glow"],
       ]],
       ["시간대·색감", [
@@ -875,8 +861,8 @@ export const catalog = [
     ]],
     ["초점·피사계심도", ["피사계심도", "focus", "초점", "심도", "카메라·구도"], [
       ["선명도·깊이", [
-        ["1-2-3", "Soft focus", "부드러운 초점", "윤곽과 미세한 디테일의 대비를 낮춰 부드럽게 보이게 합니다.", "a flower in a garden, soft focus"],
-        ["1-2-4", "Shallow focus", "얕은 심도", "피사체가 있는 좁은 거리 범위에 초점을 맞춰 배경을 흐리게 표현합니다.", "a flower in a garden, shallow focus"],
+        ["1-2-3", "Soft focus", "윤곽이 부드럽게 번지는 초점", "선명한 경계와 잔무늬의 대비를 낮춰 피사체 자체도 부드럽게 보이게 합니다.", "a soft focus portrait with gently blooming highlights around the eyes"],
+        ["1-2-4", "Shallow focus", "좁은 범위만 선명한 초점", "피사체의 특정 거리만 또렷하고 그 앞뒤는 흐려집니다.", "a shallow focus portrait with sharp eyelashes and a blurred garden behind"],
         ["1-2-5", "Deep focus", "깊은 심도", "가까운 전경부터 먼 배경까지 넓은 범위를 선명하게 보여 줍니다.", "a flower in a garden, deep focus"],
       ]],
       ["초점 기법", [
@@ -996,7 +982,34 @@ export const catalog = [
 ];
 
 // Redirect retired duplicate IDs so saved items survive catalog changes.
-export const redirects = {"0-5-3": "1-1-5", "0-5-2": "1-1-3", "0-5-0": "1-1-1", "0-5-1": "1-1-0", "sheet-longshot": "1-1-6", "0-7-5": "1-0-7", "1-0-8": "0-7-1", "1-0-10": "0-7-2", "0-7-7": "1-0-0", "3-3-0": "1-2-3"};
+export const redirects = {
+  "0-5-3": "1-1-5",
+  "0-5-2": "1-1-3",
+  "0-5-0": "1-1-1",
+  "0-5-1": "1-1-0",
+  "sheet-longshot": "1-1-6",
+  "0-7-5": "1-0-7",
+  "1-0-8": "0-7-1",
+  "1-0-10": "0-7-2",
+  "0-7-7": "1-0-0",
+  "3-3-0": "1-2-3",
+  "0-11-13": "0-11-9",
+  "2-0-23": "2-1-9",
+  "2-2-10": "2-3-12",
+  "4-2-4": "4-2-1",
+  "4-2-0": "4-2-1",
+  "4-2-22": "4-2-21",
+  "4-1-6": "4-1-13",
+  "4-1-2": "4-1-1",
+  "sheet-muted": "3-0-4",
+  "1-5-0-0": "1-5-0-2",
+  "1-6-0-1": "1-6-0-0",
+  "4-3-18": "4-3-6",
+  "2-2-6": "2-2-12",
+  "3-0-9": "2-2-11",
+  "3-0-14": "2-1-0",
+  "4-2-23": "4-2-21",
+};
 
 export const searchAliases = {
   "1-1-5": ["Full-body shot", "전신 사진"],
@@ -1028,7 +1041,7 @@ export const searchAliases = {
   "sheet-twotoned": ["two toned", "두 가지 색조"],
   "sheet-dayglo": ["day glo"],
   "sheet-saltsea": ["salt sea", "염해"],
-  "1-5-0-2": ["Decorated", "장식된"],
+  "1-5-0-2": ["Decorated", "장식된", "Adorned with", "장식한"],
   "1-5-2-0": ["Accented", "포인트를 준"],
   "1-5-3-0": ["Bordered", "테두리를 두른"],
   "1-5-3-1": ["Fringed", "술 장식을 단"],
@@ -1041,4 +1054,37 @@ export const searchAliases = {
   "0-7-6": ["Worn’s Eye View", "바닥에서 올려다보는 시점"],
   "0-9-2": ["Instant Noise Film", "즉석 필름 노이즈"],
   "sheet-hdr": ["고명암비"],
+  "0-11-9": ["Haunting", "잊히지 않는", "뇌리에 남는"],
+  "2-1-9": ["Opalescent", "오팔빛", "유백색의, 오팔같은"],
+  "2-3-12": ["Polished", "광택있는, 정교한"],
+  "4-2-1": ["Unmoving", "움직이지 않는", "Still", "정지한", "움직임이 없는"],
+  "4-2-21": ["Swift motion", "재빠른 동작", "High-speed dynamics", "고속의 역동성", "빠른 움직임"],
+  "4-1-13": ["Peaceful face", "평화로운 얼굴", "차분한 얼굴"],
+  "4-1-1": ["Joyful look", "기쁜 표정", "행복한 얼굴"],
+  "3-0-4": ["Muted", "차분한 색감"],
+  "1-6-0-0": ["Drawing attention to", "시선을 유도하는", "강조하는"],
+  "4-3-6": ["Modish aesthetics", "현대적인 미감", "유행에 맞는 모습"],
+  "2-2-12": ["Luster", "약간의 광택이 있는", "광택있는, 반짝이는"],
+  "2-2-11": ["Shiny surfaces", "빛나는 표면", "빛나는"],
+  "2-1-0": ["Transparent objects", "투명한 물체", "투명한"],
+  "0-11-2": ["Radiant", "눈부시게 밝은"],
+  "2-2-17": ["Radiant", "빛나는, 광채 나는"],
+  "2-2-23": ["빛나는, 밝은"],
+  "2-1-8": ["진주빛의"],
+  "2-2-22": ["각도에 따라 색이 변하는"],
+  "4-2-2": ["제자리에 있는"],
+  "4-2-3": ["안정적인"],
+  "4-2-20": ["속도감 있는 액션"],
+  "4-1-7": ["편안한 표정"],
+  "0-11-0": ["고요한"],
+  "0-11-12": ["평온한"],
+  "sheet-calm": ["평온한"],
+  "sheet-sedate": ["차분한"],
+  "4-3-2": ["시크한 스타일"],
+  "0-10-0": ["부드러운 조명"],
+  "1-2-4": ["얕은 심도"],
+  "0-11-4": ["꿈같은"],
+  "0-11-8": ["비현실적으로 아름다운"],
+  "0-11-1": ["신비로운"],
+  "0-11-11": ["이세계의"],
 };
