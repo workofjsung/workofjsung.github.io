@@ -344,7 +344,7 @@ export const catalog = [
         ["sheet-stark", "Stark", "극명한", "장식이 적고 요소 사이의 대비가 두드러지는 인상을 줍니다.", "a quiet lakeside at dawn, stark"],
       ]],
     ]],
-    ["세련", ["행동", "세련", "스타일", "우아함", "스타일·배경"], [
+    ["미감", ["행동", "세련", "스타일", "우아함", "스타일·배경"], [
       ["우아함·품격", [
         ["4-3-0", "Refined elegance", "세련된 우아함", "장식을 절제하고 균형을 맞춰 우아한 인상을 줍니다.", "an editorial fashion photograph, refined elegance"],
         ["4-3-3", "Classy design", "품격 있는 디자인", "형태와 재료 선택에서 품격이 느껴지게 합니다.", "an editorial fashion photograph, classy design"],
