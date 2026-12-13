@@ -105,7 +105,7 @@ function Overview({d,yr,setYear,go}){
   return <>
     <Figures rows={[
       ['스톡 매출 · USD',usd(t),trend],
-      ['다운로드',r.down.includes(null)?'일부 누락':amount(sum(r.down)),r.down.includes(null)?'미입력 플랫폼 있음':'4개 플랫폼 합계'],
+      ['다운로드',amount(sum(r.down)),'4개 플랫폼 합계'],
       ['업로드',amount(sum(r.up)),'사이트별 등록 건수']
     ]}/>
     <Grid columns={{minWidth:350,max:2,repeat:'fit'}} gap={4}>
@@ -119,18 +119,34 @@ function Overview({d,yr,setYear,go}){
       </VStack></Card>
     </Grid>
     {yr===4&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
-    {r.down.includes(null)&&<Notice title="다운로드 일부 누락" body={checks(d)[2][2]} go={go}/>}
     <Divider/>
     <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>누적 사업 이익</Title>
     <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 원화 기준'+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
   </>
 }
-function Platforms({d,yr,go}){
+function AllYears({d,go}){
+  const {years}=d;
+  const total=sum(years.map(r=>sum(r.rev)));
+  const downloads=values=>n(sum(values));
+  const rows=names.map((name,i)=>{
+    const sales=sum(years.map(r=>r.rev[i]));
+    return [name,usd(sales),pct(div(sales,total)),downloads(years.map(r=>r.down[i])),n(sum(years.map(r=>r.up[i])))];
+  });
+  rows.push(['합계',usd(total),total?'100%':'—',downloads(years.flatMap(r=>r.down)),n(sum(years.map(r=>sum(r.up))))]);
+  const missing=d.blanks.length>0;
+  return <>
+    <Records title={years[0].y+'–'+years.at(-1).y+'년 누적 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드']} rows={rows}/>
+    <Notice title="2026년 부분 집계 포함" body={missing?checks(d)[2][2]:'2026년 실적은 각 플랫폼에 기록된 기간까지만 포함합니다.'} go={go}/>
+    <Records title="연도별 플랫폼 매출 · USD" head={['연도',...names,'합계']}
+      rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...r.rev.map(usd),usd(sum(r.rev))])}/>
+  </>
+}
+function Platforms({d,yr,go,allYears}){
   const r=d.years[yr],total=sum(r.rev);
   return <>
-    <Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
-      rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),r.down[i]==null?'미기입':n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>
-    {yr===4&&<Notice title="부분 집계" body={checks(d)[1][2]} go={go}/>}
+    {allYears?<AllYears d={d} go={go}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
+      rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
+    {!allYears&&yr===4&&<Notice title="부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개','2026 USD/개']}
       rows={names.map((x,i)=>{const s=sum(d.years.map(a=>a.rev[i]));return [x,usd(s),n(d.count[i]),usd(div(s,d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))]})}
       note="2022년부터 2026년 부분 집계까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다."/>
@@ -161,7 +177,7 @@ function Planner({d,goal,setGoal}){
         <SegmentedControl label="목표 시나리오" value={String(d.goals.indexOf(goal))} onChange={i=>setGoal(d.goals[Number(i)])}>
           {labels.map((label,i)=><SegmentedControlItem key={i} value={String(i)} label={label}/>)}
         </SegmentedControl></VStack>
-      <NumberInput label="연간 목표 매출 · USD" value={goal} min={1} max={99999999} step={1} width="15rem" onChange={x=>{if(Number.isFinite(x)&&x>0)setGoal(x)}}/>
+      <NumberInput label="연간 목표 매출 · USD" value={goal} min={0} max={99999999} step={1} width="15rem" onChange={x=>{if(Number.isFinite(x)&&x>=0)setGoal(x)}}/>
     </Row></Card>
     <Figures rows={[[ '월 매출 목표',usd(goal/12),'연간 '+usd(goal)],['연간 등록 추정',amount(total),'사이트별 올림 후 합계'],['월평균 등록',total==null?'—':n(total/12,2)+'건','연간 등록 ÷ 12']]}/>
     <Records title="2027년 플랫폼별 등록 계획" head={['플랫폼','2025 매출 비중','USD/등록','연간 등록','월평균 등록']}
@@ -183,7 +199,10 @@ function Audit({d}){
 
 function App(){
   const mobile=useMediaQuery('(max-width: 55rem)');
-  const [page,setPage]=useState(0),[yr,setYear]=useState(4);
+  const [page,setPage]=useState(0),[yr,setYearIndex]=useState(4);
+  const [allYears,setAllYears]=useState(false);
+  function setYear(i){setAllYears(false);setYearIndex(i)}
+  function overviewGo(i){if(i===1)setAllYears(false);setPage(i)}
   const [d,setData]=useState(live?null:sample);
   const [ratio,setRatio]=useState(null),[goal,setGoal]=useState(sample.goals[1]);
   const [error,setError]=useState(''),[loading,setLoading]=useState(live);
@@ -241,8 +260,10 @@ function App(){
         <VStack gap={6} paddingBlock={mobile?0:3} style={{fontVariantNumeric:'tabular-nums',wordBreak:'keep-all'}}>
           {mobile&&<Row><VStack gap={1}><Text weight="bold">Investment</Text>{sub(status)}</VStack>{action}</Row>}
           <Row><Heading level={1} type="display-3">{page===3?'2027 ':''}{sections[page]}</Heading>
-            {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={String(yr)} width="9rem" onChange={v=>setYear(+v)}
-              options={d.years.map((r,i)=>({label:r.y+(i===4?' · 부분':'년'),value:String(i)})).reverse()}/>}
+            {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={page===1&&allYears?'all':String(yr)} width="9rem"
+              onChange={v=>v==='all'?setAllYears(true):setYear(+v)}
+              options={[...(page===1?[{label:'전체 보기',value:'all'}]:[]),
+                ...d.years.map((r,i)=>({label:r.y+(i===4?' · 부분':'년'),value:String(i)})).reverse()]}/>}
           </Row>
           {mobile&&d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
           {error&&<Text role="alert">{error}</Text>}
@@ -254,7 +275,7 @@ function App(){
               {d!==sample&&<Button label="파일 닫기" size="sm" onClick={()=>{request.current++;apply(sample)}}/>}
             </HStack>
           </Row>}
-          {d&&[<Overview {...{d,yr,setYear,go}}/>,<Platforms {...{d,yr,go}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
+          {d&&[<Overview {...{d,yr,setYear}} go={overviewGo}/>,<Platforms {...{d,yr,go,allYears}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
           {d&&sub('비용 배분율과 목표 변경은 원본에 저장되지 않습니다. 새로고침하면 기본값으로 돌아갑니다.')}
         </VStack>
       </LayoutContent>
