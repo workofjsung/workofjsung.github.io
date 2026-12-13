@@ -111,12 +111,6 @@ export const catalog = [
   ]],
   ["행동", [
     ["포즈", ["행동", "포즈", "pose", "자세"], [
-      ["방향", [
-        ["4-0-0", "Front view", "정면", "인물의 정면이 카메라를 향합니다.", "a full-body portrait, front view"],
-        ["4-0-1", "Three-quarter view", "반측면 시점", "얼굴이나 몸을 비스듬히 돌려 정면과 측면이 함께 보입니다.", "a full-body portrait, three-quarter view"],
-        ["4-0-2", "Side view", "측면", "인물의 한쪽 옆면이 카메라를 향합니다.", "a full-body portrait, side view"],
-        ["4-0-3", "Rear view", "뒷모습", "카메라에 등을 보이도록 인물을 돌립니다.", "a full-body portrait, rear view"],
-      ]],
       ["서기·굽히기", [
         ["4-0-4", "Standing", "서 있는", "양발로 몸을 지탱하며 서 있는 자세입니다.", "a full-body portrait, standing"],
         ["4-0-11", "Leaning forward", "앞으로 기댄", "상체의 무게를 앞쪽으로 기울입니다.", "a full-body portrait, leaning forward"],
@@ -857,6 +851,12 @@ export const catalog = [
       ]],
     ]],
     ["구성", ["구성", "composition", "구도", "카메라·구도", "시점·화각"], [
+      ["방향", [
+        ["4-0-0", "Front view", "정면", "인물의 정면이 카메라를 향합니다.", "a full-body portrait, front view"],
+        ["4-0-1", "Three-quarter view", "반측면 시점", "얼굴이나 몸을 비스듬히 돌려 정면과 측면이 함께 보입니다.", "a full-body portrait, three-quarter view"],
+        ["4-0-2", "Side view", "측면", "인물의 한쪽 옆면이 카메라를 향합니다.", "a full-body portrait, side view"],
+        ["4-0-3", "Rear view", "뒷모습", "카메라에 등을 보이도록 인물을 돌립니다.", "a full-body portrait, rear view"],
+      ]],
       ["시선·공간", [
         ["0-7-4", "Over the shoulder", "어깨 너머 시점", "앞사람의 어깨 일부를 전경에 넣고 그 너머의 피사체를 보여 줍니다.", "an urban courtyard, over the shoulder"],
         ["1-3-5", "Leading lines", "시선 유도선", "길이나 난간 같은 선을 이용해 시선을 피사체로 유도합니다.", "a modern courtyard, leading lines"],
