@@ -17,7 +17,7 @@ import {Dialog} from '@astryxdesign/core/Dialog';
 import {AppIcon} from './icons.jsx';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {themes, defaultThemeSlug} from '../astryx-themes.js';
-import {all, sections, byId, book as initialBook, norm, rank, detailsFor} from './model.js';
+import {all, sections, byId, restoreIds, norm, rank} from './model.js';
 
 function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -50,10 +50,9 @@ function App() {
   const [subcategory, setSubcategory] = useState(-1);
   const [query, setQuery] = useState('');
   const [favorites, setFavorites] = useState(false);
-  const [book, setBook] = useState(initialBook);
+  const [book, setBook] = useState(() => new Set(restoreIds(read('mj-library-v1', []))));
   const [promptIds, setPromptIds] = useState(() => {
-    const ids = read('ik-prompt', []);
-    return Array.isArray(ids) ? [...new Set(ids.filter(id => byId.has(id)))] : [];
+    return restoreIds(read('ik-prompt', []));
   });
   const [showKorean, setShowKorean] = useState(() => read('ik-korean', true));
   const [alpha, setAlpha] = useState(() => read('ik-alpha', false));
@@ -122,7 +121,7 @@ function App() {
       </HStack>
       <VStack as="section" lang="en" gap={0}>
         <Heading level={1}>Visual Keywords for AI Image Generation</Heading>
-        <Text as="p" type="supporting" id="library-counts" lang="en">585 keywords<Text type="inherit" id="category-counts"> · 7 categories · 40 subcategories</Text></Text>
+        <Text as="p" type="supporting" id="library-counts" lang="en">{byId.size} keywords<Text type="inherit" id="category-counts"> · {sections.length} categories · {all.length} subcategories</Text></Text>
       </VStack>
       <HStack id="categories" align="center">
         <TabList aria-label="카테고리" value={!multi ? String(category) : '-1'} onChange={value => choose(Number(value))} overflow="scroll">
@@ -182,9 +181,9 @@ function App() {
                 {(alpha || !key || g.items.length>1 || norm(heading).includes(key)) &&
                   <Heading level={4}><Highlight text={heading} query={term}/></Heading>}
                 <List density="compact" edge="flush">{items.map(item => {
-                  const info = detailsFor(byId.get(item.id));
+                  const {description, example} = item;
                   return <ListItem key={item.id} itemKey={item.id}
-                    label={action(item.en, () => copy(item.en), {title:`${item.ko} · ${info.description}\n${info.example}`,
+                    label={action(item.en, () => copy(item.en), {title:`${item.ko} · ${description}\n${example}`,
                       children:<Text type="inherit"><Highlight text={item.en} query={term}/>
                         {item.score===2 && <small>연관어</small>}
                         {showKorean && <Text type="supporting" lang="ko" display="block"><Highlight text={item.ko} query={term}/></Text>}
@@ -225,11 +224,11 @@ function App() {
           {action('전체 복사', () => copy(phrase))}
         </>) : detail && <>
           <Text type="supporting">{[detail.group.name,detail.group.label,detail.section].join(' / ')}</Text>
-          <Text>{detail.ko} · {detailsFor(detail).description}</Text>
-          <Heading level={3}>사용 예시</Heading><blockquote>{detailsFor(detail).example}</blockquote>
+          <Text>{detail.ko} · {detail.description}</Text>
+          <Heading level={3}>사용 예시</Heading><blockquote>{detail.example}</blockquote>
           <HStack wrap="wrap" gap={2}>
             {action('영어 단어 복사', () => copy(detail.en))}
-            {action('예시 복사', () => copy(detailsFor(detail).example))}
+            {action('예시 복사', () => copy(detail.example))}
             {action(promptIds.includes(detail.id)?'프롬프트에서 빼기':'내 프롬프트에 추가', () => togglePrompt(detail.id))}
           </HStack>
         </>}
