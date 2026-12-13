@@ -35,7 +35,7 @@ kbd { background:white; border:1px solid var(--line); border-radius:5px; padding
 #library h2 { font-size:28px } #library h3 { font-size:19px }
 #library h2 small { font:400 14px sans-serif; margin-left:10px; color:#737687 }
 #library h4 { display:flex; align-items:center; gap:12px; font-size:14px; margin:14px 0 5px }
-#library article[data-sort=meaning] h4 { color:#414858; font-size:.625rem; font-weight:650; line-height:1.45; margin:22px 0 6px; gap:10px }
+#library article[data-sort=meaning] h4 { color:#414858; font-size:.6875rem; font-weight:650; line-height:1.45; margin:22px 0 6px; gap:10px }
 #library h4::after { content:""; flex:1; height:1px; background:var(--line) }
 #library article .astryx-list { display:grid; align-items:start; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px 32px; padding:0; margin:0 0 16px }
 #library article[data-sort=meaning] h4::after { background:#d8dce4 }
