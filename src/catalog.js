@@ -36,7 +36,7 @@ export const catalog = [
         ["multiracial-person", "Multiracial person", "둘 이상의 인종적 배경을 지닌 사람", "여러 인종적 배경을 지닌 인물을 폭넓게 표현할 때 씁니다.", "a multiracial person sketching the view from a train"],
         ["biracial-person", "Biracial person", "두 인종적 배경을 지닌 사람", "인물에게 두 가지 인종적 배경이 있다는 점을 명시할 때 씁니다.", "a biracial person taking a self-portrait in a home studio"],
       ]],
-      ["지역·민족 배경", [
+      ["지역·민족·문화적 배경", [
         ["0-4-0-0", "Asian", "아시아계", "아시아 지역과 관련된 배경을 나타냅니다. 구체적인 장소나 문화가 중요하면 함께 적습니다.", "an environmental portrait, Asian"],
         ["east-asian", "East Asian", "동아시아계", "인물의 배경을 동아시아 지역으로 구체화합니다.", "an East Asian designer arranging fabric samples"],
         ["5-0-4", "Southeast Asian", "동남아시아계", "동남아시아 지역과 관련된 인물의 배경을 나타냅니다.", "a documentary portrait, Southeast Asian"],
@@ -47,8 +47,6 @@ export const catalog = [
         ["0-4-1", "European", "유럽계", "유럽 지역과 관련된 인물의 배경을 나타냅니다.", "an environmental portrait, European"],
         ["0-4-0-1", "Latin American", "라틴아메리카계", "라틴아메리카와 관련된 인물의 문화적 배경을 나타냅니다.", "an environmental portrait, Latin American"],
         ["0-4-3", "Indigenous", "원주민", "원주민 정체성을 나타냅니다. 특정 공동체를 묘사한다면 그 이름을 함께 적습니다.", "an environmental portrait, Indigenous"],
-      ]],
-      ["문화적 배경", [
         ["5-0-3", "Hispanic", "히스패닉계", "스페인어권의 문화적 배경을 나타냅니다.", "a documentary portrait, Hispanic"],
       ]],
     ]],
