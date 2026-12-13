@@ -29,8 +29,8 @@ export const catalog = [
         ["0-6-5", "Androgynous", "중성적인", "옷차림이나 헤어스타일 등에서 중성적인 인상을 표현합니다.", "a studio portrait, androgynous"],
       ]],
     ]],
-    ["지역·민족 배경", ["race", "인종", "민족", "인물", "지역·민족배경"], [
-      ["지역·문화적 배경", [
+    ["인종", ["인물", "인종", "민족", "race"], [
+      ["지역·민족 배경", [
         ["0-4-0-0", "Asian", "아시아계", "아시아 지역과 관련된 배경을 나타냅니다. 구체적인 장소나 문화가 중요하면 함께 적습니다.", "an environmental portrait, Asian"],
         ["0-4-2", "Middle Eastern", "중동계", "중동 지역과 관련된 인물의 배경을 나타냅니다.", "an environmental portrait, Middle Eastern"],
         ["0-4-0-2", "African", "아프리카계", "아프리카 지역과 관련된 배경을 나타냅니다. 특정 국가나 문화권을 함께 적을 수 있습니다.", "an environmental portrait, African"],
@@ -38,8 +38,6 @@ export const catalog = [
         ["0-4-0-1", "Latin American", "라틴아메리카계", "라틴아메리카와 관련된 인물의 문화적 배경을 나타냅니다.", "an environmental portrait, Latin American"],
         ["0-4-3", "Indigenous", "원주민", "원주민 정체성을 나타냅니다. 특정 공동체를 묘사한다면 그 이름을 함께 적습니다.", "an environmental portrait, Indigenous"],
       ]],
-    ]],
-    ["인종", ["인물", "인종", "민족", "race"], [
       ["지역·문화적 배경", [
         ["5-0-0", "Caucasian", "백인", "영어권에서 백인을 지칭해 온 표현입니다. 인물의 외형은 필요한 특징을 따로 적습니다.", "a documentary portrait, Caucasian"],
         ["5-0-1", "British", "영국인", "영국 국적이나 영국과의 문화적 연관성을 나타냅니다.", "a documentary portrait, British"],
