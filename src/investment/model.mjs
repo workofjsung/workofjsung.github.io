@@ -59,10 +59,10 @@ export function revenueSeries(d,mode){
   });
 }
 export function profit(d){
-  const rows=revenueSeries(d,'KRW').map(({year,total:revenue},i)=>{
+  const rows=revenueSeries(d,'KRW').map(({year,stock,external,total:revenue},i)=>{
     const period=d.pl[i]?.[0]??String(year);
     const cost=d.pl[i]?.[3]??d.current;
-    return {period,revenue,cost,net:revenue-cost,partial:i>=d.pl.length};
+    return {period,stock,external,revenue,cost,net:revenue-cost,partial:i>=d.pl.length};
   });
   // Show the current period separately until its accounts close.
   const closed=rows.filter(row=>!row.partial);

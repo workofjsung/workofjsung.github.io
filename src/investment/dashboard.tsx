@@ -61,11 +61,12 @@ function Figures({rows}){
     {rows.map(row=><Card key={row[0]} padding={5}><Figure row={row}/></Card>)}
   </Grid>
 }
-function Records({title,head,rows,note=null,action=null,compact=false}){
-  const small=useMediaQuery(head.length===4?'(max-width: 40rem)':'(max-width: 70rem)');
+function Records({title,head,rows,note=null,action=null,compact=false,numeric=false}){
+  const small=useMediaQuery(numeric?'(max-width: 44rem), (min-width: 55rem) and (max-width: 60rem)':
+    head.length===4?'(max-width: 40rem)':'(max-width: 70rem)');
   const columns=head.map((header,i)=>({
     key:'v'+i,header,align:i?'end':'start',
-    width:compact?(i===head.length-1?proportional(1.7):undefined):proportional(i?1:1.25)
+    width:numeric?undefined:compact?(i===head.length-1?proportional(1.7):undefined):proportional(i?1:1.25)
   }));
   const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
   return <VStack gap={4}><Title action={action}>{title}</Title>
@@ -209,9 +210,9 @@ function Profit({d,go}){
       ['누적 지출',krw(p.cost),'이월 적자 제외 · 2025년까지'],
       ['누적 이익',krw(p.total),'2021–22 ~ 2025 · 마감 기준']
     ]}/>
-    <Records title="연도별 손익 · KRW" head={['기간','합산 매출','지출','이익']}
-      rows={p.rows.slice().reverse().map(({period,revenue,cost,net,partial})=>[
-        period+(partial?' · 부분':''),n(revenue),n(cost),n(net)
+    <Records title="연도별 손익 · KRW" numeric head={['기간','스톡 매출','외주 매출','합산','지출','이익']}
+      rows={p.rows.slice().reverse().map(({period,stock,external,revenue,cost,net,partial})=>[
+        period+(partial?' · 부분':''),n(stock),n(external),n(revenue),n(cost),n(net)
       ])}
       note={'이익 = 스톡 매출 + 외주 매출 − 지출. '+stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 2026년은 부분 집계로 누적 금액에서 제외합니다.'}/>
     {d.expense!==p.cost&&<Notice title={checks(d)[0][0]} body={checks(d)[0][2]} go={go}/>}
