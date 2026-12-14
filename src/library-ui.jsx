@@ -25,7 +25,7 @@ import {Toast} from '@astryxdesign/core/Toast';
 import {Link} from '@astryxdesign/core/Link';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Layers, Box, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
+import {Box, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
 
 export function mountLibrary(App) {
   createRoot(document.getElementById('app')).render(
@@ -96,9 +96,8 @@ export function Frame({blender = false, page, actions, children}) {
       <VStack width="100%" gap={0}>
         <HStack align="center" paddingInline={pad} paddingBlock={compact?2:3} gap={compact ? 2 : 6} justify="between" width="100%">
           <HStack align="center" gap={mobile?1:6} justify="between" width={compact ? '100%' : undefined}>
-            <HStack as="a" href="./" className="brand" aria-label="Work of J Sung 홈" gap={2} align="center">
-              <Icon icon={Layers} size="lg"/>
-              {!mobile && <Text size="lg" weight="bold">Prompt Library</Text>}
+            <HStack as="a" href="./" className="brand" aria-label={mobile?'Work of J Sung 홈':'Prompt Library · Work of J Sung 홈'} align="center">
+              <Text size={mobile?'base':'lg'} weight="bold">{mobile?'홈':'Prompt Library'}</Text>
             </HStack>
             <HStack as="nav" aria-label="라이브러리" gap={1}>
               {[[false,'Visual Keywords','./prompt.html',Images],[true,'Blender','./blendprompt.html',Box]].map(
@@ -133,7 +132,7 @@ export function PageTitle({title, children}) {
   </VStack>;
 }
 
-function ViewOptions({view, compact, extra}) {
+function ViewOptions({view, compact}) {
   const {list,setList,korean,setKorean,alpha,setAlpha} = view;
   const layout = <SegmentedControl label="보기 방식" size={compact?"md":"lg"} value={list?'list':'grid'} onChange={v=>setList(v==='list')}>
     <SegmentedControlItem label="격자" value="grid" icon={<Icon icon={LayoutGrid}/>}/>
@@ -152,7 +151,6 @@ function ViewOptions({view, compact, extra}) {
           </SegmentedControl>
         </HStack>
         <Switch label="한국어 뜻" value={korean} onChange={setKorean} width="100%" labelPosition="start" labelSpacing="spread"/>
-        {extra}
       </VStack>}>
       <Button label="보기 설정" size="lg" isIconOnly={compact} icon={<Icon icon={SlidersHorizontal}/>}/>
     </Popover>
@@ -160,7 +158,7 @@ function ViewOptions({view, compact, extra}) {
 }
 
 export function Catalog({view, query, setQuery, category, choose, options, count, reset, title, children,
-  extra, secondary, subcategory, empty, active = true}) {
+  secondary, subcategory, empty, active = true}) {
   const compact = useMediaQuery('(max-width: 52rem)');
   const input = useRef(null);
   const toolbar = useRef(null);
@@ -201,7 +199,7 @@ export function Catalog({view, query, setQuery, category, choose, options, count
             placeholder={compact?'한글 또는 영어 검색':'한글 또는 영어로 검색  (단축키 /)'}
             startIcon={<Icon icon={Search}/>} value={query} onChange={setQuery}/>
         </HStack>
-        <ViewOptions view={view} compact={compact} extra={extra}/>
+        <ViewOptions view={view} compact={compact}/>
       </HStack>
       {compact && <HStack gap={2} className="category-selectors">
         <Selector width="100%" label="카테고리" isLabelHidden value={String(category)} presentation="adaptive"

@@ -96,7 +96,6 @@ function App() {
       <PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>
       <Catalog {...{view,query,category,subcategory,choose,options,reset,title}} count={count(filtered)} setQuery={search}
         empty={favorites && !book.size ? '저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.' : undefined}
-        extra={<Button href="./investment.html" label="Investment ↗"/>}
         secondary={category!==-1 && <Selector label="하위 분류" isLabelHidden presentation="adaptive"
           value={String(subcategory)} onChange={v=>setSubcategory(Number(v))}
           options={[{value:'-1',label:'하위 분류'}, ...scope.map(g=>({value:String(g.s),label:g.label}))]}/>}>
