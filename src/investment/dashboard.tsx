@@ -27,9 +27,10 @@ import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {List,ListItem} from '@astryxdesign/core/List';
-import {revenueSeries,periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+import {USD_KRW,revenueSeries,periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
 
 const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
+const stockRate='스톡 매출은 1달러당 '+krw(USD_KRW)+'으로 환산합니다.';
 const source=new URLSearchParams(location.search).get('source');
 const live=source==='sheets'&&window.parent!==window;
 const openPrivate=window.top===window&&source!=='file';
@@ -128,7 +129,7 @@ function AnnualChart({d,yr,setYear}){
         </HStack>
       })}
     </VStack>
-    {sub(won?(d.hasIncome?'원화 장부 기준입니다. 2026년은 부분 집계입니다.':'2026년 원화 수입은 미입력으로 0원입니다. USD에서 스톡 매출을 확인할 수 있습니다.'):'플랫폼에 기록된 스톡 매출입니다. 2026년은 부분 집계입니다.')}
+    {sub((won?stockRate+' 외주는 원화 기록을 사용합니다.':'플랫폼에 기록된 스톡 매출입니다.')+' 2026년은 부분 집계입니다.')}
   </VStack></Card>
 }
 function Commissions({d,yr}){
@@ -166,7 +167,7 @@ function Overview({d,yr,setYear,go}){
     {(all||yr===4)&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Divider/>
     <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>누적 사업 이익</Title>
-    <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 원화 기준'+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
+    <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 스톡 1달러당 '+krw(USD_KRW)+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
   </>
 }
 function AllYears({d,go}){
@@ -209,8 +210,8 @@ function Profit({d,ratio,setRatio,go}){
     </VStack></Card>
     <Figures rows={[[ '전체 이익',krw(p.total),'2021–22 ~ 2025'],['스톡 이익',p.share==null?'—':krw(p.stockProfit),'배분 비용 '+krw(p.budget)],['스톡 ROI',pct(p.roi),'외주 이익 '+(p.share==null?'—':krw(p.otherProfit))]]}/>
     <Records title="연도별 손익 · KRW" head={['기간','스톡 매출','외주 매출','실제 지출','스톡 이익','외주 이익']}
-      rows={[...d.pl,['누적',p.stock,p.other,p.cost]].map(([y,a,b,c])=>[y,n(a),n(b),n(c),p.share==null?'—':n(a-c*p.share),p.share==null?'—':n(b-c*(1-p.share))])}
-      note="이월 적자는 지출에서 제외합니다. 스톡 ROI는 스톡 이익을 배분 비용으로 나눈 값입니다. 비용이 0원이면 계산하지 않습니다."/>
+      rows={[...p.rows,['누적',p.stock,p.other,p.cost]].map(([y,a,b,c])=>[y,n(a),n(b),n(c),p.share==null?'—':n(a-c*p.share),p.share==null?'—':n(b-c*(1-p.share))])}
+      note={stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 이월 적자는 지출에서 제외합니다. 스톡 ROI는 스톡 이익을 배분 비용으로 나눈 값입니다. 비용이 0원이면 계산하지 않습니다.'}/>
     <Notice title={checks(d)[3][0]} body={checks(d)[3][2]} go={go}/>
   </>
 }

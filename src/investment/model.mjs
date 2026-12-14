@@ -48,19 +48,24 @@ export function periodTotals(years){
   const totals=key=>names.map((_,i)=>sum(years.map(r=>r[key][i])));
   return {rev:totals('rev'),up:totals('up'),down:totals('down')};
 }
-// KRW is the recorded ledger amount. USD is platform revenue and is never added to KRW.
+export const USD_KRW=1300;
+// Convert annual platform sales only. Commissions and expenses are already in KRW.
 export function revenueSeries(d,mode){
   return d.years.map((r,i)=>{
-    const stock=mode==='USD'?sum(r.rev):(d.pl[i]?.[1]??d.currentStock);
+    const dollars=sum(r.rev);
+    const stock=mode==='USD'?dollars:Math.round(dollars*USD_KRW);
     const external=mode==='USD'?0:(d.pl[i]?.[2]??sum((d.commissions??[]).filter(c=>c.year===r.y).map(c=>c.amount)));
     return {year:r.y,stock,external,total:stock+external};
   });
 }
 export function profit(d,override){
-  const [stock,other,cost]=[1,2,3].map(i=>sum(d.pl.map(r=>r[i])));
+  const sales=revenueSeries(d,'KRW');
+  // Only closed periods enter P&L. The first ledger period uses 2022 platform sales.
+  const rows=d.pl.map(([period,,,expense],i)=>[period,sales[i].stock,sales[i].external,expense]);
+  const [stock,other,cost]=[1,2,3].map(i=>sum(rows.map(r=>r[i])));
   const share=override??div(stock,stock+other);
   const budget=cost*(share??0);
-  return {stock,other,cost,share,budget,total:stock+other-cost,stockProfit:stock-budget,
+  return {rows,stock,other,cost,share,budget,total:stock+other-cost,stockProfit:stock-budget,
     otherProfit:other-cost+budget,roi:share==null?null:div(stock-budget,budget),full:div(stock-cost,cost)};
 }
 export function plan(d,goal){
@@ -83,7 +88,7 @@ export function checks(d){
       'Getty 마감월은 '+(a&&b?(a===b?a+'월입니다.':a+'월과 '+b+'월로 서로 다릅니다.'):'확인이 필요합니다.')+' 다른 플랫폼의 마감일도 확인 전이므로 전년 대비 증감률을 표시하지 않습니다.'],
     [d.blanks.length?'빈칸을 0으로 집계':'플랫폼 집계 완료','Total!C2:F16',
       d.blanks.length?d.blanks.join(', ')+' 항목은 0으로 계산했습니다.':'네 플랫폼의 실적이 모두 입력됐습니다.'],
-    [d.hasIncome?'2026년 원화 수입 검토 필요':'2026년 원화 수입 미기입','Annual R!O16:O24',
-      (d.hasIncome?'':'미입력 수입은 0원으로 계산합니다. ')+'기록된 지출은 '+krw(d.current)+'입니다. 2026년은 연간 마감 전까지 누적 손익에서 제외합니다.']
+    ['2026년 스톡 매출 환산','Total!C2:F16 · Annual R!O16:O24',
+      '달러당 '+krw(USD_KRW)+'으로 환산한 스톡 매출은 '+krw(revenueSeries(d,'KRW').at(-1).stock)+'이며, 기록된 지출은 '+krw(d.current)+'입니다. 2026년은 연간 마감 전까지 누적 손익에서 제외합니다.']
   ];
 }
