@@ -1,3 +1,4 @@
+import {PageTitle} from '../library-ui';
 import React, {useEffect,useRef,useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -62,10 +63,7 @@ export function Lab({copy,browse,mobile}) {
   const half=65*18/mm;
   const padding=mobile?4:6;
   return <VStack gap={6}>
-    <VStack gap={2}>
-      <Heading level={1} type={mobile?'display-3':'display-2'}>비주얼 랩</Heading>
-      <Text color="secondary">렌즈와 표면 속성을 바꿔 보고, 장면에 쓸 색과 배치 관계를 고르세요.</Text>
-    </VStack>
+    <PageTitle title="비주얼 랩">렌즈와 표면 속성을 바꿔 보고, 장면에 쓸 색과 배치 관계를 고르세요.</PageTitle>
     <Grid columns={{minWidth:410,max:2}} gap={5}>
       <Card padding={padding}>
         <VStack gap={4}>

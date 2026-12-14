@@ -1,3 +1,4 @@
+import {PageTitle} from '../library-ui';
 import React,{useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -101,10 +102,7 @@ export function Builder({copy,mobile}) {
       status={key==='materials'&&!v.materials.trim()?{type:'error',message:'소재를 한 가지 이상 입력하세요.'}:undefined}/>;
   }
   return <VStack gap={6}>
-    <VStack gap={2}>
-      <Heading level={1} type={mobile?'display-3':'display-2'}>프롬프트 생성기</Heading>
-      <Text color="secondary">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</Text>
-    </VStack>
+    <PageTitle title="프롬프트 생성기">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</PageTitle>
     <Grid columns={{minWidth:420,max:2}} gap={6} align="start">
       <VStack gap={6}>
         <VStack gap={4}>
