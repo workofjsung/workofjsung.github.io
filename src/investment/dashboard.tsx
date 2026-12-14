@@ -21,7 +21,6 @@ import {Icon} from '@astryxdesign/core/Icon';
 import {TabList,Tab} from '@astryxdesign/core/TabList';
 import {Link} from '@astryxdesign/core/Link';
 import {Table,proportional} from '@astryxdesign/core/Table';
-import {Slider} from '@astryxdesign/core/Slider';
 import {SegmentedControl,SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -63,7 +62,7 @@ function Figures({rows}){
   </Grid>
 }
 function Records({title,head,rows,note=null,action=null,compact=false}){
-  const small=useMediaQuery('(max-width: 70rem)');
+  const small=useMediaQuery(head.length===4?'(max-width: 40rem)':'(max-width: 70rem)');
   const columns=head.map((header,i)=>({
     key:'v'+i,header,align:i?'end':'start',
     width:compact?(i===head.length-1?proportional(1.7):undefined):proportional(i?1:1.25)
@@ -145,6 +144,7 @@ function Commissions({d,yr}){
 function Overview({d,yr,setYear,go}){
   const all=yr==='all';
   const r=all?periodTotals(d.years):d.years[yr],t=sum(r.rev),p=profit(d);
+  const selected=all?null:p.rows[yr];
   const trend=all?'2022–2026년 · 부분 집계 포함':yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
   const ranked=names.map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
   return <>
@@ -166,8 +166,10 @@ function Overview({d,yr,setYear,go}){
     <Commissions d={d} yr={yr}/>
     {(all||yr===4)&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Divider/>
-    <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>누적 사업 이익</Title>
-    <Row><Text size="3xl" weight="semibold">{krw(p.total)}</Text>{sub('2021–22 ~ 2025 · 스톡 1달러당 '+krw(USD_KRW)+(d.expense!==p.cost?' · 지출 확인 필요':''))}</Row>
+    <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>{all?'누적 사업 이익':selected.period+'년 사업 이익'+(selected.partial?' · 부분 집계':'')}</Title>
+    <Row><Text size="3xl" weight="semibold">{krw(all?p.total:selected.net)}</Text>
+      {sub(all?'2021–22 ~ 2025 · 마감 기준'+(d.expense!==p.cost?' · 지출 확인 필요':''):
+        '합산 매출 '+krw(selected.revenue)+' − 지출 '+krw(selected.cost))}</Row>
   </>
 }
 function AllYears({d,go}){
@@ -199,20 +201,20 @@ function Platforms({d,yr,go}){
     <Button label="등록 수량 검산" onClick={()=>go(4)}/>
   </>
 }
-function Profit({d,ratio,setRatio,go}){
-  const p=profit(d,ratio);
+function Profit({d,go}){
+  const p=profit(d);
   return <>
-    <Card padding={5}><VStack gap={4}>
-      <Title action={<Button label="기본값 복원" size="sm" onClick={()=>setRatio(null)}/>}>스톡 비용 배분율</Title>
-      <Slider label="스톡 비용 배분율" isLabelHidden width="100%" value={Number(((p.share??0)*100).toFixed(1))} min={0} max={100} step={0.1}
-        onChange={x=>setRatio(x/100)} formatValue={x=>n(x,1)+'%'} valueDisplay="text"/>
-      {sub('기본값은 전체 매출 중 스톡 비중입니다. 모든 지출을 스톡에 배분하면 ROI는 '+pct(p.full)+'입니다.')}
-    </VStack></Card>
-    <Figures rows={[[ '전체 이익',krw(p.total),'2021–22 ~ 2025'],['스톡 이익',p.share==null?'—':krw(p.stockProfit),'배분 비용 '+krw(p.budget)],['스톡 ROI',pct(p.roi),'외주 이익 '+(p.share==null?'—':krw(p.otherProfit))]]}/>
-    <Records title="연도별 손익 · KRW" head={['기간','스톡 매출','외주 매출','실제 지출','스톡 이익','외주 이익']}
-      rows={[...p.rows,['누적',p.stock,p.other,p.cost]].map(([y,a,b,c])=>[y,n(a),n(b),n(c),p.share==null?'—':n(a-c*p.share),p.share==null?'—':n(b-c*(1-p.share))])}
-      note={stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 이월 적자는 지출에서 제외합니다. 스톡 ROI는 스톡 이익을 배분 비용으로 나눈 값입니다. 비용이 0원이면 계산하지 않습니다.'}/>
-    <Notice title={checks(d)[3][0]} body={checks(d)[3][2]} go={go}/>
+    <Figures rows={[
+      ['누적 매출',krw(p.revenue),'스톡 + 외주 · 2025년까지'],
+      ['누적 지출',krw(p.cost),'이월 적자 제외 · 2025년까지'],
+      ['누적 이익',krw(p.total),'2021–22 ~ 2025 · 마감 기준']
+    ]}/>
+    <Records title="연도별 손익 · KRW" head={['기간','합산 매출','지출','이익']}
+      rows={p.rows.slice().reverse().map(({period,revenue,cost,net,partial})=>[
+        period+(partial?' · 부분':''),n(revenue),n(cost),n(net)
+      ])}
+      note={'이익 = 스톡 매출 + 외주 매출 − 지출. '+stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 2026년은 부분 집계로 누적 금액에서 제외합니다.'}/>
+    {d.expense!==p.cost&&<Notice title={checks(d)[0][0]} body={checks(d)[0][2]} go={go}/>}
   </>
 }
 function Planner({d,goal,setGoal}){
@@ -247,12 +249,12 @@ function App(){
   const mobile=useMediaQuery('(max-width: 55rem)');
   const [page,setPage]=useState(0),[yr,setYear]=useState('all');
   const [d,setData]=useState(null);
-  const [ratio,setRatio]=useState(null),[goal,setGoal]=useState(null);
+  const [goal,setGoal]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(live);
   const input=useRef(null), timer=useRef(null), request=useRef(0);
   const go=i=>setPage(i);
   function apply(data){
-    setData(data);setRatio(null);setGoal(data?.goals[1]??null);setError('');setLoading(false);
+    setData(data);setGoal(data?.goals[1]??null);setError('');setLoading(false);
   }
   function refresh(){
     clearTimeout(timer.current);
@@ -318,8 +320,8 @@ function App(){
               {d&&<Button label="파일 닫기" size="sm" onClick={()=>{request.current++;apply(null)}}/>}
             </HStack>
           </Row>}
-          {d&&[<Overview {...{d,yr,setYear,go}}/>,<Platforms {...{d,yr,go}}/>,<Profit {...{d,ratio,setRatio,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
-          {d&&sub('비용 배분율과 목표 변경은 원본에 저장되지 않습니다. 새로고침하면 기본값으로 돌아갑니다.')}
+          {d&&[<Overview {...{d,yr,setYear,go}}/>,<Platforms {...{d,yr,go}}/>,<Profit {...{d,go}}/>,<Planner {...{d,goal,setGoal}}/>,<Audit d={d}/>][page]}
+          {d&&page===3&&sub('목표 변경은 원본에 저장되지 않습니다. 새로고침하면 기본값으로 돌아갑니다.')}
         </VStack>
       </LayoutContent>
     }/>

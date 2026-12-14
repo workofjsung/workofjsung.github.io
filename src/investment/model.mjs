@@ -58,15 +58,17 @@ export function revenueSeries(d,mode){
     return {year:r.y,stock,external,total:stock+external};
   });
 }
-export function profit(d,override){
-  const sales=revenueSeries(d,'KRW');
-  // Only closed periods enter P&L. The first ledger period uses 2022 platform sales.
-  const rows=d.pl.map(([period,,,expense],i)=>[period,sales[i].stock,sales[i].external,expense]);
-  const [stock,other,cost]=[1,2,3].map(i=>sum(rows.map(r=>r[i])));
-  const share=override??div(stock,stock+other);
-  const budget=cost*(share??0);
-  return {rows,stock,other,cost,share,budget,total:stock+other-cost,stockProfit:stock-budget,
-    otherProfit:other-cost+budget,roi:share==null?null:div(stock-budget,budget),full:div(stock-cost,cost)};
+export function profit(d){
+  const rows=revenueSeries(d,'KRW').map(({year,total:revenue},i)=>{
+    const period=d.pl[i]?.[0]??String(year);
+    const cost=d.pl[i]?.[3]??d.current;
+    return {period,revenue,cost,net:revenue-cost,partial:i>=d.pl.length};
+  });
+  // Show the current period separately until its accounts close.
+  const closed=rows.filter(row=>!row.partial);
+  const revenue=sum(closed.map(row=>row.revenue));
+  const cost=sum(closed.map(row=>row.cost));
+  return {rows,revenue,cost,total:revenue-cost};
 }
 export function plan(d,goal){
   const [a,b]=d.years.slice(2,4);
@@ -79,11 +81,12 @@ export function plan(d,goal){
   return {rows,total:rows.every(x=>x.target!=null)?sum(rows.map(x=>x.target)):null};
 }
 export function checks(d){
-  const diff=d.expense-profit(d).cost;
+  const {cost}=profit(d);
+  const diff=d.expense-cost;
   const [a,b]=d.months;
   return [
     [diff?'누적 지출 차이 '+krw(Math.abs(diff)):'누적 지출 일치','Total!J3 · 사업 대시보드!D22',
-      '요약 지출 '+krw(d.expense)+'과 실제 지출 '+krw(profit(d).cost)+'을 대조했습니다. 이월 적자를 제외한 실제 지출을 손익에 사용합니다.'],
+      '요약 지출 '+krw(d.expense)+'과 실제 지출 '+krw(cost)+'을 대조했습니다. 이월 적자를 제외한 실제 지출을 손익에 사용합니다.'],
     ['2026년 부분 집계','Total!E17 · 사업 대시보드!B28',
       'Getty 마감월은 '+(a&&b?(a===b?a+'월입니다.':a+'월과 '+b+'월로 서로 다릅니다.'):'확인이 필요합니다.')+' 다른 플랫폼의 마감일도 확인 전이므로 전년 대비 증감률을 표시하지 않습니다.'],
     [d.blanks.length?'빈칸을 0으로 집계':'플랫폼 집계 완료','Total!C2:F16',
