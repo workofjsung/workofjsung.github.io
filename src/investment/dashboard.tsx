@@ -246,9 +246,11 @@ function Audit({d}){
   </>
 }
 
-function App(){
+function App({hasUpdate}){
   const mobile=useMediaQuery('(max-width: 55rem)');
-  const [page,setPage]=useState(0),[yr,setYear]=useState('all');
+  const params=new URLSearchParams(location.search);
+  const [page,setPage]=useState(()=>Math.max(0,sections.indexOf(params.get('section'))));
+  const [yr,setYear]=useState(()=>/^[0-4]$/.test(params.get('year'))?Number(params.get('year')):'all');
   const [d,setData]=useState(null);
   const [goal,setGoal]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(live);
@@ -257,7 +259,19 @@ function App(){
   function apply(data){
     setData(data);setGoal(data?.goals[1]??null);setError('');setLoading(false);
   }
-  function refresh(){
+  async function refresh(){
+    setLoading(true);
+    if(await hasUpdate()){
+      const url=new URL(location.href);
+      url.searchParams.set('section',sections[page]);
+      url.searchParams.set('year',String(yr));
+      url.searchParams.set('v',String(Date.now()));
+      location.replace(url);
+      return;
+    }
+    readSheet();
+  }
+  function readSheet(){
     clearTimeout(timer.current);
     setLoading(true);setError('');
     if(window.parent===window){setLoading(false);setError('본인 전용 Google 화면에서 열어 주세요.');return}
@@ -272,7 +286,7 @@ function App(){
       clearTimeout(timer.current);
       try{apply(validate(event.data.payload))}catch{setLoading(false);setError('시트의 읽기 권한, 세 탭의 열 제목과 입력값을 확인하세요.')}
     }
-    window.addEventListener('message',read);refresh();
+    window.addEventListener('message',read);readSheet();
     return ()=>{clearTimeout(timer.current);window.removeEventListener('message',read)};
   },[]);
   async function openFile(e){
@@ -286,7 +300,7 @@ function App(){
   }
   const status=live?'Google Sheets · 읽기 전용':d?'내 파일 · 기기에서 열림':'집계 파일 선택';
   const action=live&&parent!==window?<Button label="새로고침" isLoading={loading} onClick={refresh}/>:<Button label="내 시트 열기" variant="primary" href={endpoint} target="_blank" rel="noopener noreferrer" icon={<Icon icon="externalLink"/>}/>;
-  const side=<SideNav header={<SideNavHeading heading="Investment" superheading="Work of J Sung" superheadingHref={live?undefined:'./'}/>}
+  const side=<SideNav header={<SideNavHeading heading="Investment"/>}
     footer={<VStack gap={3} padding={3}>
       <Divider/><Text weight="medium">{status}</Text>
       {d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
@@ -329,9 +343,13 @@ function App(){
   </AppShell>
 }
 // Open the owner-only app on first visit. Its iframe loads this same UI with source=sheets.
-if(openPrivate)location.replace(endpoint);
-else createRoot(document.getElementById('app')).render(
-  <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
-    <Theme theme={themes[defaultThemeSlug]} mode="light"><App/></Theme>
-  </InternationalizationProvider>
-);
+export function start(hasUpdate){
+  if(openPrivate)location.replace(endpoint);
+  else createRoot(document.getElementById('app')).render(
+    <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
+      <Theme theme={themes[defaultThemeSlug]} mode="light"><App hasUpdate={hasUpdate}/></Theme>
+    </InternationalizationProvider>
+  );
+}
+// An older cached HTML document may still reference this bundle directly.
+if(!document.getElementById('investment-loader'))start(async()=>true);
