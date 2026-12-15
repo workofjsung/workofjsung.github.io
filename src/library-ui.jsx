@@ -84,7 +84,7 @@ export function useCopy() {
 // Copyright (c) Meta Platforms, Inc. and affiliates.
 const railSize = {defaultWidth:300, minWidth:220, maxWidth:420, autoSaveId:'prompt-library-sidebar'};
 
-function CategoryNav({options, category, subcategory=-1, choose, active}) {
+function CategoryNav({title='카테고리', options, category, subcategory=-1, choose, active}) {
   const {isCollapsed} = useSideNavCollapse();
   const [expanded,setExpanded] = useState(category);
   useEffect(()=>setExpanded(category),[category]);
@@ -93,7 +93,7 @@ function CategoryNav({options, category, subcategory=-1, choose, active}) {
     setExpanded(value);
     choose(value,child);
   }
-  return <SideNavSection title="카테고리">
+  return <SideNavSection title={title}>
     {options.map(({value,label,n,icon,items})=>{
       const selected = active && category===value;
       const nested = items?.length>0;
@@ -132,25 +132,36 @@ export function Frame({blender=false, page='library', navigation, intro, actions
       <SideNavItem label="Blender" href="./blendprompt.html" icon={Box} isSelected={blender}/>
     </SideNavSection>
     <Divider/>
+    {navigation.tools && <>
+      <SideNavSection title="도구">
+        {navigation.tools.map(({id,label,icon})=>
+          <SideNavItem key={id} label={label} icon={icon} href={'#'+id} isSelected={page===id}/>
+        )}
+      </SideNavSection>
+      <Divider/>
+    </>}
     <CategoryNav {...navigation} active={page==='library'}/>
   </SideNav>;
   return <VStack className="library" height="100dvh" gap={0}>
     <a className="skip" href="#main-content" onClick={e=>{e.preventDefault();top();}}>본문으로 이동</a>
     <AppShell contentPadding={0} sideNav={sideNav} mobileNav={{breakpoint:'lg',hasToggle:false}}>
-      <Workspace {...{intro,actions,content,top}}>{children}</Workspace>
+      <Workspace {...{intro,actions,content,top,blender}}>{children}</Workspace>
     </AppShell>
   </VStack>;
 }
 
-function Workspace({intro,actions,content,top,children}) {
-  const {isMobile} = useAppShellMobile();
+function Workspace({intro,actions,content,top,blender,children}) {
+  const {isMobile,isMobileNavOpen,mobileNavId,toggleMobileNav} = useAppShellMobile();
   const small = useMediaQuery('(max-width: 40rem)');
   const pad = small ? 4 : 6;
   return <Layout height="fill" contentWidth="76rem" header={
     <LayoutHeader padding={0} hasDivider>
       <HStack width="100%" paddingInline={pad} paddingBlock={isMobile?3:5}
         align="center" justify="between" gap={small?1:4}>
-        {isMobile ? <MobileNavToggle label="라이브러리 및 카테고리 열기"/> : intro}
+        {!isMobile ? intro : blender ?
+          <Button variant="ghost" icon={<Icon icon="menu"/>} label="도구 및 용어 사전"
+            aria-expanded={isMobileNavOpen} aria-controls={mobileNavId} onClick={toggleMobileNav}/> :
+          <MobileNavToggle label="라이브러리 및 카테고리 열기"/>}
         {actions}
       </HStack>
     </LayoutHeader>

@@ -14,7 +14,7 @@ import {AspectRatio} from '@astryxdesign/core/AspectRatio';
 import {Section} from '@astryxdesign/core/Section';
 import {LayoutGrid, House, Armchair, PanelsTopLeft, Columns3, Sofa, CookingPot, Layers, Scan,
   Grid2X2, Palette, Sun, Camera, Box, Aperture, Move, Pencil, Copy, SlidersHorizontal,
-  WandSparkles, BookOpen} from 'lucide-react';
+  WandSparkles} from 'lucide-react';
 import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from '../library-ui';
 import groups from './catalog.json';
 import {gallery, examples} from './reference';
@@ -22,6 +22,10 @@ import {Lab} from './lab';
 import {Builder} from './builder';
 
 const pages = {library:'용어 사전', lab:'비주얼 랩', builder:'프롬프트 생성기'};
+const tools = [
+  {id:'builder',label:pages.builder,icon:WandSparkles},
+  {id:'lab',label:pages.lab,icon:SlidersHorizontal}
+];
 const currentPage = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'library';
 const normalize = text => text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const icons = [House,Armchair,PanelsTopLeft,Columns3,Sofa,CookingPot,Layers,Scan,
@@ -127,7 +131,6 @@ function Glossary({matches,view,copy,mobile,category,choose,query,setQuery,activ
 
 function App() {
   const mobile=useMediaQuery('(max-width: 46rem)');
-  const narrow=useMediaQuery('(max-width: 23rem)');
   const [page,setPage]=useState(currentPage);
   const [category,choose]=useState(-1);
   const [query,setQuery]=useState('');
@@ -154,15 +157,9 @@ function App() {
     lab:<PageTitle title="비주얼 랩">렌즈와 표면 속성을 바꿔 보고, 장면에 쓸 색과 배치 관계를 고르세요.</PageTitle>,
     builder:<PageTitle title="프롬프트 생성기">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</PageTitle>
   };
-  const actions=<HStack align="center" gap={2}>
-    {Object.entries(pages).filter(([id])=>id!==page).map(([id,label])=>
-      <Button key={id} label={label} href={'#'+id} size="md"
-        variant={id==='builder'?'primary':'secondary'}
-        icon={narrow?undefined:<Icon icon={{library:BookOpen,lab:SlidersHorizontal,builder:WandSparkles}[id]}/>}/>)}
-  </HStack>;
   return <>
-    <Frame blender page={page} intro={intro[page]} actions={actions}
-      navigation={{category,options:matches.options,choose:navigateCategory}}>
+    <Frame blender page={page} intro={intro[page]}
+      navigation={{tools,title:pages.library,category,options:matches.options,choose:navigateCategory}}>
       <section hidden={page!=='library'}>
         <VStack gap={4}>
           <Glossary {...{matches,view,copy,mobile,category,choose,query,setQuery,browse}} active={page==='library'}/>
