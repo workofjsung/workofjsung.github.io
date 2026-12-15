@@ -16,6 +16,7 @@ import {LayoutGrid, House, Armchair, PanelsTopLeft, Columns3, Sofa, CookingPot, 
   Grid2X2, Palette, Sun, Camera, Box, Aperture, Move, Pencil, Copy, SlidersHorizontal,
   WandSparkles} from 'lucide-react';
 import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from '../library-ui';
+import {SaveTerm, SavedButton, useSavedTerms} from '../saved-terms';
 import groups from './catalog.json';
 import {gallery, examples} from './reference';
 import {Lab} from './lab';
@@ -95,7 +96,7 @@ function matchGlossary(query,category) {
   return {results,options,title,count:count(results),norm};
 }
 
-function Glossary({matches,view,copy,mobile,category,choose,query,setQuery,active,browse}) {
+function Glossary({saved,matches,view,copy,mobile,category,choose,query,setQuery,active,browse}) {
   const {results,title,count,norm}=matches;
   function actions(item) {
     return <HStack className="row-actions" align="center" gap={1}>
@@ -103,6 +104,7 @@ function Glossary({matches,view,copy,mobile,category,choose,query,setQuery,activ
         onClick={()=>browse(item.index)}/>}
       <IconButton label={item.en+' 영어 복사'} tooltip="영문 용어 복사" icon={<Icon icon={Copy}/>}
         variant="ghost" size="sm" onClick={()=>copy(item.en)}/>
+      <SaveTerm saved={saved} en={item.en}/>
     </HStack>;
   }
   return <Catalog {...{view,query,setQuery,category,title,active,count}}
@@ -130,6 +132,7 @@ function Glossary({matches,view,copy,mobile,category,choose,query,setQuery,activ
 }
 
 function App() {
+  const saved=useSavedTerms();
   const mobile=useMediaQuery('(max-width: 46rem)');
   const [page,setPage]=useState(currentPage);
   const [category,choose]=useState(-1);
@@ -158,11 +161,11 @@ function App() {
     builder:<PageTitle title="프롬프트 생성기">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</PageTitle>
   };
   return <>
-    <Frame blender page={page} intro={intro[page]}
+    <Frame blender page={page} intro={intro[page]} actions={<SavedButton saved={saved}/>}
       navigation={{tools,title:pages.library,category,options:matches.options,choose:navigateCategory}}>
       <section hidden={page!=='library'}>
         <VStack gap={4}>
-          <Glossary {...{matches,view,copy,mobile,category,choose,query,setQuery,browse}} active={page==='library'}/>
+          <Glossary {...{saved,matches,view,copy,mobile,category,choose,query,setQuery,browse}} active={page==='library'}/>
           <Collapsible defaultIsOpen={false} trigger="이 용어집을 활용하는 방법">
             <VStack gap={3}>
               <Text>Blender에서 거실, 주방, 침실을 자연어로 제작할 때는 공간 구조, 가구 배치, 건축 요소, 소재, 조명, 카메라, 모델링 및 렌더링 용어를 함께 사용하세요. 추상적인 감성 표현에 물리적인 형태와 공간의 관계를 더하면 지시가 구체적이 됩니다.</Text>

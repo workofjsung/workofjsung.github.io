@@ -6,12 +6,10 @@ import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Stack';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Carousel} from '@astryxdesign/core/Carousel';
-import {Dialog} from '@astryxdesign/core/Dialog';
-import {List, ListItem} from '@astryxdesign/core/List';
-import {LayoutGrid, UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera, Bookmark,
-  CircleHelp, Check, Plus, ListPlus} from 'lucide-react';
-import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, read, save, useCopy, useView} from './library-ui';
-import {all, sections, byId, restoreIds, norm, rank} from './model.js';
+import {SaveTerm, SavedButton, TermDialog, useSavedTerms} from './saved-terms';
+import {LayoutGrid, UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera, CircleHelp} from 'lucide-react';
+import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from './library-ui';
+import {all, sections, byId, norm, rank} from './model.js';
 
 const icons = [UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera];
 
@@ -49,27 +47,21 @@ function Highlight({text, query}) {
   return parts;
 }
 function App() {
-  const narrow=useMediaQuery('(max-width: 23rem)');
+  const saved=useSavedTerms();
   const [category, setCategory] = useState(-1);
   const [subcategory, setSubcategory] = useState(-1);
   const [query, setQuery] = useState('');
-  const [favorites, setFavorites] = useState(false);
-  const [book, setBook] = useState(() => new Set(restoreIds(read('mj-library-v1', []))));
-  const [promptIds, setPromptIds] = useState(() => {
-    return restoreIds(read('ik-prompt', []));
-  });
   const view = useView();
   const {alpha} = view;
   const {copy,feedback} = useCopy();
   const [panel, setPanel] = useState(null);
-  const dragged = useRef(null);
   const term = query.trim(), key = norm(term) || term.toLowerCase();
   const groups = useMemo(() => all.map(g => {
-    const items = g.items.filter(a => !favorites || book.has(a.id)).map(a => ({...a, score: rank(a, g, key)})).filter(a => a.score < 4);
+    const items = g.items.map(a => ({...a, score: rank(a, g, key)})).filter(a => a.score < 4);
     const parts = new Map();
     for (const item of items) { if (!parts.has(item.section)) parts.set(item.section, []); parts.get(item.section).push(item); }
     return {...g, items: [...parts.values()].map(p => p.sort((a,b) => a.score-b.score)).sort((a,b) => a[0].score-b[0].score).flat()};
-  }).filter(g => g.items.length).sort((a,b) => a.items[0].score-b.items[0].score), [favorites, book, key]);
+  }).filter(g => g.items.length).sort((a,b) => a.items[0].score-b.items[0].score), [key]);
   const count = entries => entries.reduce((sum,g) => sum + g.items.length, 0);
   const scope = groups.filter(g => category === -1 || g.c === category);
   const filtered = scope.filter(g => subcategory === -1 || g.s === subcategory);
@@ -82,41 +74,24 @@ function App() {
   useEffect(() => {
     if (subcategory !== -1 && !filtered.length) setSubcategory(-1);
   }, [subcategory, filtered.length]);
-  const title = term ? '검색 결과' : favorites ? '저장됨' : options[category+1].label;
-  useEffect(() => { save('ik-prompt', promptIds); }, [promptIds]);
+  const title = term ? '검색 결과' : options[category+1].label;
   function choose(value, child=-1) { setCategory(value); setSubcategory(child); }
   function search(value) { setQuery(value); setSubcategory(-1); }
-  function reset() { choose(-1); search(''); setFavorites(false); }
-  function toggleBook(id) { setBook(old => { const next = new Set(old); next.has(id) ? next.delete(id) : next.add(id); save('mj-library-v1', [...next]); return next; }); }
-  function togglePrompt(id) { setPromptIds(old => old.includes(id) ? old.filter(item => item !== id) : [...old, id]); }
-  function move(from, to) { setPromptIds(old => { if (from < 0 || to < 0 || from >= old.length || to >= old.length || from === to) return old; const next = [...old]; next.splice(to, 0, next.splice(from, 1)[0]); return next; }); }
-  const action = (label, onClick, props = {}) => <Button label={label} variant="ghost" size="sm" onClick={onClick} {...props} />;
-  const phrase = promptIds.map(id => byId.get(id).en).join(', ');
-  const detail = panel && panel !== 'builder' ? byId.get(panel) : null;
+  function reset() { choose(-1); search(''); }
+  const detail = byId.get(panel);
   const render = text => <Highlight text={text} query={term}/>;
   function actions(item) {
-    const added=promptIds.includes(item.id), saved=book.has(item.id);
     return <HStack align="center" gap={0} className="row-actions">
       <IconButton label={item.en+' 설명과 사용 예시'} icon={<Icon icon={CircleHelp}/>} tooltip="설명과 사용 예시"
         variant="ghost" size="sm" onClick={()=>setPanel(item.id)}/>
-      <IconButton label={item.en+' 프롬프트 추가 또는 제거'} tooltip={added?'프롬프트에서 빼기':'프롬프트에 추가'}
-        icon={<Icon icon={added?Check:Plus}/>} variant={added?'secondary':'ghost'} size="sm"
-        onClick={()=>togglePrompt(item.id)} aria-pressed={added}/>
-      <IconButton label={item.en+' 북마크'} icon={<Icon icon={Bookmark} style={{fill:saved?'currentColor':'none'}}/>}
-        tooltip={saved?'저장 취소':'저장'} variant="ghost" size="sm" onClick={()=>toggleBook(item.id)} aria-pressed={saved}/>
+      <SaveTerm saved={saved} en={item.en}/>
     </HStack>;
   }
   return <>
     <Frame navigation={{category,subcategory,options,choose}}
       intro={<PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>}
-      actions={<HStack align="center" gap={2}>
-        <Button label={'저장됨 '+book.size} icon={narrow?undefined:<Icon icon={Bookmark}/>} aria-pressed={favorites}
-          variant={favorites?'primary':'secondary'} onClick={()=>{reset(); setFavorites(!favorites);}}/>
-        <Button label={'내 프롬프트 '+promptIds.length} variant="primary" icon={narrow?undefined:<Icon icon={ListPlus}/>}
-          aria-haspopup="dialog" onClick={()=>setPanel('builder')}/>
-      </HStack>}>
+      actions={<SavedButton saved={saved}/>}>
       <Catalog {...{view,query,category,subcategory,reset,title}} count={count(filtered)} setQuery={search}
-        empty={favorites && !book.size ? '저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.' : undefined}
         quickFilters={category!==-1 && scope.length>0 &&
           <QuickFilters key={category} groups={scope} selected={subcategory} onChange={setSubcategory}/>}>
         {alpha ? <AlphabeticalTerms items={filtered.flatMap(g=>g.items)} {...{copy,view,actions,render}}/> :
@@ -141,40 +116,16 @@ function App() {
           })}
       </Catalog>
     </Frame>
-    <Dialog isOpen={!!panel} onOpenChange={open => {if (!open) setPanel(null);}}
-      id="panel" aria-labelledby="panelTitle" width="min(40rem,94vw)" maxHeight="84dvh" padding={0}>
-      <HStack as="header" align="center" justify="between" padding={4}>
-        <Heading level={2} id="panelTitle">{detail?detail.en:'내 프롬프트'}</Heading>
-        {action('닫기', () => setPanel(null), {id:'dismiss'})}
+    {detail && <TermDialog title={detail.en} onClose={()=>setPanel(null)} feedback={feedback}>
+      <Text type="supporting">{[detail.group.name,detail.group.label,detail.section].join(' / ')}</Text>
+      <Text>{detail.ko} · {detail.description}</Text>
+      <Heading level={3}>사용 예시</Heading><blockquote>{detail.example}</blockquote>
+      <HStack wrap="wrap" gap={2}>
+        <Button label="영어 단어 복사" variant="primary" size="sm" onClick={()=>copy(detail.en)}/>
+        <Button label="예시 복사" variant="ghost" size="sm" onClick={()=>copy(detail.example)}/>
+        <Button label={saved.terms.includes(detail.en)?'저장 취소':'저장'} size="sm" onClick={()=>saved.toggle(detail.en)}/>
       </HStack>
-      <VStack id="panelBody" padding={5} align="stretch" gap={3}>
-        {panel==='builder' ? (!promptIds.length ? <Text type="supporting">단어 옆의 + 버튼으로 프롬프트에 추가하세요.</Text> : <>
-          <List density="compact">{promptIds.map((id,i) => <ListItem key={id} itemKey={id}
-            label={<Text type="inherit" draggable onDragStart={e => {dragged.current=id; e.dataTransfer.setData('text/plain',id);}}
-              onDragEnd={() => {dragged.current=null;}} onDragOver={e => e.preventDefault()} onDrop={e => {
-                e.preventDefault(); move(promptIds.indexOf(dragged.current),i);
-              }}>{byId.get(id).en}</Text>}
-            endContent={<HStack gap={1}>
-              {action('↑', () => move(i,i-1), {'aria-label':`${byId.get(id).en} 위로`, isDisabled:i===0})}
-              {action('↓', () => move(i,i+1), {'aria-label':`${byId.get(id).en} 아래로`, isDisabled:i===promptIds.length-1})}
-              {action('삭제', () => togglePrompt(id))}
-            </HStack>}
-          />)}</List>
-          <output>{phrase}</output>
-          <Button label="전체 복사" variant="primary" onClick={()=>copy(phrase)}/>
-        </>) : detail && <>
-          <Text type="supporting">{[detail.group.name,detail.group.label,detail.section].join(' / ')}</Text>
-          <Text>{detail.ko} · {detail.description}</Text>
-          <Heading level={3}>사용 예시</Heading><blockquote>{detail.example}</blockquote>
-          <HStack wrap="wrap" gap={2}>
-            <Button label="영어 단어 복사" variant="primary" size="sm" onClick={()=>copy(detail.en)}/>
-            {action('예시 복사', () => copy(detail.example))}
-            {action(promptIds.includes(detail.id)?'프롬프트에서 빼기':'내 프롬프트에 추가', () => togglePrompt(detail.id))}
-          </HStack>
-        </>}
-      </VStack>
-      {panel && feedback}
-    </Dialog>
+    </TermDialog>}
     {!panel && feedback}
   </>;
 }

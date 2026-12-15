@@ -26,7 +26,7 @@ import {Switch} from '@astryxdesign/core/Switch';
 import {Toast} from '@astryxdesign/core/Toast';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Box, House, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
+import {Box, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
 
 export function mountLibrary(App) {
   createRoot(document.getElementById('app')).render(
@@ -123,10 +123,7 @@ export function Frame({blender=false, page='library', navigation, intro, actions
   }
   useEffect(()=>{content.current.scrollIntoView({block:'start'});},[page]);
   const sideNav = <SideNav collapsible resizable={railSize}
-    header={<SideNavHeading heading="Prompt Library" headingHref="./"/>}
-    footer={<SideNavSection title="사이트" isHeaderHidden>
-      <SideNavItem label="Work of J Sung" href="./" icon={House}/>
-    </SideNavSection>}>
+    header={<SideNavHeading heading="Prompt Library"/>}>
     <SideNavSection title="라이브러리" isHeaderHidden>
       <SideNavItem label="Visual Keywords" href="./prompt.html" icon={Images} isSelected={!blender}/>
       <SideNavItem label="Blender" href="./blendprompt.html" icon={Box} isSelected={blender}/>
