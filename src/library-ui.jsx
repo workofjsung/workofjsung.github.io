@@ -17,8 +17,8 @@ import {Dialog} from '@astryxdesign/core/Dialog';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {AppShell, useAppShellMobile} from '@astryxdesign/core/AppShell';
-import {MobileNavToggle} from '@astryxdesign/core/MobileNav';
-import {SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse} from '@astryxdesign/core/SideNav';
+import {MobileNav, MobileNavToggle} from '@astryxdesign/core/MobileNav';
+import {SideNav, SideNavHeading, SideNavItem, SideNavRenderContext, SideNavSection, useSideNavCollapse} from '@astryxdesign/core/SideNav';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {Popover} from '@astryxdesign/core/Popover';
 import {Switch} from '@astryxdesign/core/Switch';
@@ -119,8 +119,8 @@ export function Frame({page, scrollContext, navigation, intro, actions, children
     content.current.focus({preventScroll:true});
     content.current.scrollIntoView({block:'start'});
   }
-  const sideNav = <SideNav collapsible resizable={railSize}
-    header={<SideNavHeading heading="Prompt Library"/>}>
+  const header = <SideNavHeading heading="Prompt Library"/>;
+  const sections = <>
     <SideNavSection title="라이브러리" isHeaderHidden>
       <SideNavItem label="Visual Keywords" href="#visual" icon={Images} isSelected={!blender}/>
       <SideNavItem label="Blender" href="#blender" icon={Box} isSelected={blender}/>
@@ -135,10 +135,14 @@ export function Frame({page, scrollContext, navigation, intro, actions, children
       <Divider/>
     </>}
     <CategoryNav key={blender?'blender':'visual'} {...navigation} active={page==='visual'||page==='blender'}/>
-  </SideNav>;
+  </>;
+  const sideNav = <SideNav collapsible resizable={railSize} header={header}>{sections}</SideNav>;
+  const drawer = <MobileNav side="start" header={header}>
+    <SideNavRenderContext value="drawer-content">{sections}</SideNavRenderContext>
+  </MobileNav>;
   return <VStack className="library" height="100dvh" gap={0}>
     <a className="skip" href="#main-content" onClick={e=>{e.preventDefault();top();}}>본문으로 이동</a>
-    <AppShell contentPadding={0} sideNav={sideNav} mobileNav={{breakpoint:'lg',hasToggle:false}}>
+    <AppShell contentPadding={0} sideNav={sideNav} mobileNav={{breakpoint:'lg',hasToggle:false,content:drawer}}>
       <Workspace {...{intro,actions,content,top,blender,page,scrollContext}}>{children}</Workspace>
     </AppShell>
   </VStack>;

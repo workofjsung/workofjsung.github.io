@@ -305,7 +305,7 @@ function App({hasUpdate}){
       <Divider/><Text weight="medium">{status}</Text>
       {d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
       {action}
-      {!live&&<Link href="./prompt.html" color="secondary">Image Keywords ↗</Link>}
+      {!live&&<Link href="./promptlibrary/" color="secondary">Image Keywords ↗</Link>}
     </VStack>}>
     <SideNavSection title="사업 관리" isHeaderHidden>
       {sections.map((label,i)=><SideNavItem key={i} label={label} icon={icons[i]} isSelected={page===i} onClick={()=>go(i)}/>)}
