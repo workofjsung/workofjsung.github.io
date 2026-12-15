@@ -3,16 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="이미지 생성에 쓰는 한영 비주얼 키워드와 사용 예시를 찾고 나만의 프롬프트를 조합하세요.">
-  <title>Visual Keywords · Prompt Library</title>
-  <link rel="icon" href="./assets/library-icons/layers.svg" type="image/svg+xml">
-  <style>@layer reset, astryx-base, astryx-theme;</style>
-  <link rel="stylesheet" href="./assets/astryx/app.css?v=side1">
-  <link rel="stylesheet" href="./assets/library.css?v=list1">
+  <title>Prompt Library</title>
+  <link rel="canonical" href="https://workofjsung.github.io/promptlibrary/">
+  <script>
+    const target = new URL('./promptlibrary/', location.href);
+    target.search = location.search;
+    target.hash = ['#lab','#builder','#blender','#visual'].includes(location.hash) ? location.hash : '';
+    location.replace(target);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=./promptlibrary/"></noscript>
 </head>
-<body>
-  <section id="app"></section>
-  <noscript>용어 검색과 프롬프트 조합을 사용하려면 JavaScript를 켜세요. <a href="./">홈으로</a></noscript>
-  <script type="module" src="./assets/astryx/app.js?v=list1"></script>
-</body>
+<body><a href="./promptlibrary/">Prompt Library 열기</a></body>
 </html>

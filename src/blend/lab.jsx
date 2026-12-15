@@ -68,7 +68,7 @@ export function Lab({copy,browse,mobile}) {
           <Heading level={2}>렌즈와 화각</Heading>
           <Text color="secondary">같은 위치에서 초점거리만 바꿉니다. 36 mm 센서 폭을 기준으로 수평 화각을 계산합니다.</Text>
           <figure className="lens">
-            <img alt="고정된 거실 시점의 초점거리별 프레임 비교" src="./assets/blend/interior.webp" style={{transform:'scale('+mm/18+')'}}/>
+            <img alt="고정된 거실 시점의 초점거리별 프레임 비교" src="../assets/blend/interior.webp" style={{transform:'scale('+mm/18+')'}}/>
           </figure>
           <Slider label="초점거리" min={18} max={50} step={1} value={mm} width="100%" valueDisplay="text"
             formatValue={n=>n+' mm'} onChange={setMm}/>

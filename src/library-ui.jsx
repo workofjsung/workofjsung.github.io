@@ -1,6 +1,6 @@
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Theme} from '@astryxdesign/core/theme';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
@@ -112,18 +112,18 @@ function CategoryNav({title='카테고리', options, category, subcategory=-1, c
   </SideNavSection>;
 }
 
-export function Frame({blender=false, page='library', navigation, intro, actions, children}) {
+export function Frame({page, scrollContext, navigation, intro, actions, children}) {
+  const blender = page!=='visual';
   const content = useRef(null);
   function top() {
     content.current.focus({preventScroll:true});
     content.current.scrollIntoView({block:'start'});
   }
-  useEffect(()=>{content.current.scrollIntoView({block:'start'});},[page]);
   const sideNav = <SideNav collapsible resizable={railSize}
     header={<SideNavHeading heading="Prompt Library"/>}>
     <SideNavSection title="라이브러리" isHeaderHidden>
-      <SideNavItem label="Visual Keywords" href="./prompt.html" icon={Images} isSelected={!blender}/>
-      <SideNavItem label="Blender" href="./blendprompt.html" icon={Box} isSelected={blender}/>
+      <SideNavItem label="Visual Keywords" href="#visual" icon={Images} isSelected={!blender}/>
+      <SideNavItem label="Blender" href="#blender" icon={Box} isSelected={blender}/>
     </SideNavSection>
     <Divider/>
     {navigation.tools && <>
@@ -134,20 +134,35 @@ export function Frame({blender=false, page='library', navigation, intro, actions
       </SideNavSection>
       <Divider/>
     </>}
-    <CategoryNav {...navigation} active={page==='library'}/>
+    <CategoryNav key={blender?'blender':'visual'} {...navigation} active={page==='visual'||page==='blender'}/>
   </SideNav>;
   return <VStack className="library" height="100dvh" gap={0}>
     <a className="skip" href="#main-content" onClick={e=>{e.preventDefault();top();}}>본문으로 이동</a>
     <AppShell contentPadding={0} sideNav={sideNav} mobileNav={{breakpoint:'lg',hasToggle:false}}>
-      <Workspace {...{intro,actions,content,top,blender}}>{children}</Workspace>
+      <Workspace {...{intro,actions,content,top,blender,page,scrollContext}}>{children}</Workspace>
     </AppShell>
   </VStack>;
 }
 
-function Workspace({intro,actions,content,top,blender,children}) {
+function Workspace({intro,actions,content,top,blender,page,scrollContext,children}) {
   const {isMobile,isMobileNavOpen,mobileNavId,toggleMobileNav} = useAppShellMobile();
   const small = useMediaQuery('(max-width: 40rem)');
   const pad = small ? 4 : 6;
+  const viewport = useRef(null);
+  const positions = useRef(new Map());
+  const previousPage = useRef(null);
+  useLayoutEffect(()=>{
+    const node=viewport.current;
+    const last=positions.current.get(page);
+    if (previousPage.current!==page) {
+      node.scrollTop=last?.context===scrollContext ? last.offset : 0;
+      previousPage.current=page;
+    }
+    const remember=()=>positions.current.set(page,{context:scrollContext,offset:node.scrollTop});
+    remember();
+    node.addEventListener('scroll',remember);
+    return ()=>node.removeEventListener('scroll',remember);
+  },[page,scrollContext]);
   return <Layout height="fill" contentWidth="76rem" header={
     <LayoutHeader padding={0} hasDivider>
       <HStack width="100%" paddingInline={pad} paddingBlock={isMobile?3:5}
@@ -160,7 +175,7 @@ function Workspace({intro,actions,content,top,blender,children}) {
       </HStack>
     </LayoutHeader>
   } content={
-    <LayoutContent padding={0}>
+    <LayoutContent ref={viewport} padding={0}>
       <VStack ref={content} id="main-content" tabIndex={-1} maxWidth="76rem" gap={5}
         paddingInline={pad} paddingBlock={isMobile?4:3}>
         {isMobile && intro}
@@ -190,7 +205,7 @@ function ViewOptions({view, compact}) {
 }
 
 export function Catalog({view, query, setQuery, category, count, reset, title, children,
-  quickFilters, subcategory, empty, active = true}) {
+  quickFilters, subcategory}) {
   const compact = useMediaQuery('(max-width: 40rem)');
   const {isMobile} = useAppShellMobile();
   const input = useRef(null);
@@ -202,7 +217,6 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    if (!active) return;
     function shortcut(e) {
       if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey ||
         document.querySelector('dialog[open], [aria-expanded="true"][aria-haspopup]')) return;
@@ -217,19 +231,23 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
     }
     document.addEventListener('keydown',shortcut);
     return () => document.removeEventListener('keydown',shortcut);
-  }, [active, setQuery]);
-  // Keep the first result visible when filters change far down a long list.
+  }, [setQuery]);
+  // A returning library restores its own scroll position. Only new filters reset it.
+  const filter = JSON.stringify([query,category,subcategory]);
+  const previous = useRef(filter);
   useEffect(() => {
-    if (active && toolbar.current.getBoundingClientRect().top > toolbar.current.parentElement.getBoundingClientRect().top + 1) {
+    if (previous.current===filter) return;
+    previous.current=filter;
+    if (toolbar.current.getBoundingClientRect().top > toolbar.current.parentElement.getBoundingClientRect().top + 1) {
       toolbar.current.parentElement.scrollIntoView({block:'start'});
     }
-  }, [query, category, subcategory, title, active]);
+  }, [filter]);
   return <VStack gap={5} className="catalog" style={{'--toolbar-height':height+'px'}}>
     <VStack className="toolbar" gap={2} ref={toolbar} paddingBlock={3}>
       <HStack align="center" gap={3}>
         <HStack as="search" className="search">
           <TextInput type="search" size="lg" ref={input} label="용어 검색" isLabelHidden width="100%" hasClear
-            placeholder={compact?'한글 또는 영어 검색':'한글 또는 영어로 검색  (단축키 /)'}
+            placeholder={category===-1 ? (compact?'두 라이브러리 검색':'비주얼 키워드와 Blender 통합 검색  (단축키 /)') : '이 카테고리에서 검색'}
             startIcon={<Icon icon={Search}/>} value={query} onChange={setQuery}/>
         </HStack>
         <ViewOptions view={view} compact={compact}/>
@@ -245,7 +263,7 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
         <Text color="secondary" size="sm">누르면 영문 복사</Text>
       </HStack>
       {count ? children : <VStack align="center" paddingBlock={8} gap={4}>
-        <Text>{empty || '검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.'}</Text>
+        <Text>검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.</Text>
         <Button label="전체 보기로 돌아가기" onClick={reset}/>
       </VStack>}
     </VStack>

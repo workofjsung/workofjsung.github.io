@@ -79,13 +79,15 @@ function PromptText({text}) {
   </VStack>;
 }
 
-export function Builder({copy,mobile}) {
+export function Builder({copy,mobile,terms}) {
   const [v,set]=useState(defaults);
   const update=(key,value)=>set(prev=>({...prev,[key]:value}));
   const invalid=dimensions.some(key=>!/^([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(v[key])
     || Number(v[key])<=0 || !Number.isFinite(Number(v[key])));
   const valid=!invalid && Boolean(v.materials.trim());
   const prompt=valid?makePrompt(v):'';
+  const included=new Set(v.direction.split(/[,\n]/).map(word=>word.trim()));
+  const additions=terms.filter(word=>!included.has(word));
 
   function select(key,label,options) {
     return <Selector label={label} width="100%" presentation="adaptive" hasSearch={options.length>10}
@@ -122,6 +124,9 @@ export function Builder({copy,mobile}) {
           {select('palette','컬러 팔레트',palettes)}
           {select('lighting','조명',groups[10].terms.slice(0,16))}
           {textArea('direction','추가 작업 지시 (선택 · 영문)')}
+          {terms.length>0 && <Button label={additions.length?'저장한 단어 '+additions.length+'개 추가':'저장한 단어 추가 완료'} size="sm"
+            isDisabled={!additions.length}
+            onClick={()=>update('direction',[v.direction.trim(),additions.join(', ')].filter(Boolean).join('\n'))}/>}
         </VStack>
         <Divider/>
         <VStack gap={4}>
