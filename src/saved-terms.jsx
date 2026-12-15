@@ -6,7 +6,7 @@ import {Dialog} from '@astryxdesign/core/Dialog';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Stack';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {ArrowUp, ArrowDown, Bookmark, X} from 'lucide-react';
+import {ArrowUp, ArrowDown, Check, Plus, X} from 'lucide-react';
 import {read, save, useCopy} from './library-ui';
 import {byId, restoreIds} from './model.js';
 import blender from './blend/catalog.json';
@@ -57,7 +57,7 @@ export function useSavedTerms() {
 export function SaveTerm({saved,en}) {
   const selected = saved.terms.includes(en);
   return <IconButton label={en+' 저장'} tooltip={selected?'저장 취소':'저장'}
-    icon={<Icon icon={Bookmark} style={{fill:selected?'currentColor':'none'}}/>}
+    icon={<Icon icon={selected?Check:Plus}/>}
     variant={selected?'secondary':'ghost'} size="sm" aria-pressed={selected}
     onClick={()=>saved.toggle(en)}/>;
 }
@@ -83,10 +83,11 @@ export function SavedButton({saved}) {
   const {terms,toggle,move} = saved;
   const phrase = terms.join(', ');
   return <>
-    <Button label={'저장 '+terms.length} variant="primary" icon={<Icon icon={Bookmark}/>}
+    <Button label={String(terms.length)} aria-label={'저장 '+terms.length} tooltip="저장 목록 열기"
+      variant="primary" icon={<Icon icon={Plus}/>}
       aria-haspopup="dialog" onClick={()=>setOpen(true)}/>
     {open && <TermDialog title={'저장 '+terms.length} onClose={()=>setOpen(false)} feedback={feedback}>
-      {!terms.length ? <Text color="secondary">비주얼 키워드와 Blender 용어 옆의 북마크를 누르면 여기에 함께 저장됩니다.</Text> : <>
+      {!terms.length ? <Text color="secondary">비주얼 키워드와 Blender 용어 옆의 + 버튼을 누르면 여기에 함께 저장됩니다.</Text> : <>
         <List density="compact" edge="flush">{terms.map((en,i)=>
           <ListItem key={en} itemKey={en} description={<Text color="secondary" size="sm">{meanings.get(en)}</Text>}
             label={<Text type="inherit" draggable onDragStart={e=>{dragged.current=en; e.dataTransfer.setData('text/plain',en);}}

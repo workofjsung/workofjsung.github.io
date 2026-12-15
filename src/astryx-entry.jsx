@@ -8,7 +8,7 @@ import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Carousel} from '@astryxdesign/core/Carousel';
 import {SaveTerm, SavedButton, TermDialog, useSavedTerms} from './saved-terms';
 import {LayoutGrid, UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera, CircleHelp} from 'lucide-react';
-import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from './library-ui';
+import {Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from './library-ui';
 import {all, sections, byId, norm, rank} from './model.js';
 
 const icons = [UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera];
@@ -52,7 +52,6 @@ function App() {
   const [subcategory, setSubcategory] = useState(-1);
   const [query, setQuery] = useState('');
   const view = useView();
-  const {alpha} = view;
   const {copy,feedback} = useCopy();
   const [panel, setPanel] = useState(null);
   const term = query.trim(), key = norm(term) || term.toLowerCase();
@@ -94,26 +93,25 @@ function App() {
       <Catalog {...{view,query,category,subcategory,reset,title}} count={count(filtered)} setQuery={search}
         quickFilters={category!==-1 && scope.length>0 &&
           <QuickFilters key={category} groups={scope} selected={subcategory} onChange={setSubcategory}/>}>
-        {alpha ? <AlphabeticalTerms items={filtered.flatMap(g=>g.items)} {...{copy,view,actions,render}}/> :
-          filtered.map(g=>{
-            const segments = [];
-            for (const item of g.items) {
-              const heading = item.section;
-              if (segments.at(-1)?.heading !== heading) segments.push({heading,items:[]});
-              segments.at(-1).items.push(item);
-            }
-            return <VStack as="section" key={g.c+'-'+g.s} gap={3}>
-              <GroupTitle count={g.items.length}>
-                <Highlight text={(category===-1 ? g.name+' / ' : '')+g.label} query={term}/>
-              </GroupTitle>
-              {segments.map(({heading,items})=><VStack gap={1} key={heading}>
-                <HStack align="center" gap={3} className="subheading">
-                  <Heading level={4} color="secondary"><Highlight text={heading} query={term}/></Heading>
-                </HStack>
-                <Terms {...{items,copy,view,actions,render}}/>
-              </VStack>)}
-            </VStack>;
-          })}
+        {filtered.map(g=>{
+          const segments = [];
+          for (const item of g.items) {
+            const heading = item.section;
+            if (segments.at(-1)?.heading !== heading) segments.push({heading,items:[]});
+            segments.at(-1).items.push(item);
+          }
+          return <VStack as="section" key={g.c+'-'+g.s} gap={3}>
+            <GroupTitle count={g.items.length}>
+              <Highlight text={(category===-1 ? g.name+' / ' : '')+g.label} query={term}/>
+            </GroupTitle>
+            {segments.map(({heading,items})=><VStack gap={1} key={heading}>
+              <HStack align="center" gap={3} className="subheading">
+                <Heading level={4} color="secondary"><Highlight text={heading} query={term}/></Heading>
+              </HStack>
+              <Terms {...{items,copy,view,actions,render}}/>
+            </VStack>)}
+          </VStack>;
+        })}
       </Catalog>
     </Frame>
     {detail && <TermDialog title={detail.en} onClose={()=>setPanel(null)} feedback={feedback}>
@@ -123,7 +121,7 @@ function App() {
       <HStack wrap="wrap" gap={2}>
         <Button label="영어 단어 복사" variant="primary" size="sm" onClick={()=>copy(detail.en)}/>
         <Button label="예시 복사" variant="ghost" size="sm" onClick={()=>copy(detail.example)}/>
-        <Button label={saved.terms.includes(detail.en)?'저장 취소':'저장'} size="sm" onClick={()=>saved.toggle(detail.en)}/>
+        <SaveTerm saved={saved} en={detail.en}/>
       </HStack>
     </TermDialog>}
     {!panel && feedback}

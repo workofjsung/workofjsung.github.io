@@ -5,7 +5,6 @@ import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Carousel} from '@astryxdesign/core/Carousel';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Text} from '@astryxdesign/core/Text';
-import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
@@ -15,7 +14,7 @@ import {Section} from '@astryxdesign/core/Section';
 import {LayoutGrid, House, Armchair, PanelsTopLeft, Columns3, Sofa, CookingPot, Layers, Scan,
   Grid2X2, Palette, Sun, Camera, Box, Aperture, Move, Pencil, Copy, SlidersHorizontal,
   WandSparkles} from 'lucide-react';
-import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from '../library-ui';
+import {Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from '../library-ui';
 import {SaveTerm, SavedButton, useSavedTerms} from '../saved-terms';
 import groups from './catalog.json';
 import {gallery, examples} from './reference';
@@ -100,8 +99,6 @@ function Glossary({saved,matches,view,copy,mobile,category,choose,query,setQuery
   const {results,title,count,norm}=matches;
   function actions(item) {
     return <HStack className="row-actions" align="center" gap={1}>
-      {view.alpha && <Button label={groups[item.index].ko} tooltip={groups[item.index].ko} isIconOnly={mobile} icon={mobile?<Icon icon={icons[item.index]}/>:undefined} size="sm" variant="ghost"
-        onClick={()=>browse(item.index)}/>}
       <IconButton label={item.en+' 영어 복사'} tooltip="영문 용어 복사" icon={<Icon icon={Copy}/>}
         variant="ghost" size="sm" onClick={()=>copy(item.en)}/>
       <SaveTerm saved={saved} en={item.en}/>
@@ -109,25 +106,24 @@ function Glossary({saved,matches,view,copy,mobile,category,choose,query,setQuery
   }
   return <Catalog {...{view,query,setQuery,category,title,active,count}}
     reset={()=>{setQuery('');choose(-1);}}>
-    {!norm && category===-1 && !view.alpha && <Highlights mobile={mobile} browse={browse}/>}
-    {view.alpha ? <AlphabeticalTerms items={results.flatMap(g=>g.items)} {...{copy,view,actions}}/> :
-      results.map(({group,index,items,terms})=>
-        <VStack as="section" key={index} gap={3}>
-          <GroupTitle count={items.length}>{group.ko} / {group.en}</GroupTitle>
-          <ImageStrip key={category+'-'+Boolean(norm)} index={index} terms={terms} expanded={category!==-1 || Boolean(norm)}/>
-          <Terms {...{items,copy,view,actions}}/>
-          <Collapsible trigger="설명과 사용 예시" defaultIsOpen={false}>
-            <VStack gap={3}>
-              <Text>{examples[index][0]}</Text>
-              <Section variant="muted" padding={4}>
-                <HStack align="center" justify="between" gap={2}>
-                  <Text lang="en">{examples[index][1]}</Text>
-                  <IconButton label={group.ko+' 예시 복사'} icon={<Icon icon={Copy}/>} onClick={()=>copy(examples[index][1])}/>
-                </HStack>
-              </Section>
-            </VStack>
-          </Collapsible>
-        </VStack>)}
+    {!norm && category===-1 && <Highlights mobile={mobile} browse={browse}/>}
+    {results.map(({group,index,items,terms})=>
+      <VStack as="section" key={index} gap={3}>
+        <GroupTitle count={items.length}>{group.ko} / {group.en}</GroupTitle>
+        <ImageStrip key={category+'-'+Boolean(norm)} index={index} terms={terms} expanded={category!==-1 || Boolean(norm)}/>
+        <Terms {...{items,copy,view,actions}}/>
+        <Collapsible trigger="설명과 사용 예시" defaultIsOpen={false}>
+          <VStack gap={3}>
+            <Text>{examples[index][0]}</Text>
+            <Section variant="muted" padding={4}>
+              <HStack align="center" justify="between" gap={2}>
+                <Text lang="en">{examples[index][1]}</Text>
+                <IconButton label={group.ko+' 예시 복사'} icon={<Icon icon={Copy}/>} onClick={()=>copy(examples[index][1])}/>
+              </HStack>
+            </Section>
+          </VStack>
+        </Collapsible>
+      </VStack>)}
   </Catalog>;
 }
 
@@ -151,7 +147,6 @@ function App() {
   },[]);
   useEffect(()=>{document.title=pages[page]+' · Blender Interior · Prompt Library';},[page]);
   function browse(index) {
-    view.setAlpha(false);
     setQuery('');
     navigateCategory(index);
   }

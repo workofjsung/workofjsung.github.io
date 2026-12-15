@@ -9,7 +9,7 @@ import {stoneTheme} from '@astryxdesign/theme-stone/built';
 import '@astryxdesign/theme-stone/theme.css';
 import '@astryxdesign/theme-stone/fonts.css';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
-import {HStack, Stack, VStack} from '@astryxdesign/core/Stack';
+import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Text, Heading} from '@astryxdesign/core/Text';
@@ -20,13 +20,12 @@ import {AppShell, useAppShellMobile} from '@astryxdesign/core/AppShell';
 import {MobileNavToggle} from '@astryxdesign/core/MobileNav';
 import {SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse} from '@astryxdesign/core/SideNav';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Popover} from '@astryxdesign/core/Popover';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Toast} from '@astryxdesign/core/Toast';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Box, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
+import {Box, Images, Search, SlidersHorizontal, ArrowUp} from 'lucide-react';
 
 export function mountLibrary(App) {
   createRoot(document.getElementById('app')).render(
@@ -48,10 +47,8 @@ function usePreference(key, fallback) {
   return [value, setValue];
 }
 export function useView() {
-  const [list, setList] = usePreference('ik-list', false);
   const [korean, setKorean] = usePreference('ik-korean', true);
-  const [alpha, setAlpha] = usePreference('ik-alpha', false);
-  return {list, setList, korean, setKorean, alpha, setAlpha};
+  return {korean, setKorean};
 }
 
 export function useCopy() {
@@ -185,28 +182,11 @@ export function PageTitle({title, children}) {
 }
 
 function ViewOptions({view, compact}) {
-  const {list,setList,korean,setKorean,alpha,setAlpha} = view;
-  const layout = <SegmentedControl label="보기 방식" size={compact?"md":"lg"} value={list?'list':'grid'} onChange={v=>setList(v==='list')}>
-    <SegmentedControlItem label="격자" value="grid" icon={<Icon icon={LayoutGrid}/>}/>
-    <SegmentedControlItem label="목록" value="list" icon={<Icon icon={Rows}/>}/>
-  </SegmentedControl>;
-  return <>
-    {!compact && layout}
-    <Popover label="보기 설정" alignment="end" width="min(20rem, 92vw)" closeButtonLabel="보기 설정 닫기"
-      content={<VStack gap={4}>
-        {compact && <HStack align="center" justify="between" gap={2}><Text>보기 방식</Text>{layout}</HStack>}
-        <HStack align="center" justify="between" gap={2}>
-          <Text>정렬</Text>
-          <SegmentedControl label="정렬" size="sm" value={alpha?'alpha':'meaning'} onChange={v=>setAlpha(v==='alpha')}>
-            <SegmentedControlItem label="의미별" value="meaning"/>
-            <SegmentedControlItem label="알파벳순" value="alpha"/>
-          </SegmentedControl>
-        </HStack>
-        <Switch label="한국어 뜻" value={korean} onChange={setKorean} width="100%" labelPosition="start" labelSpacing="spread"/>
-      </VStack>}>
-      <Button label="보기 설정" size="lg" isIconOnly={compact} icon={<Icon icon={SlidersHorizontal}/>}/>
-    </Popover>
-  </>;
+  const {korean,setKorean} = view;
+  return <Popover label="보기 설정" alignment="end" width="min(16rem, 92vw)" closeButtonLabel="보기 설정 닫기"
+    content={<Switch label="한국어 뜻" value={korean} onChange={setKorean} width="100%" labelPosition="start" labelSpacing="spread"/>}>
+    <Button label="보기 설정" size="lg" isIconOnly={compact} icon={<Icon icon={SlidersHorizontal}/>}/>
+  </Popover>;
 }
 
 export function Catalog({view, query, setQuery, category, count, reset, title, children,
@@ -243,7 +223,7 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
     if (active && toolbar.current.getBoundingClientRect().top > toolbar.current.parentElement.getBoundingClientRect().top + 1) {
       toolbar.current.parentElement.scrollIntoView({block:'start'});
     }
-  }, [query, category, subcategory, title, active, view.alpha]);
+  }, [query, category, subcategory, title, active]);
   return <VStack gap={5} className="catalog" style={{'--toolbar-height':height+'px'}}>
     <VStack className="toolbar" gap={2} ref={toolbar} paddingBlock={3}>
       <HStack align="center" gap={3}>
@@ -256,7 +236,7 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
       </HStack>
       {isMobile && quickFilters}
     </VStack>
-    <VStack as="article" className="results" gap={5} data-list={view.list}>
+    <VStack as="article" className="results" gap={5}>
       <HStack align="center" wrap="wrap" justify="between" gap={2}>
         <HStack gap={2} align="center" role="status">
           <Heading level={2}>{title}</Heading>
@@ -279,30 +259,16 @@ export function GroupTitle({children, count}) {
   </HStack>;
 }
 
-export function AlphabeticalTerms({items, ...props}) {
-  const groups = new Map();
-  for (const item of [...items].sort((a,b)=>a.en.localeCompare(b.en,'en',{sensitivity:'base'}))) {
-    const initial = /^\d/.test(item.en) ? '0–9' : item.en.charAt(0).toUpperCase();
-    if (!groups.has(initial)) groups.set(initial, []);
-    groups.get(initial).push(item);
-  }
-  return [...groups].map(([initial,entries])=><VStack as="section" key={initial} gap={2}>
-    <GroupTitle count={entries.length}>{initial}</GroupTitle>
-    <Terms {...props} items={entries}/>
-  </VStack>);
-}
-
 export function Terms({items, copy, view, actions, render = value=>value}) {
   return <List edge="flush" density="compact">
     {items.map(item=><ListItem key={item.id} itemKey={item.id}
       label={<Button className="term" label={item.en+' 복사'} aria-label={item.en+' 복사'} variant="ghost" width="100%"
         onClick={()=>copy(item.en)}>
-        <Stack direction={view.list?'horizontal':'vertical'} wrap="wrap"
-          align={view.list?'center':'start'} gap={view.list?2:0.5}>
+        <HStack wrap="wrap" align="center" gap={2}>
           <Text lang="en" size="lg" weight="semibold">{render(item.en)}</Text>
           {view.korean && <Text color="secondary" lang="ko">{render(item.ko)}</Text>}
           {item.score===2 && <Text size="sm" color="secondary">연관어</Text>}
-        </Stack>
+        </HStack>
       </Button>}
       endContent={actions?.(item)}/>)}
   </List>;
