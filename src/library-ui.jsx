@@ -158,7 +158,7 @@ function ViewOptions({view, compact}) {
 }
 
 export function Catalog({view, query, setQuery, category, choose, options, count, reset, title, children,
-  secondary, subcategory, empty, active = true}) {
+  renderSubcategories, subcategory, empty, active = true}) {
   const compact = useMediaQuery('(max-width: 52rem)');
   const input = useRef(null);
   const toolbar = useRef(null);
@@ -206,15 +206,18 @@ export function Catalog({view, query, setQuery, category, choose, options, count
           renderValue={()=>options.find(option=>option.value===category)?.label}
           options={options.map(({label,value,n})=>({label:label+' · '+n,value:String(value)}))}
           onChange={v=>choose(Number(v))}/>
-        {secondary}
       </HStack>}
+      {compact && renderSubcategories?.(true)}
     </VStack>
     <HStack gap={8} align="start">
       {!compact && <VStack as="aside" className="categories" aria-label="카테고리" gap={1} paddingInlineEnd={5}>
         <VStack paddingInline={3} paddingBlock={2}><Heading level={2}>카테고리</Heading></VStack>
-        {options.map(({value,label,n,icon})=><Button key={value} width="100%" variant={category===value?'secondary':'ghost'}
-          aria-pressed={category===value} label={label} icon={<Icon icon={icon} size="sm"/>}
-          endContent={<Text color="secondary" size="sm" hasTabularNumbers>{n}</Text>} onClick={()=>choose(value)}/>)}
+        {options.map(({value,label,n,icon})=><React.Fragment key={value}>
+          <Button width="100%" variant={category===value?'secondary':'ghost'}
+            aria-pressed={category===value} label={label} icon={<Icon icon={icon} size="sm"/>}
+            endContent={<Text color="secondary" size="sm" hasTabularNumbers>{n}</Text>} onClick={()=>choose(value)}/>
+          {category===value && renderSubcategories?.(false)}
+        </React.Fragment>)}
       </VStack>}
       <VStack as="article" className="results" gap={5} data-list={view.list}>
         <HStack align="center" wrap="wrap" justify="between" gap={2}>
@@ -222,7 +225,7 @@ export function Catalog({view, query, setQuery, category, choose, options, count
             <Heading level={2}>{title}</Heading>
             <Text color="secondary" hasTabularNumbers>{count}개</Text>
           </HStack>
-          {!compact && secondary ? secondary : <Text color="secondary" size="sm">누르면 영문 복사</Text>}
+          <Text color="secondary" size="sm">누르면 영문 복사</Text>
         </HStack>
         {count ? children : <VStack align="center" paddingBlock={8} gap={4}>
           <Text>{empty || '검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.'}</Text>

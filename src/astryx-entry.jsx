@@ -1,10 +1,10 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Stack';
-import {Selector} from '@astryxdesign/core/Selector';
+import {Carousel} from '@astryxdesign/core/Carousel';
 import {Dialog} from '@astryxdesign/core/Dialog';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {LayoutGrid, UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera, Bookmark,
@@ -13,6 +13,33 @@ import {AlphabeticalTerms, Catalog, Frame, GroupTitle, PageTitle, Terms, mountLi
 import {all, sections, byId, restoreIds, norm, rank} from './model.js';
 
 const icons = [UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera];
+
+function Subcategories({compact, groups, selected, onChange}) {
+  const list = useRef(null);
+  useLayoutEffect(() => {
+    // Reveal the new branch inside the sidebar without scrolling the results.
+    const branch = list.current;
+    const sidebar = branch?.closest('aside');
+    if (!sidebar) return;
+    const parent = branch.previousElementSibling;
+    const top = sidebar.getBoundingClientRect().top;
+    const overflow = branch.getBoundingClientRect().bottom - top - sidebar.clientHeight;
+    if (overflow > 0) sidebar.scrollTop += Math.min(overflow, parent.getBoundingClientRect().top - top);
+  }, [compact]);
+  const buttons = groups.map(({s,label,items})=>
+    <Button key={s} label={label} aria-pressed={selected===s} size={compact?'md':'sm'}
+      variant={selected===s?'primary':compact?'secondary':'ghost'}
+      endContent={<Text color={selected===s?'inherit':'secondary'} size="sm" hasTabularNumbers>{items.length}</Text>}
+      onClick={()=>onChange(selected===s?-1:s)}/>);
+  if (compact) return <Carousel label="하위 분류" gap={2} hasSnap>
+    <Button label="전체" variant={selected===-1?'primary':'secondary'} aria-pressed={selected===-1} onClick={()=>onChange(-1)}/>
+    {buttons}
+  </Carousel>;
+  return <VStack ref={list} role="group" aria-label="하위 분류" className="subcategories" gap={1} paddingInlineStart={3}>
+    {buttons}
+  </VStack>;
+}
+
 function Highlight({text, query}) {
   const key = norm(query);
   if (!key) return text;
@@ -96,9 +123,8 @@ function App() {
       <PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>
       <Catalog {...{view,query,category,subcategory,choose,options,reset,title}} count={count(filtered)} setQuery={search}
         empty={favorites && !book.size ? '저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.' : undefined}
-        secondary={category!==-1 && <Selector label="하위 분류" isLabelHidden presentation="adaptive"
-          value={String(subcategory)} onChange={v=>setSubcategory(Number(v))}
-          options={[{value:'-1',label:'하위 분류'}, ...scope.map(g=>({value:String(g.s),label:g.label}))]}/>}>
+        renderSubcategories={compact=>category!==-1 && scope.length>0 &&
+          <Subcategories key={category} compact={compact} groups={scope} selected={subcategory} onChange={setSubcategory}/>}>
         {alpha ? <AlphabeticalTerms items={filtered.flatMap(g=>g.items)} {...{copy,view,actions,render}}/> :
           filtered.map(g=>{
             const segments = [];

@@ -15,7 +15,9 @@
 }
 .categories button {justify-content:start;text-align:start;height:auto;min-height:var(--spacing-10);white-space:normal}
 .categories button > :first-child > :last-child {margin-inline-start:auto}
-.categories button[aria-pressed="true"] {background:var(--color-background-body)}
+.categories > button[aria-pressed="true"] {background:var(--color-background-body)}
+.categories .subcategories {margin-inline-start:var(--spacing-5);border-inline-start:thin solid var(--color-border)}
+.categories .subcategories button {min-height:var(--spacing-8);font-size:var(--font-size-base)}
 .results .group-title {background:var(--color-background-body);border-radius:var(--radius-element)}
 .group-title h3 {font-size:var(--font-size-lg)}
 .categories h2 {font-size:var(--font-size-base)}
