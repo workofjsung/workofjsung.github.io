@@ -1,9 +1,10 @@
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Heading, Text} from '@astryxdesign/core/Text';
 import {VStack, HStack} from '@astryxdesign/core/Stack';
+import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Carousel} from '@astryxdesign/core/Carousel';
 import {Dialog} from '@astryxdesign/core/Dialog';
 import {List, ListItem} from '@astryxdesign/core/List';
@@ -14,30 +15,17 @@ import {all, sections, byId, restoreIds, norm, rank} from './model.js';
 
 const icons = [UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera];
 
-function Subcategories({compact, groups, selected, onChange}) {
-  const list = useRef(null);
-  useLayoutEffect(() => {
-    // Reveal the new branch inside the sidebar without scrolling the results.
-    const branch = list.current;
-    const sidebar = branch?.closest('aside');
-    if (!sidebar) return;
-    const parent = branch.previousElementSibling;
-    const top = sidebar.getBoundingClientRect().top;
-    const overflow = branch.getBoundingClientRect().bottom - top - sidebar.clientHeight;
-    if (overflow > 0) sidebar.scrollTop += Math.min(overflow, parent.getBoundingClientRect().top - top);
-  }, [compact]);
-  const buttons = groups.map(({s,label,items})=>
-    <Button key={s} label={label} aria-pressed={selected===s} size={compact?'md':'sm'}
-      variant={selected===s?'primary':compact?'secondary':'ghost'}
-      endContent={<Text color={selected===s?'inherit':'secondary'} size="sm" hasTabularNumbers>{items.length}</Text>}
-      onClick={()=>onChange(selected===s?-1:s)}/>);
-  if (compact) return <Carousel label="하위 분류" gap={2} hasSnap>
+function QuickFilters({groups, selected, onChange}) {
+  const touch = useMediaQuery('(pointer: coarse)');
+  const carousel = useRef(null);
+  const index = groups.findIndex(g=>g.s===selected)+1;
+  useEffect(()=>{carousel.current?.scrollTo(index);},[index]);
+  return <Carousel label="하위 분류" gap={2} hasSnap hasButtons={!touch} handleRef={carousel}>
     <Button label="전체" variant={selected===-1?'primary':'secondary'} aria-pressed={selected===-1} onClick={()=>onChange(-1)}/>
-    {buttons}
+    {groups.map(({s,label,items})=><Button key={s} label={label} aria-pressed={selected===s}
+      variant={selected===s?'primary':'secondary'} onClick={()=>onChange(selected===s?-1:s)}
+      endContent={<Text color={selected===s?'inherit':'secondary'} size="sm" hasTabularNumbers>{items.length}</Text>}/>)}
   </Carousel>;
-  return <VStack ref={list} role="group" aria-label="하위 분류" className="subcategories" gap={1} paddingInlineStart={3}>
-    {buttons}
-  </VStack>;
 }
 
 function Highlight({text, query}) {
@@ -61,6 +49,7 @@ function Highlight({text, query}) {
   return parts;
 }
 function App() {
+  const narrow=useMediaQuery('(max-width: 23rem)');
   const [category, setCategory] = useState(-1);
   const [subcategory, setSubcategory] = useState(-1);
   const [query, setQuery] = useState('');
@@ -85,13 +74,17 @@ function App() {
   const scope = groups.filter(g => category === -1 || g.c === category);
   const filtered = scope.filter(g => subcategory === -1 || g.s === subcategory);
   const options = [{value:-1, label:'전체 보기', n:count(groups), icon:LayoutGrid},
-    ...sections.map(([label],i)=>({value:i,label,n:count(groups.filter(g=>g.c===i)),icon:icons[i]}))];
+    ...sections.map(([label],i)=>{
+      const matching = groups.filter(g=>g.c===i);
+      return {value:i,label,n:count(matching),icon:icons[i],
+        items:matching.map(g=>({value:g.s,label:g.label,n:g.items.length}))};
+    })];
   useEffect(() => {
     if (subcategory !== -1 && !filtered.length) setSubcategory(-1);
   }, [subcategory, filtered.length]);
   const title = term ? '검색 결과' : favorites ? '저장됨' : options[category+1].label;
   useEffect(() => { save('ik-prompt', promptIds); }, [promptIds]);
-  function choose(value) { setCategory(value); setSubcategory(-1); }
+  function choose(value, child=-1) { setCategory(value); setSubcategory(child); }
   function search(value) { setQuery(value); setSubcategory(-1); }
   function reset() { choose(-1); search(''); setFavorites(false); }
   function toggleBook(id) { setBook(old => { const next = new Set(old); next.has(id) ? next.delete(id) : next.add(id); save('mj-library-v1', [...next]); return next; }); }
@@ -114,17 +107,18 @@ function App() {
     </HStack>;
   }
   return <>
-    <Frame actions={<HStack align="center" gap={2}>
-      <Button label={'저장됨 '+book.size} icon={<Icon icon={Bookmark}/>} aria-pressed={favorites}
-        variant={favorites?'primary':'secondary'} onClick={()=>{reset(); setFavorites(!favorites);}}/>
-      <Button label={'내 프롬프트 '+promptIds.length} variant="primary" icon={<Icon icon={ListPlus}/>}
-        aria-haspopup="dialog" onClick={()=>setPanel('builder')}/>
-    </HStack>}>
-      <PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>
-      <Catalog {...{view,query,category,subcategory,choose,options,reset,title}} count={count(filtered)} setQuery={search}
+    <Frame navigation={{category,subcategory,options,choose}}
+      intro={<PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>}
+      actions={<HStack align="center" gap={2}>
+        <Button label={'저장됨 '+book.size} icon={narrow?undefined:<Icon icon={Bookmark}/>} aria-pressed={favorites}
+          variant={favorites?'primary':'secondary'} onClick={()=>{reset(); setFavorites(!favorites);}}/>
+        <Button label={'내 프롬프트 '+promptIds.length} variant="primary" icon={narrow?undefined:<Icon icon={ListPlus}/>}
+          aria-haspopup="dialog" onClick={()=>setPanel('builder')}/>
+      </HStack>}>
+      <Catalog {...{view,query,category,subcategory,reset,title}} count={count(filtered)} setQuery={search}
         empty={favorites && !book.size ? '저장한 용어가 없습니다. 용어 옆의 북마크를 눌러 보세요.' : undefined}
-        renderSubcategories={compact=>category!==-1 && scope.length>0 &&
-          <Subcategories key={category} compact={compact} groups={scope} selected={subcategory} onChange={setSubcategory}/>}>
+        quickFilters={category!==-1 && scope.length>0 &&
+          <QuickFilters key={category} groups={scope} selected={subcategory} onChange={setSubcategory}/>}>
         {alpha ? <AlphabeticalTerms items={filtered.flatMap(g=>g.items)} {...{copy,view,actions,render}}/> :
           filtered.map(g=>{
             const segments = [];

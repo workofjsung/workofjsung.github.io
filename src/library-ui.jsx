@@ -16,16 +16,17 @@ import {Text, Heading} from '@astryxdesign/core/Text';
 import {Dialog} from '@astryxdesign/core/Dialog';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {Selector} from '@astryxdesign/core/Selector';
+import {AppShell, useAppShellMobile} from '@astryxdesign/core/AppShell';
+import {MobileNavToggle} from '@astryxdesign/core/MobileNav';
+import {SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse} from '@astryxdesign/core/SideNav';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Popover} from '@astryxdesign/core/Popover';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Toast} from '@astryxdesign/core/Toast';
-import {Link} from '@astryxdesign/core/Link';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Box, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
+import {Box, House, Images, Search, LayoutGrid, List as Rows, SlidersHorizontal, ArrowUp} from 'lucide-react';
 
 export function mountLibrary(App) {
   createRoot(document.getElementById('app')).render(
@@ -79,55 +80,98 @@ export function useCopy() {
   return {copy, feedback};
 }
 
-export function Frame({blender = false, page, actions, children}) {
-  const compact = useMediaQuery('(max-width: 49rem)');
-  const mobile = useMediaQuery('(max-width: 40rem)');
-  const narrow = useMediaQuery('(max-width: 23rem)');
+// Adapted from Astryx shell-side-nav and SideNavNestedItems.
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+const railSize = {defaultWidth:300, minWidth:220, maxWidth:420, autoSaveId:'prompt-library-sidebar'};
+
+function CategoryNav({options, category, subcategory=-1, choose, active}) {
+  const {isCollapsed} = useSideNavCollapse();
+  const [expanded,setExpanded] = useState(category);
+  useEffect(()=>setExpanded(category),[category]);
+  const number = n => <Text color="secondary" hasTabularNumbers size="sm">{n}</Text>;
+  function select(value, child=-1) {
+    setExpanded(value);
+    choose(value,child);
+  }
+  return <SideNavSection title="카테고리">
+    {options.map(({value,label,n,icon,items})=>{
+      const selected = active && category===value;
+      const nested = items?.length>0;
+      return <SideNavItem key={value} label={label} icon={icon}
+        isSelected={selected && (subcategory===-1 || isCollapsed || expanded!==value)}
+        endContent={number(n)} onClick={()=>select(value)}
+        collapsible={nested && {isCollapsed:expanded!==value, onCollapsedChange:closed=>setExpanded(closed?-1:value)}}>
+        {nested && <VStack gap={0.5} role="group" aria-label={label+' 하위 분류'}>
+          {isCollapsed && <SideNavItem label={label+' 전체'} isSelected={selected && subcategory===-1}
+            endContent={number(n)} onClick={()=>select(value)}/>}
+          {items.map(item=>{
+            const current = selected && subcategory===item.value;
+            return <SideNavItem key={item.value} label={item.label} isSelected={current}
+              onClick={()=>select(value,current?-1:item.value)} endContent={number(item.n)}/>;
+          })}
+        </VStack>}
+      </SideNavItem>;
+    })}
+  </SideNavSection>;
+}
+
+export function Frame({blender=false, page='library', navigation, intro, actions, children}) {
   const content = useRef(null);
-  const pad = mobile ? 4 : 6;
   function top() {
     content.current.focus({preventScroll:true});
     content.current.scrollIntoView({block:'start'});
   }
-  useEffect(() => { content.current.scrollIntoView({block:'start'}); }, [page]);
+  useEffect(()=>{content.current.scrollIntoView({block:'start'});},[page]);
+  const sideNav = <SideNav collapsible resizable={railSize}
+    header={<SideNavHeading heading="Prompt Library" headingHref="./"/>}
+    footer={<SideNavSection title="사이트" isHeaderHidden>
+      <SideNavItem label="Work of J Sung" href="./" icon={House}/>
+    </SideNavSection>}>
+    <SideNavSection title="라이브러리" isHeaderHidden>
+      <SideNavItem label="Visual Keywords" href="./prompt.html" icon={Images} isSelected={!blender}/>
+      <SideNavItem label="Blender" href="./blendprompt.html" icon={Box} isSelected={blender}/>
+    </SideNavSection>
+    <Divider/>
+    <CategoryNav {...navigation} active={page==='library'}/>
+  </SideNav>;
   return <VStack className="library" height="100dvh" gap={0}>
-    <a className="skip" href="#main-content" onClick={e => { e.preventDefault(); top(); }}>본문으로 이동</a>
-    <Layout contentWidth="82rem" header={<LayoutHeader padding={0} hasDivider>
-      <VStack width="100%" gap={0}>
-        <HStack align="center" paddingInline={pad} paddingBlock={compact?2:3} gap={compact ? 2 : 6} justify="between" width="100%">
-          <HStack align="center" gap={mobile?1:6} justify="between" width={compact ? '100%' : undefined}>
-            <HStack as="a" href="./" className="brand" aria-label={mobile?'Work of J Sung 홈':'Prompt Library · Work of J Sung 홈'} align="center">
-              <Text size={mobile?'base':'lg'} weight="bold">{mobile?'홈':'Prompt Library'}</Text>
-            </HStack>
-            <HStack as="nav" aria-label="라이브러리" gap={1}>
-              {[[false,'Visual Keywords','./prompt.html',Images],[true,'Blender','./blendprompt.html',Box]].map(
-                ([isBlend,label,href,icon]) => <Button key={href} href={href} label={label}
-                  icon={narrow?undefined:<Icon icon={icon}/>} size={mobile?'sm':'md'} variant={blender===isBlend?'secondary':'ghost'}
-                  aria-current={blender===isBlend?'page':undefined}/>
-              )}
-            </HStack>
-          </HStack>
-          {!compact && actions}
-        </HStack>
-        {compact && <HStack justify="end" paddingInline={pad} paddingBlockEnd={2}>{actions}</HStack>}
-      </VStack>
-    </LayoutHeader>} content={<LayoutContent padding={0} role="main">
-      <VStack ref={content} id="main-content" tabIndex={-1} maxWidth="82rem" gap={4} paddingInline={pad} paddingBlock={mobile?4:8}>
-        {children}
-        <Divider/>
-        <HStack as="footer" align="center" justify="between">
-          <Link href="./" color="secondary">Work of J Sung</Link>
-          <Button variant="ghost" label="맨 위로" icon={<Icon icon={ArrowUp}/>} onClick={top}/>
-        </HStack>
-      </VStack>
-    </LayoutContent>}/>
+    <a className="skip" href="#main-content" onClick={e=>{e.preventDefault();top();}}>본문으로 이동</a>
+    <AppShell contentPadding={0} sideNav={sideNav} mobileNav={{breakpoint:'lg',hasToggle:false}}>
+      <Workspace {...{intro,actions,content,top}}>{children}</Workspace>
+    </AppShell>
   </VStack>;
 }
 
+function Workspace({intro,actions,content,top,children}) {
+  const {isMobile} = useAppShellMobile();
+  const small = useMediaQuery('(max-width: 40rem)');
+  const pad = small ? 4 : 6;
+  return <Layout height="fill" contentWidth="76rem" header={
+    <LayoutHeader padding={0} hasDivider>
+      <HStack width="100%" paddingInline={pad} paddingBlock={isMobile?3:5}
+        align="center" justify="between" gap={small?1:4}>
+        {isMobile ? <MobileNavToggle label="라이브러리 및 카테고리 열기"/> : intro}
+        {actions}
+      </HStack>
+    </LayoutHeader>
+  } content={
+    <LayoutContent padding={0}>
+      <VStack ref={content} id="main-content" tabIndex={-1} maxWidth="76rem" gap={5}
+        paddingInline={pad} paddingBlock={isMobile?4:3}>
+        {isMobile && intro}
+        {children}
+        <Divider/>
+        <HStack as="footer" align="center" justify="end">
+          <Button variant="ghost" label="맨 위로" icon={<Icon icon={ArrowUp}/>} onClick={top}/>
+        </HStack>
+      </VStack>
+    </LayoutContent>
+  }/>;
+}
+
 export function PageTitle({title, children}) {
-  const mobile = useMediaQuery('(max-width: 40rem)');
-  return <VStack gap={2}>
-    <Heading level={1} type={mobile?'display-3':'display-2'} weight="semibold">{title}</Heading>
+  return <VStack gap={1} className="page-intro">
+    <Heading level={1} type="display-3" weight="semibold">{title}</Heading>
     <Text color="secondary">{children}</Text>
   </VStack>;
 }
@@ -157,9 +201,10 @@ function ViewOptions({view, compact}) {
   </>;
 }
 
-export function Catalog({view, query, setQuery, category, choose, options, count, reset, title, children,
-  renderSubcategories, subcategory, empty, active = true}) {
-  const compact = useMediaQuery('(max-width: 52rem)');
+export function Catalog({view, query, setQuery, category, count, reset, title, children,
+  quickFilters, subcategory, empty, active = true}) {
+  const compact = useMediaQuery('(max-width: 40rem)');
+  const {isMobile} = useAppShellMobile();
   const input = useRef(null);
   const toolbar = useRef(null);
   const [height,setHeight] = useState(0);
@@ -201,38 +246,21 @@ export function Catalog({view, query, setQuery, category, choose, options, count
         </HStack>
         <ViewOptions view={view} compact={compact}/>
       </HStack>
-      {compact && <HStack gap={2} className="category-selectors">
-        <Selector width="100%" label="카테고리" isLabelHidden value={String(category)} presentation="adaptive"
-          renderValue={()=>options.find(option=>option.value===category)?.label}
-          options={options.map(({label,value,n})=>({label:label+' · '+n,value:String(value)}))}
-          onChange={v=>choose(Number(v))}/>
-      </HStack>}
-      {compact && renderSubcategories?.(true)}
+      {isMobile && quickFilters}
     </VStack>
-    <HStack gap={8} align="start">
-      {!compact && <VStack as="aside" className="categories" aria-label="카테고리" gap={1} paddingInlineEnd={5}>
-        <VStack paddingInline={3} paddingBlock={2}><Heading level={2}>카테고리</Heading></VStack>
-        {options.map(({value,label,n,icon})=><React.Fragment key={value}>
-          <Button width="100%" variant={category===value?'secondary':'ghost'}
-            aria-pressed={category===value} label={label} icon={<Icon icon={icon} size="sm"/>}
-            endContent={<Text color="secondary" size="sm" hasTabularNumbers>{n}</Text>} onClick={()=>choose(value)}/>
-          {category===value && renderSubcategories?.(false)}
-        </React.Fragment>)}
-      </VStack>}
-      <VStack as="article" className="results" gap={5} data-list={view.list}>
-        <HStack align="center" wrap="wrap" justify="between" gap={2}>
-          <HStack gap={2} align="center" role="status">
-            <Heading level={2}>{title}</Heading>
-            <Text color="secondary" hasTabularNumbers>{count}개</Text>
-          </HStack>
-          <Text color="secondary" size="sm">누르면 영문 복사</Text>
+    <VStack as="article" className="results" gap={5} data-list={view.list}>
+      <HStack align="center" wrap="wrap" justify="between" gap={2}>
+        <HStack gap={2} align="center" role="status">
+          <Heading level={2}>{title}</Heading>
+          <Text color="secondary" hasTabularNumbers>{count}개</Text>
         </HStack>
-        {count ? children : <VStack align="center" paddingBlock={8} gap={4}>
-          <Text>{empty || '검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.'}</Text>
-          <Button label="전체 보기로 돌아가기" onClick={reset}/>
-        </VStack>}
-      </VStack>
-    </HStack>
+        <Text color="secondary" size="sm">누르면 영문 복사</Text>
+      </HStack>
+      {count ? children : <VStack align="center" paddingBlock={8} gap={4}>
+        <Text>{empty || '검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.'}</Text>
+        <Button label="전체 보기로 돌아가기" onClick={reset}/>
+      </VStack>}
+    </VStack>
   </VStack>;
 }
 

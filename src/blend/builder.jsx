@@ -1,4 +1,3 @@
-import {PageTitle} from '../library-ui';
 import React,{useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
@@ -11,7 +10,6 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
-import {useMediaQuery} from '@astryxdesign/core/hooks';
 import groups from './catalog.json';
 import {formula,palettes} from './reference';
 
@@ -83,7 +81,6 @@ function PromptText({text}) {
 
 export function Builder({copy,mobile}) {
   const [v,set]=useState(defaults);
-  const stacked=useMediaQuery('(max-width: 56rem)');
   const update=(key,value)=>set(prev=>({...prev,[key]:value}));
   const invalid=dimensions.some(key=>!/^([0-9]+\.?[0-9]*|\.[0-9]+)$/.test(v[key])
     || Number(v[key])<=0 || !Number.isFinite(Number(v[key])));
@@ -102,8 +99,7 @@ export function Builder({copy,mobile}) {
       status={key==='materials'&&!v.materials.trim()?{type:'error',message:'소재를 한 가지 이상 입력하세요.'}:undefined}/>;
   }
   return <VStack gap={6}>
-    <PageTitle title="프롬프트 생성기">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</PageTitle>
-    <Grid columns={{minWidth:420,max:2}} gap={6} align="start">
+    <Grid className="builder-grid" columns={{minWidth:420,max:2}} gap={6} align="start">
       <VStack gap={6}>
         <VStack gap={4}>
           <Heading level={2}>공간과 구조</Heading>
@@ -136,7 +132,7 @@ export function Builder({copy,mobile}) {
           {select('resolution','출력 해상도',resolutions)}
         </VStack>
       </VStack>
-      <VStack as="aside" className={stacked?'':'preview-column'}>
+      <VStack as="aside" className="preview-column">
         <Card variant="muted" padding={mobile?4:6}>
           <VStack gap={5}>
             <HStack align="center" justify="between" gap={3} wrap="wrap">
@@ -144,7 +140,7 @@ export function Builder({copy,mobile}) {
               <Button label="전체 프롬프트 복사" variant="primary" isDisabled={!valid} onClick={()=>copy(prompt)}/>
             </HStack>
             <Divider/>
-            {valid?<VStack className={stacked?'':'preview-scroll'} tabIndex={0} role="region" aria-label="영문 프롬프트">
+            {valid?<VStack className="preview-scroll" tabIndex={0} role="region" aria-label="영문 프롬프트">
               <PromptText text={prompt}/>
             </VStack>:<Text>치수와 소재를 입력하면 결과가 표시됩니다.</Text>}
           </VStack>

@@ -75,7 +75,7 @@ function ImageStrip({index,terms,expanded}) {
   </Collapsible>;
 }
 
-function Glossary({view,copy,mobile,category,choose,query,setQuery,active,browse}) {
+function matchGlossary(query,category) {
   const norm=normalize(query) || query.trim();
   const matches=groups.map((group,index)=>{
     const categoryMatches=normalize(group.en+' '+group.ko).includes(norm);
@@ -88,6 +88,11 @@ function Glossary({view,copy,mobile,category,choose,query,setQuery,active,browse
   const options=[{value:-1,label:'전체 보기',icon:LayoutGrid,n:count(matches)},
     ...matches.map(({group,index,items})=>({value:index,label:group.ko,icon:icons[index],n:items.length}))];
   const title=norm?'검색 결과':options[category+1].label;
+  return {results,options,title,count:count(results),norm};
+}
+
+function Glossary({matches,view,copy,mobile,category,choose,query,setQuery,active,browse}) {
+  const {results,title,count,norm}=matches;
   function actions(item) {
     return <HStack className="row-actions" align="center" gap={1}>
       {view.alpha && <Button label={groups[item.index].ko} tooltip={groups[item.index].ko} isIconOnly={mobile} icon={mobile?<Icon icon={icons[item.index]}/>:undefined} size="sm" variant="ghost"
@@ -96,7 +101,7 @@ function Glossary({view,copy,mobile,category,choose,query,setQuery,active,browse
         variant="ghost" size="sm" onClick={()=>copy(item.en)}/>
     </HStack>;
   }
-  return <Catalog {...{view,query,setQuery,category,choose,options,title,active}} count={count(results)}
+  return <Catalog {...{view,query,setQuery,category,title,active,count}}
     reset={()=>{setQuery('');choose(-1);}}>
     {!norm && category===-1 && !view.alpha && <Highlights mobile={mobile} browse={browse}/>}
     {view.alpha ? <AlphabeticalTerms items={results.flatMap(g=>g.items)} {...{copy,view,actions}}/> :
@@ -122,10 +127,16 @@ function Glossary({view,copy,mobile,category,choose,query,setQuery,active,browse
 
 function App() {
   const mobile=useMediaQuery('(max-width: 46rem)');
+  const narrow=useMediaQuery('(max-width: 23rem)');
   const [page,setPage]=useState(currentPage);
   const [category,choose]=useState(-1);
   const [query,setQuery]=useState('');
   const {copy,feedback}=useCopy();
+  const matches=matchGlossary(query,category);
+  function navigateCategory(value) {
+    choose(value);
+    if (page!=='library') location.hash='library';
+  }
   const view=useView();
   useEffect(()=>{
     const navigate=()=>setPage(currentPage());
@@ -136,21 +147,25 @@ function App() {
   function browse(index) {
     view.setAlpha(false);
     setQuery('');
-    choose(index);
-    if (page!=='library') location.hash='library';
+    navigateCategory(index);
   }
-  const actions=<HStack align="center" gap={2} wrap="wrap">
+  const intro={
+    library:<PageTitle title="Blender Interior">인테리어 용어 {total}개 · 카테고리 {groups.length}개</PageTitle>,
+    lab:<PageTitle title="비주얼 랩">렌즈와 표면 속성을 바꿔 보고, 장면에 쓸 색과 배치 관계를 고르세요.</PageTitle>,
+    builder:<PageTitle title="프롬프트 생성기">설정을 바꾸면 영문 프롬프트가 갱신됩니다. 소재와 추가 작업 지시는 영어로 입력하세요.</PageTitle>
+  };
+  const actions=<HStack align="center" gap={2}>
     {Object.entries(pages).filter(([id])=>id!==page).map(([id,label])=>
       <Button key={id} label={label} href={'#'+id} size="md"
         variant={id==='builder'?'primary':'secondary'}
-        icon={<Icon icon={{library:BookOpen,lab:SlidersHorizontal,builder:WandSparkles}[id]}/>}/>)}
+        icon={narrow?undefined:<Icon icon={{library:BookOpen,lab:SlidersHorizontal,builder:WandSparkles}[id]}/>}/>)}
   </HStack>;
   return <>
-    <Frame blender page={page} actions={actions}>
+    <Frame blender page={page} intro={intro[page]} actions={actions}
+      navigation={{category,options:matches.options,choose:navigateCategory}}>
       <section hidden={page!=='library'}>
         <VStack gap={4}>
-          <PageTitle title="Blender Interior">인테리어 용어 {total}개 · 카테고리 {groups.length}개</PageTitle>
-          <Glossary {...{view,copy,mobile,category,choose,query,setQuery,browse}} active={page==='library'}/>
+          <Glossary {...{matches,view,copy,mobile,category,choose,query,setQuery,browse}} active={page==='library'}/>
           <Collapsible defaultIsOpen={false} trigger="이 용어집을 활용하는 방법">
             <VStack gap={3}>
               <Text>Blender에서 거실, 주방, 침실을 자연어로 제작할 때는 공간 구조, 가구 배치, 건축 요소, 소재, 조명, 카메라, 모델링 및 렌더링 용어를 함께 사용하세요. 추상적인 감성 표현에 물리적인 형태와 공간의 관계를 더하면 지시가 구체적이 됩니다.</Text>

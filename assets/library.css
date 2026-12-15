@@ -1,26 +1,16 @@
 .library {background:var(--color-background-surface);word-break:keep-all;overflow-wrap:anywhere}
 .library [hidden] {display:none!important}
-.library .brand {color:var(--color-text-primary);text-decoration:none;white-space:nowrap}
 #main-content {outline:none;margin-inline:auto;width:100%}
+.library .page-intro {min-width:0;flex:1 1 auto}
+.library .page-intro + .astryx-stack {flex:none}
 .library h1 {letter-spacing:-.035em}
 .library .skip {position:fixed;top:-10rem;z-index:10;background:var(--color-background-body);padding:var(--spacing-4)}
 .library .skip:focus {top:0}
 .copy-toast {position:fixed;inset:auto 0 var(--spacing-6);margin:auto;width:max-content;max-width:92%;z-index:10}
 .catalog .toolbar {position:sticky;top:0;z-index:3;background:var(--color-background-surface);border-bottom:thin solid var(--color-border)}
-.catalog .search,.catalog .results {min-width:0;flex:1}
-.catalog .categories {
-  flex:0 0 17rem;position:sticky;top:calc(var(--toolbar-height) + var(--spacing-4));
-  max-height:calc(100dvh - var(--toolbar-height) - 7rem);overflow:auto;
-  border-inline-end:thin solid var(--color-border)
-}
-.categories button {justify-content:start;text-align:start;height:auto;min-height:var(--spacing-10);white-space:normal}
-.categories button > :first-child > :last-child {margin-inline-start:auto}
-.categories > button[aria-pressed="true"] {background:var(--color-background-body)}
-.categories .subcategories {margin-inline-start:var(--spacing-5);border-inline-start:thin solid var(--color-border)}
-.categories .subcategories button {min-height:var(--spacing-8);font-size:var(--font-size-base)}
+.catalog .search {min-width:0;flex:1}
 .results .group-title {background:var(--color-background-body);border-radius:var(--radius-element)}
 .group-title h3 {font-size:var(--font-size-lg)}
-.categories h2 {font-size:var(--font-size-base)}
 .subheading h4 {font-size:var(--font-size-base)}
 .subheading::after {content:"";flex:1;border-top:thin solid var(--color-border)}
 .results .astryx-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));column-gap:var(--spacing-6)}
@@ -34,10 +24,8 @@
 #panelBody [draggable=true] {cursor:grab;overflow-wrap:anywhere;white-space:normal}
 #panelBody output,#panelBody blockquote {background:var(--color-background-body);padding:var(--spacing-3);margin:0;border-radius:var(--radius-element);white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-height:32rem) {
-  .catalog .toolbar,.catalog .categories {position:static}
-  .catalog .categories {max-height:none}
+  .catalog .toolbar {position:static}
 }
-.category-selectors > * {flex:1;min-width:0}
 @media(max-width:40rem) {
   .sub-count {display:none}
   .row-actions button {min-width:var(--spacing-8);min-height:var(--spacing-10)}
