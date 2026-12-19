@@ -64,10 +64,9 @@ export function profit(d){
     const cost=d.pl[i]?.[3]??d.current;
     return {period,stock,external,revenue,cost,net:revenue-cost,partial:i>=d.pl.length};
   });
-  // Show the current period separately until its accounts close.
-  const closed=rows.filter(row=>!row.partial);
-  const revenue=sum(closed.map(row=>row.revenue));
-  const cost=sum(closed.map(row=>row.cost));
+  // Include the partial year once, using the same amounts as the annual table.
+  const revenue=sum(rows.map(row=>row.revenue));
+  const cost=sum(rows.map(row=>row.cost));
   return {rows,revenue,cost,total:revenue-cost};
 }
 export function plan(d,goal){
@@ -92,6 +91,6 @@ export function checks(d){
     [d.blanks.length?'빈칸을 0으로 집계':'플랫폼 집계 완료','Total!C2:F16',
       d.blanks.length?d.blanks.join(', ')+' 항목은 0으로 계산했습니다.':'네 플랫폼의 실적이 모두 입력됐습니다.'],
     ['2026년 스톡 매출 환산','Total!C2:F16 · Annual R!O16:O24',
-      '달러당 '+krw(USD_KRW)+'으로 환산한 스톡 매출은 '+krw(revenueSeries(d,'KRW').at(-1).stock)+'이며, 기록된 지출은 '+krw(d.current)+'입니다. 2026년은 연간 마감 전까지 누적 손익에서 제외합니다.']
+      '달러당 '+krw(USD_KRW)+'으로 환산한 스톡 매출은 '+krw(revenueSeries(d,'KRW').at(-1).stock)+'이며, 기록된 지출은 '+krw(d.current)+'입니다. 2026년은 현재까지 입력된 매출과 지출을 누적 손익에 포함합니다.']
   ];
 }
