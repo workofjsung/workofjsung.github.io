@@ -66,13 +66,14 @@ function Records({title,head,rows,note=null,action=null,compact=false,numeric=fa
     head.length===4?'(max-width: 40rem)':'(max-width: 70rem)');
   const columns=head.map((header,i)=>({
     key:'v'+i,header,align:i?'end':'start',
+    renderCell:numeric?(row=>row.v0==='합계'?<Text weight="semibold">{row['v'+i]}</Text>:row['v'+i]):undefined,
     width:numeric?undefined:compact?(i===head.length-1?proportional(1.7):undefined):proportional(i?1:1.25)
   }));
   const data=rows.map((r,id)=>({id:String(id),...Object.fromEntries(r.map((v,i)=>['v'+i,v]))}));
   return <VStack gap={4}><Title action={action}>{title}</Title>
     {small&&!compact?<VStack gap={4}>{rows.map(([name,...values],index)=><VStack key={index} gap={2}><Divider/>
       <Text weight="semibold" type="large">{name}</Text>
-      {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight="medium">{v}</Text></Row>)}
+      {values.map((v,i)=><Row key={i}><Text color="secondary">{head[i+1]}</Text><Text weight={numeric&&name==='합계'?'semibold':'medium'}>{v}</Text></Row>)}
     </VStack>)}</VStack>:<Table aria-label={title} data={data} columns={columns} idKey="id" density="balanced" dividers="rows" hasHover/>}
     {note&&sub(note)}
   </VStack>
@@ -204,6 +205,11 @@ function Platforms({d,yr,go}){
 }
 function Profit({d,go}){
   const p=profit(d);
+  const rows=p.rows.slice().reverse().map(({period,stock,external,revenue,cost,net,partial})=>[
+    period+(partial?' · 부분':''),n(stock),n(external),n(revenue),n(cost),n(net)
+  ]);
+  rows.push(['합계',n(sum(p.rows.map(r=>r.stock))),n(sum(p.rows.map(r=>r.external))),
+    n(p.revenue),n(p.cost),n(p.total)]);
   return <>
     <Figures rows={[
       ['누적 매출',krw(p.revenue),'스톡 + 외주 · 2026년 부분 집계 포함'],
@@ -211,9 +217,7 @@ function Profit({d,go}){
       ['누적 이익',krw(p.total),'2021년부터 2026년 현재까지']
     ]}/>
     <Records title="연도별 손익 · KRW" numeric head={['기간','스톡 매출','외주 매출','합산','지출','이익']}
-      rows={p.rows.slice().reverse().map(({period,stock,external,revenue,cost,net,partial})=>[
-        period+(partial?' · 부분':''),n(stock),n(external),n(revenue),n(cost),n(net)
-      ])}
+      rows={rows}
       note={'이익 = 스톡 매출 + 외주 매출 − 지출. '+stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 2026년은 현재까지 입력된 매출과 지출만 포함합니다.'}/>
     {d.expense!==p.cost&&<Notice title={checks(d)[0][0]} body={checks(d)[0][2]} go={go}/>}
   </>

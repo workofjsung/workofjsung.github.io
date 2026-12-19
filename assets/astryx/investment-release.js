@@ -1,2 +1,2 @@
 // Increment when publishing a new Investment bundle.
-export default 11;
+export default 12;
