@@ -145,7 +145,8 @@ export function Builder({copy,mobile,terms}) {
               <Button label="전체 프롬프트 복사" variant="primary" isDisabled={!valid} onClick={()=>copy(prompt)}/>
             </HStack>
             <Divider/>
-            {valid?<VStack className="preview-scroll" tabIndex={0} role="region" aria-label="영문 프롬프트">
+            {valid?<VStack className="preview-scroll" tabIndex={0} role="region" aria-label="영문 프롬프트"
+              style={{'--font-family-body':'var(--font-family-code)'}}>
               <PromptText text={prompt}/>
             </VStack>:<Text>치수와 소재를 입력하면 결과가 표시됩니다.</Text>}
           </VStack>
