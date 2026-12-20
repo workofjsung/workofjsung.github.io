@@ -4,8 +4,8 @@ import {createRoot} from 'react-dom/client';
 import {Theme} from '@astryxdesign/core/theme';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import korean from '@astryxdesign/core/locales/ko-KR.generated.js';
-import {stoneTheme} from '@astryxdesign/theme-stone/built';
-import '@astryxdesign/theme-stone/theme.css';
+import {promptTheme} from './generated/prompt.js';
+import './generated/prompt.css';
 import '@astryxdesign/theme-stone/fonts.css';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
@@ -267,7 +267,7 @@ function App() {
 function mountLibrary(App) {
   createRoot(document.getElementById('app')).render(
     <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
-      <Theme theme={stoneTheme} mode="light"><App/></Theme>
+      <Theme theme={promptTheme} mode="light"><App/></Theme>
     </InternationalizationProvider>
   );
 }
