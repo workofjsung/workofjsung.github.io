@@ -9,17 +9,18 @@ import {List, ListItem} from '@astryxdesign/core/List';
 import {ArrowUp, ArrowDown, Check, Plus, X} from 'lucide-react';
 import {read, save, useCopy} from './library-ui';
 import {byId, restoreIds} from './model.js';
-import blender from './blend/catalog.json';
+import {useModule} from './use-module';
 
 // The English phrase is the common key across the two catalogs.
-const meanings = new Map([
-  ...blender.flatMap(group=>group.terms),
-  ...Array.from(byId.values(),item=>[item.en,item.ko])
-]);
+const meanings = new Map(Array.from(byId.values(),item=>[item.en,item.ko]));
+const loadMeanings = async () => {
+  const {default:groups}=await import('./blend/catalog.json');
+  return new Map(groups.flatMap(group=>group.terms));
+};
 const storageKey = 'prompt-library-saved-v1';
 function loadTerms() {
   const saved = read(storageKey, null);
-  if (Array.isArray(saved)) return [...new Set(saved.filter(en=>meanings.has(en)))];
+  if (Array.isArray(saved)) return [...new Set(saved.filter(en=>typeof en==='string' && en.trim()))];
   const legacy = ['ik-prompt','mj-library-v1'].flatMap(key=>restoreIds(read(key,[])));
   return [...new Set(legacy.map(id=>byId.get(id).en))];
 }
@@ -81,6 +82,7 @@ export function SavedButton({saved}) {
   const dragged = useRef(null);
   const {copy,feedback} = useCopy();
   const {terms,toggle,move} = saved;
+  const blender=useModule(loadMeanings,open && terms.some(en=>!meanings.has(en)));
   const phrase = terms.join(', ');
   return <>
     <Button label={String(terms.length)} aria-label={'저장 '+terms.length} tooltip="저장 목록 열기"
@@ -89,7 +91,7 @@ export function SavedButton({saved}) {
     {open && <TermDialog title={'저장 '+terms.length} onClose={()=>setOpen(false)} feedback={feedback}>
       {!terms.length ? <Text color="secondary">비주얼 키워드와 Blender 용어 옆의 + 버튼을 누르면 여기에 함께 저장됩니다.</Text> : <>
         <List density="compact" edge="flush">{terms.map((en,i)=>
-          <ListItem key={en} itemKey={en} description={<Text color="secondary" size="sm">{meanings.get(en)}</Text>}
+          <ListItem key={en} itemKey={en} description={<Text color="secondary" size="sm">{meanings.get(en) ?? blender.module?.get(en)}</Text>}
             label={<Text type="inherit" draggable onDragStart={e=>{dragged.current=en; e.dataTransfer.setData('text/plain',en);}}
               onDragEnd={()=>{dragged.current=null;}} onDragOver={e=>e.preventDefault()} onDrop={e=>{
                 e.preventDefault(); move(terms.indexOf(dragged.current),i);

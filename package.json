@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build:astryx": "esbuild src/astryx-entry.jsx --bundle --minify --format=esm --outfile=assets/astryx/app.js --loader:.woff2=file --loader:.woff=file",
+    "build:astryx": "node src/build-library.mjs",
     "build:blend": "npm run build:astryx --",
     "build:investment": "esbuild src/investment/dashboard.tsx --bundle --minify --format=esm --outfile=assets/astryx/investment.js --loader:.woff2=file --loader:.woff=file"
   },

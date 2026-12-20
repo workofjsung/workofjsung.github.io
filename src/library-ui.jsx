@@ -1,13 +1,4 @@
-import '@astryxdesign/core/reset.css';
-import '@astryxdesign/core/astryx.css';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import {Theme} from '@astryxdesign/core/theme';
-import {InternationalizationProvider} from '@astryxdesign/core/i18n';
-import korean from '@astryxdesign/core/locales/ko-KR.generated.js';
-import {stoneTheme} from '@astryxdesign/theme-stone/built';
-import '@astryxdesign/theme-stone/theme.css';
-import '@astryxdesign/theme-stone/fonts.css';
 import {Layout, LayoutHeader, LayoutContent} from '@astryxdesign/core/Layout';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Button} from '@astryxdesign/core/Button';
@@ -26,14 +17,6 @@ import {Toast} from '@astryxdesign/core/Toast';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Box, Images, Search, SlidersHorizontal, ArrowUp} from 'lucide-react';
-
-export function mountLibrary(App) {
-  createRoot(document.getElementById('app')).render(
-    <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
-      <Theme theme={stoneTheme} mode="light"><App/></Theme>
-    </InternationalizationProvider>
-  );
-}
 
 export function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -148,6 +131,8 @@ export function Frame({page, scrollContext, navigation, intro, actions, children
   </VStack>;
 }
 
+const ViewportContext=React.createContext(null);
+
 function Workspace({intro,actions,content,top,blender,page,scrollContext,children}) {
   const {isMobile,isMobileNavOpen,mobileNavId,toggleMobileNav} = useAppShellMobile();
   const small = useMediaQuery('(max-width: 40rem)');
@@ -183,7 +168,7 @@ function Workspace({intro,actions,content,top,blender,page,scrollContext,childre
       <VStack ref={content} id="main-content" tabIndex={-1} maxWidth="76rem" gap={5}
         paddingInline={pad} paddingBlock={isMobile?4:3}>
         {isMobile && intro}
-        {children}
+        <ViewportContext.Provider value={viewport}>{children}</ViewportContext.Provider>
         <Divider/>
         <HStack as="footer" align="center" justify="end">
           <Button variant="ghost" label="맨 위로" icon={<Icon icon={ArrowUp}/>} onClick={top}/>
@@ -208,7 +193,37 @@ function ViewOptions({view, compact}) {
   </Popover>;
 }
 
-export function Catalog({view, query, setQuery, category, count, reset, title, children,
+const batchSize=40;
+
+// Remember the extent of each list alongside its scroll position when switching tools.
+function PagedResults({historyRef,page,filter,count,children}) {
+  const [limit,setLimit]=useState(()=>{
+    const previous=historyRef.current[page];
+    return previous?.filter===filter ? previous.limit : batchSize;
+  });
+  const viewport=React.useContext(ViewportContext);
+  useLayoutEffect(()=>{historyRef.current[page]={filter,limit};},[historyRef,page,filter,limit]);
+  useEffect(()=>{
+    if (limit>=count) return;
+    const node=viewport.current;
+    function loadMore() {
+      const remaining=node.scrollHeight-node.clientHeight-node.scrollTop;
+      if (remaining>node.clientHeight*0.75) return;
+      node.removeEventListener('scroll',loadMore);
+      setLimit(limit+batchSize);
+    }
+    node.addEventListener('scroll',loadMore,{passive:true});
+    window.addEventListener('resize',loadMore);
+    loadMore();
+    return ()=>{
+      node.removeEventListener('scroll',loadMore);
+      window.removeEventListener('resize',loadMore);
+    };
+  },[limit,count,viewport]);
+  return children(limit);
+}
+
+export function Catalog({page,historyRef,pending,view, query, setQuery, category, count, reset, title, children,
   quickFilters, subcategory}) {
   const compact = useMediaQuery('(max-width: 40rem)');
   const {isMobile} = useAppShellMobile();
@@ -239,7 +254,7 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
   // A returning library restores its own scroll position. Only new filters reset it.
   const filter = JSON.stringify([query,category,subcategory]);
   const previous = useRef(filter);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previous.current===filter) return;
     previous.current=filter;
     if (toolbar.current.getBoundingClientRect().top > toolbar.current.parentElement.getBoundingClientRect().top + 1) {
@@ -266,10 +281,12 @@ export function Catalog({view, query, setQuery, category, count, reset, title, c
         </HStack>
         <Text color="secondary" size="sm">누르면 영문 복사</Text>
       </HStack>
-      {count ? children : <VStack align="center" paddingBlock={8} gap={4}>
-        <Text>검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.</Text>
-        <Button label="전체 보기로 돌아가기" onClick={reset}/>
-      </VStack>}
+      <PagedResults key={filter} {...{historyRef,page,filter}} count={pending ? 0 : count}>
+        {limit=>count || pending ? children(limit) : <VStack align="center" paddingBlock={8} gap={4}>
+          <Text>검색 결과가 없습니다. 검색어나 카테고리를 바꿔 보세요.</Text>
+          <Button label="전체 보기로 돌아가기" onClick={reset}/>
+        </VStack>}
+      </PagedResults>
     </VStack>
   </VStack>;
 }

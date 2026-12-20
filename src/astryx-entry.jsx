@@ -1,3 +1,12 @@
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import {createRoot} from 'react-dom/client';
+import {Theme} from '@astryxdesign/core/theme';
+import {InternationalizationProvider} from '@astryxdesign/core/i18n';
+import korean from '@astryxdesign/core/locales/ko-KR.generated.js';
+import {stoneTheme} from '@astryxdesign/theme-stone/built';
+import '@astryxdesign/theme-stone/theme.css';
+import '@astryxdesign/theme-stone/fonts.css';
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {IconButton} from '@astryxdesign/core/IconButton';
@@ -8,11 +17,15 @@ import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {Carousel} from '@astryxdesign/core/Carousel';
 import {SaveTerm, SavedButton, TermDialog, useSavedTerms} from './saved-terms';
 import {LayoutGrid, UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera, CircleHelp} from 'lucide-react';
-import {Catalog, Frame, GroupTitle, PageTitle, Terms, mountLibrary, useCopy, useView} from './library-ui';
+import {Catalog, Frame, GroupTitle, PageTitle, Terms, useCopy, useView} from './library-ui';
 import {all, sections, byId, norm, rank} from './model.js';
-import {blenderIntro, Glossary, matchGlossary, pages, tools} from './blend/library';
-import {Lab} from './blend/lab';
-import {Builder} from './blend/builder';
+import {pages, tools} from './blend/pages';
+import {useModule} from './use-module';
+
+const loadDictionary=()=>import('./blend/dictionary');
+const loadGlossary=()=>import('./blend/library');
+const loadLab=()=>import('./blend/lab');
+const loadBuilder=()=>import('./blend/builder');
 
 const icons = [UserRound, Zap, Images, WandSparkles, Layers, Sun, Camera];
 
@@ -69,8 +82,19 @@ function useKeywords(query,category,subcategory) {
   return {category,options,scope,filtered,term,count:count(filtered)};
 }
 
-function KeywordResults({matches,view,saved,copy,setPanel}) {
+function KeywordResults({matches,limit,...props}) {
   const {category,filtered,term}=matches;
+  let remaining=limit;
+  return filtered.map(group=>{
+    if (remaining<=0) return null;
+    const size=Math.min(remaining,group.items.length);
+    remaining-=size;
+    return <KeywordGroup key={group.c+'-'+group.s} {...{group,size,category,term,...props}}/>;
+  });
+}
+
+// Appending a batch should only render the new rows and any partially shown group.
+const KeywordGroup=React.memo(function KeywordGroup({group:g,size,category,term,view,saved,copy,setPanel}) {
   const render = text => <Highlight text={text} query={term}/>;
   function actions(item) {
     return <HStack align="center" gap={0} className="row-actions">
@@ -79,26 +103,24 @@ function KeywordResults({matches,view,saved,copy,setPanel}) {
       <SaveTerm saved={saved} en={item.en}/>
     </HStack>;
   }
-  return filtered.map(g=>{
-    const segments = [];
-    for (const item of g.items) {
-      const heading = item.section;
-      if (segments.at(-1)?.heading !== heading) segments.push({heading,items:[]});
-      segments.at(-1).items.push(item);
-    }
-    return <VStack as="section" key={g.c+'-'+g.s} gap={3}>
-      <GroupTitle count={g.items.length}>
-        <Highlight text={(category===-1 ? g.name+' / ' : '')+g.label} query={term}/>
-      </GroupTitle>
-      {segments.map(({heading,items})=><VStack gap={1} key={heading}>
-        <HStack align="center" gap={3} className="subheading">
-          <Heading level={4} color="secondary"><Highlight text={heading} query={term}/></Heading>
-        </HStack>
-        <Terms {...{items,copy,view,actions,render}}/>
-      </VStack>)}
-    </VStack>;
-  });
-}
+  const segments = [];
+  for (const item of g.items.slice(0,size)) {
+    const heading = item.section;
+    if (segments.at(-1)?.heading !== heading) segments.push({heading,items:[]});
+    segments.at(-1).items.push(item);
+  }
+  return <VStack as="section" gap={3}>
+    <GroupTitle count={g.items.length}>
+      <Highlight text={(category===-1 ? g.name+' / ' : '')+g.label} query={term}/>
+    </GroupTitle>
+    {segments.map(({heading,items})=><VStack gap={1} key={heading}>
+      <HStack align="center" gap={3} className="subheading">
+        <Heading level={4} color="secondary"><Highlight text={heading} query={term}/></Heading>
+      </HStack>
+      <Terms {...{items,copy,view,actions,render}}/>
+    </VStack>)}
+  </VStack>;
+});
 
 // A single address, with one history entry per view. Old links can still
 // request a specific view by fragment, including the two Blender tools.
@@ -127,11 +149,11 @@ function usePage() {
   return page;
 }
 
-// Mount each tool on first use, then preserve its form while browsing.
-function Tool({active,children}) {
-  const [visited,setVisited]=useState(active);
-  useEffect(()=>{if(active) setVisited(true);},[active]);
-  return active || visited ? <section hidden={!active}>{children}</section> : null;
+function LoadStatus({error}) {
+  return error ? <VStack gap={2} role="alert">
+    <Text>목록이나 도구를 불러오지 못했습니다.</Text>
+    <Button label="새로고침" onClick={()=>location.reload()}/>
+  </VStack> : <Text role="status" color="secondary">불러오는 중…</Text>;
 }
 
 function App() {
@@ -155,7 +177,20 @@ function App() {
   const globalSearch=catalog && category===-1 && Boolean(query.trim());
   const keywords=useKeywords(visual || globalSearch ? query : '',visual?category:-1,visual?subcategory:-1);
   const blenderQuery=page==='blender' || globalSearch ? query : '';
-  const blender=useMemo(()=>matchGlossary(blenderQuery,visual?-1:category),[blenderQuery,category,visual]);
+  const historyRef=useRef({});
+  const needsDictionary=!visual || globalSearch;
+  const dictionary=useModule(loadDictionary,needsDictionary);
+  const blender=useMemo(()=>needsDictionary && dictionary.module
+    ? dictionary.module.matchGlossary(blenderQuery,visual?-1:category)
+    : null,[needsDictionary,dictionary.module,blenderQuery,category,visual]);
+  const glossary=useModule(loadGlossary,page==='blender' || (globalSearch && blender?.count>0));
+  const lab=useModule(loadLab,page==='lab');
+  const builder=useModule(loadBuilder,page==='builder');
+  const Glossary=glossary.module?.Glossary;
+  const Lab=lab.module?.Lab;
+  const Builder=builder.module?.Builder;
+  const pending=needsDictionary && !blender ? <LoadStatus error={dictionary.error}/>
+    : blender?.count && !Glossary ? <LoadStatus error={glossary.error}/> : null;
   function choose(value,child=-1) {
     if (visual) {
       setKeywordCategory(value);
@@ -179,30 +214,42 @@ function App() {
   }
   const intro=visual ?
     <PageTitle title="Visual Keywords">이미지 생성 키워드 {byId.size}개 · 카테고리 {sections.length}개<Text className="sub-count" type="inherit"> · 하위 분류 {all.length}개</Text></PageTitle>
-    : blenderIntro[page];
+    : dictionary.module?.blenderIntro[page];
   const navigation=visual ? {category,subcategory,options:keywords.options,choose}
-    : {tools,title:pages.blender,category,options:blender.options,choose};
-  const title=globalSearch?'통합 검색 결과':query.trim()?'검색 결과':navigation.options[category+1].label;
-  const count=globalSearch?keywords.count+blender.count:visual?keywords.count:blender.count;
-  const keywordRows=keywords.count>0 && <>
-    {globalSearch && <Heading level={2}>Visual Keywords · {keywords.count}</Heading>}
-    <KeywordResults matches={keywords} {...{view,saved,copy,setPanel}}/>
-  </>;
-  const blenderRows=blender.count>0 && <>
-    {globalSearch && <Heading level={2}>Blender · {blender.count}</Heading>}
-    <Glossary matches={blender} {...{saved,view,copy,mobile,category,browse}}/>
-  </>;
+    : {tools,title:pages.blender,category,options:blender?.options ?? [],choose};
+  const title=globalSearch?'통합 검색 결과':query.trim()?'검색 결과':navigation.options[category+1]?.label;
+  const blendCount=blender?.count ?? 0;
+  const count=globalSearch?keywords.count+blendCount:visual?keywords.count:blendCount;
+  function results(limit) {
+    const keywordLimit=visual ? limit : limit-blendCount;
+    const blendLimit=visual ? limit-keywords.count : limit;
+    const keywordRows=keywords.count>0 && keywordLimit>0 && <>
+      {globalSearch && <Heading level={2}>Visual Keywords · {keywords.count}</Heading>}
+      <KeywordResults matches={keywords} limit={keywordLimit} {...{view,saved,copy,setPanel}}/>
+    </>;
+    const blenderRows=Glossary && blendCount>0 && blendLimit>0 && <>
+      {globalSearch && <Heading level={2}>Blender · {blendCount}</Heading>}
+      <Glossary matches={blender} limit={blendLimit} {...{saved,view,copy,mobile,category,browse}}/>
+    </>;
+    return <>
+      {visual?keywordRows:blenderRows}
+      {globalSearch && (visual?blenderRows:keywordRows)}
+      {pending}
+    </>;
+  }
   return <>
+    {(!visual || (globalSearch && blendCount>0)) && <link rel="stylesheet" href="../assets/blend/atlas.css?v=spa1"/>}
     <Frame {...{page,navigation,intro}} scrollContext={catalog?JSON.stringify([category,query,visual?subcategory:-1]):page} actions={<SavedButton saved={saved}/>}>
-      {catalog && <Catalog key={page} {...{view,query,category,title,count}} setQuery={search}
+      {catalog && <Catalog key={page} {...{page,historyRef,pending,view,query,category,title,count}} setQuery={search}
         subcategory={visual?subcategory:-1} reset={()=>{choose(-1); search('');}}
         quickFilters={visual && category!==-1 && keywords.scope.length>0 &&
           <QuickFilters key={category} groups={keywords.scope} selected={subcategory} onChange={setSubcategory}/>}>
-        {visual?keywordRows:blenderRows}
-        {globalSearch && (visual?blenderRows:keywordRows)}
+        {results}
       </Catalog>}
-      <Tool active={page==='lab'}><Lab {...{copy,browse,mobile}}/></Tool>
-      <Tool active={page==='builder'}><Builder {...{copy,mobile}} terms={saved.terms}/></Tool>
+      {Lab ? <section hidden={page!=='lab'}><Lab {...{copy,browse,mobile}}/></section>
+        : page==='lab' && <LoadStatus error={lab.error}/>}
+      {Builder ? <section hidden={page!=='builder'}><Builder {...{copy,mobile}} terms={saved.terms}/></section>
+        : page==='builder' && <LoadStatus error={builder.error}/>}
     </Frame>
     {detail && <TermDialog title={detail.en} onClose={()=>setPanel(null)} feedback={feedback}>
       <Text type="supporting">{[detail.group.name,detail.group.label,detail.section].join(' / ')}</Text>
@@ -217,4 +264,12 @@ function App() {
     {!panel && feedback}
   </>;
 }
+function mountLibrary(App) {
+  createRoot(document.getElementById('app')).render(
+    <InternationalizationProvider locale="ko-KR" messages={{'ko-KR':korean}}>
+      <Theme theme={stoneTheme} mode="light"><App/></Theme>
+    </InternationalizationProvider>
+  );
+}
+
 mountLibrary(App);
