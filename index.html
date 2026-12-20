@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="midnightblue">
 <title>Work of J Sung</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;550;600;650;700&amp;family=Noto+Sans+KR:wght@400;500;550;600;650;700&amp;display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&amp;display=swap">
 <style>
 html,body{margin:0;background:midnightblue;color:midnightblue}
 main{position:fixed;inset:0;display:grid;place-items:center}
-video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+picture,video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 video{opacity:0}
 video.playing{opacity:1}
-main::after{content:"";position:absolute;inset:auto 0 0;height:max(19svh,6rem);background:linear-gradient(transparent,rgb(7 22 41 / .68));pointer-events:none}
-
-h1{position:absolute;z-index:1;color:white;text-shadow:0 .05em .3em rgb(7 22 41 / .55);bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;letter-spacing:-.025em}
-a{color:inherit;text-decoration:none;padding:12px}
-a:focus-visible{outline:2px solid currentColor}
+nav{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(1rem,3vw,3rem);color:white;font:400 clamp(1rem,1.5vw,1.75rem)/1.25 "Noto Sans",sans-serif;letter-spacing:-.025em}
+a{color:inherit;text-decoration:none;padding:.75rem .5rem;white-space:nowrap}
+a:focus-visible{outline:.125rem solid currentColor}
 a:hover{text-decoration:underline;text-underline-offset:.25em}
-@media(max-height:460px){h1{bottom:3svh;font-size:14px}}
 </style>
 </head>
 <body>
@@ -28,7 +25,10 @@ a:hover{text-decoration:underline;text-underline-offset:.25em}
   <img src="assets/gradient-mosaic.jpg" alt="" fetchpriority="high">
 </picture>
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-<h1><a href="./promptlibrary/" lang="en">Work of J Sung</a> · <a href="./motionstudy/" lang="en">Motion Study</a></h1>
+<nav lang="en" aria-label="Main">
+  <a href="./promptlibrary/">Prompt Library</a>
+  <a href="./motionstudy/">Motion Study</a>
+</nav>
 </main>
 <script>
 const video=document.querySelector('video');
