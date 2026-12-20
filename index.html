@@ -3,30 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#093123">
+<meta name="theme-color" content="#085e72">
 <title>Work of J Sung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;550;600;650;700&amp;family=Noto+Sans+KR:wght@400;500;550;600;650;700&amp;display=swap">
 <style>
-html,body{margin:0;background:#093123;color:#fff1d9}
+html,body{margin:0;background:darkslategray;color:midnightblue}
 main{position:fixed;inset:0;display:grid;place-items:center}
-picture,video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-canvas{position:absolute;width:100%;height:100%;pointer-events:none}
+video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 video{opacity:0}
+video.playing{opacity:1}
 
-h1{position:absolute;color:white;mix-blend-mode:difference;bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;letter-spacing:-.025em}
+h1{position:absolute;color:rgb(7 22 41);text-shadow:0 0 .4em rgb(255 255 255 / .45);bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;letter-spacing:-.025em}
 a{color:inherit;text-decoration:none;padding:12px}
 a:focus-visible{outline:2px solid currentColor}
 a:hover{text-decoration:underline;text-underline-offset:.25em}
 @media(max-height:460px){h1{bottom:3svh;font-size:14px}}
-kbd{font-family:inherit}</style>
+</style>
 </head>
 <body>
 <main>
-<picture>
-<source media="(orientation: portrait)" srcset="assets/letters-mobile.jpg">
-<img src="assets/letters-desktop.jpg" alt="Have a jolly Christmas." lang="en" fetchpriority="high">
-</picture>
-<canvas width="2" height="2" aria-hidden="true"></canvas>
+<img src="assets/inside-out.jpg" alt="" fetchpriority="high">
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <h1><a href="./promptlibrary/" lang="en">Work of J Sung</a> · <a href="./motionstudy/" lang="en">Motion Study</a></h1>
 </main>
@@ -34,48 +30,34 @@ kbd{font-family:inherit}</style>
 const video=document.querySelector('video');
 const portrait=matchMedia('(orientation: portrait)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const connection=navigator.connection;
+const desktopSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/c14f61a8-cc14-4438-9867-ac180fcef355.mp4';
+const mobileSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/bb218f21-4c13-4d84-a11c-ac05f1a334d4.mp4';
 video.muted=true;
-// Extend the flat color at the video edge across any unused screen area.
-const fill=document.querySelector('canvas').getContext('2d');
-function paint(){
-  if(video.paused || video.readyState<2) return;
-  const c=fill.canvas, d=Math.min(devicePixelRatio||1,2,2048/Math.max(innerWidth,innerHeight));
-  const w=Math.round(innerWidth*d), h=Math.round(innerHeight*d);
-  if(c.width!==w || c.height!==h){ c.width=w; c.height=h; }
-  const scale=Math.min(w/video.videoWidth,h/video.videoHeight);
-  const vw=Math.round(video.videoWidth*scale), vh=Math.round(video.videoHeight*scale);
-  fill.drawImage(video,4,4,1,1,0,0,w,h);
-  fill.drawImage(video,Math.round((w-vw)/2),Math.round((h-vh)/2),vw,vh);
-}
-function follow(){
-  paint();
-  video.requestVideoFrameCallback(follow);
-}
-if ('requestVideoFrameCallback' in video) follow();
-else {
-  const tick=()=>{if(!video.paused){paint();requestAnimationFrame(tick)}};
-  video.addEventListener('playing',tick);
-}
+
 function poster(){
-  fill.clearRect(0,0,fill.canvas.width,fill.canvas.height);
+  video.classList.remove('playing');
 }
 function sync(){
-  const src='assets/letters-'+(portrait.matches?'mobile':'desktop')+'.mp4';
-  if(reduce.matches || navigator.connection?.saveData){
+  if(reduce.matches || connection?.saveData){
     video.pause();
     poster();
     return;
   }
   if(document.hidden){ video.pause(); return; }
+  const src=portrait.matches ? mobileSrc : desktopSrc;
   if(video.getAttribute('src')!==src){
     poster();
     video.src=src;
   }
   video.play().catch(e=>{if(e.name!=='AbortError') poster()});
 }
-video.addEventListener('playing',paint);
+video.addEventListener('playing',()=>{
+  if(!video.paused) video.classList.add('playing');
+});
 video.addEventListener('error',poster);
 for(const query of [portrait,reduce]) query.addEventListener('change',sync);
+connection?.addEventListener('change',sync);
 document.addEventListener('visibilitychange',sync);
 sync();
 </script>
