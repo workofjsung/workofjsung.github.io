@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="midnightblue">
-<title>Work of J Sung</title>
+<title>WORK OF J SUNG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&amp;display=swap">
 <style>
 html,body{margin:0;background:midnightblue;color:midnightblue}
@@ -12,10 +12,16 @@ main{position:fixed;inset:0;display:grid;place-items:center}
 picture,video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 video{opacity:0}
 video.playing{opacity:1}
-nav{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(1rem,3vw,3rem);color:white;font:400 clamp(1rem,1.5vw,1.75rem)/1.25 "Noto Sans",sans-serif;letter-spacing:-.025em}
+nav{position:relative;display:grid;grid-template-columns:repeat(4,max-content);place-items:center;column-gap:clamp(1rem,3vw,3rem);color:white;font:400 clamp(1rem,1.5vw,1.75rem)/1.25 "Noto Sans",sans-serif;letter-spacing:.015em}
 a{color:inherit;text-decoration:none;padding:.75rem .5rem;white-space:nowrap}
 a:focus-visible{outline:.125rem solid currentColor}
 a:hover{text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:42rem){
+  nav{grid-template-columns:repeat(2,1fr);gap:.25rem 3vw;font-size:clamp(.8125rem,3.8vw,1rem)}
+}
+@media(max-width:19rem){
+  nav{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -25,9 +31,11 @@ a:hover{text-decoration:underline;text-underline-offset:.25em}
   <img src="assets/gradient-mosaic.jpg" alt="" fetchpriority="high">
 </picture>
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-<nav lang="en" aria-label="Main">
-  <a href="./promptlibrary/">Prompt Library</a>
-  <a href="./motionstudy/">Motion Study</a>
+<nav lang="en" aria-label="MAIN">
+  <a href="./promptlibrary/">PROMPT LIBRARY</a>
+  <a href="./motionstudy/">MOTION STUDY</a>
+  <a href="./investment.html">INVESTMENT</a>
+  <a href="./price.html">PRICE</a>
 </nav>
 </main>
 <script>
