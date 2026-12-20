@@ -11,12 +11,11 @@ import {AppShell, useAppShellMobile} from '@astryxdesign/core/AppShell';
 import {MobileNav, MobileNavToggle} from '@astryxdesign/core/MobileNav';
 import {SideNav, SideNavHeading, SideNavItem, SideNavRenderContext, SideNavSection, useSideNavCollapse} from '@astryxdesign/core/SideNav';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {Popover} from '@astryxdesign/core/Popover';
 import {Switch} from '@astryxdesign/core/Switch';
 import {Toast} from '@astryxdesign/core/Toast';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {Box, Images, Search, SlidersHorizontal, ArrowUp} from 'lucide-react';
+import {Box, Images, Search, ArrowUp} from 'lucide-react';
 
 export function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -185,14 +184,6 @@ export function PageTitle({title, children}) {
   </VStack>;
 }
 
-function ViewOptions({view, compact}) {
-  const {korean,setKorean} = view;
-  return <Popover label="보기 설정" alignment="end" width="min(16rem, 92vw)" closeButtonLabel="보기 설정 닫기"
-    content={<Switch label="한국어 뜻" value={korean} onChange={setKorean} width="100%" labelPosition="start" labelSpacing="spread"/>}>
-    <Button label="보기 설정" size="lg" isIconOnly={compact} icon={<Icon icon={SlidersHorizontal}/>}/>
-  </Popover>;
-}
-
 const batchSize=40;
 
 // Remember the extent of each list alongside its scroll position when switching tools.
@@ -269,7 +260,8 @@ export function Catalog({page,historyRef,pending,view, query, setQuery, category
             placeholder={category===-1 ? (compact?'두 라이브러리 검색':'비주얼 키워드와 Blender 통합 검색  (단축키 /)') : '이 카테고리에서 검색'}
             startIcon={<Icon icon={Search}/>} value={query} onChange={setQuery}/>
         </HStack>
-        <ViewOptions view={view} compact={compact}/>
+        <Switch label="한국어 뜻" labelPosition="start" size={compact?'sm':'md'}
+          value={view.korean} onChange={view.setKorean}/>
       </HStack>
       {isMobile && quickFilters}
     </VStack>

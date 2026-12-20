@@ -1,0 +1,1 @@
+import{S as l,Z as e}from"./chunk-AMWF4XKA.js";var o={visual:"Visual Keywords",blender:"\uC6A9\uC5B4 \uC0AC\uC804",lab:"\uBE44\uC8FC\uC5BC \uB7A9",builder:"\uD504\uB86C\uD504\uD2B8 \uC0DD\uC131\uAE30"},r=[{id:"builder",label:o.builder,icon:e},{id:"lab",label:o.lab,icon:l}];export{o as a,r as b};
