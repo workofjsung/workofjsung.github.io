@@ -2,7 +2,8 @@
   "scripts": {
     "build:astryx": "npx --offline astryx theme build src/promptTheme.ts -o src/generated/prompt.css && node src/build-library.mjs",
     "build:blend": "npm run build:astryx --",
-    "build:investment": "esbuild src/investment/dashboard.tsx --bundle --minify --format=esm --outfile=assets/astryx/investment.js --loader:.woff2=file --loader:.woff=file"
+    "build:investment": "esbuild src/investment/dashboard.tsx --bundle --minify --format=esm --outfile=assets/astryx/investment.js --loader:.woff2=file --loader:.woff=file",
+    "build:motion": "npx --offline astryx theme build src/promptTheme.ts -o src/generated/prompt.css && esbuild src/motion/index.jsx --bundle --minify --format=iife --outfile=assets/astryx/motion.js"
   },
   "dependencies": {
     "@astryxdesign/cli": "^0.7.23",

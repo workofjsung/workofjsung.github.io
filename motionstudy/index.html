@@ -1,84 +1,25 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion Study · Work of J Sung</title>
-<style>
-*{box-sizing:border-box}body{background:#f6f5ef;color:#171923;margin:0 auto;padding:4vw;max-width:1440px;font:15px/1.65 Arial,sans-serif;word-break:keep-all}small,b{font: bold 12px monospace;letter-spacing:1px;color:#394ada}h1{font-size:clamp(36px,7vw,92px);line-height:1;letter-spacing:-.065em;margin:20px 0}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0;background:#f6f5ef;position:sticky;top:0;border-top:1px solid #aaa;margin-top:28px}button,select{background:transparent;border:1px solid #aaa;border-radius:24px;padding:8px 14px;color:inherit;cursor:pointer}button:hover,#play{background:#171923;color:white}input{accent-color:#394ada;flex:1;min-width:90px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:34px 18px}canvas{width:100%;display:block;border-radius:6px}article:first-child{grid-column:1/-1}h2{letter-spacing:-.04em;margin:12px 0 3px;font-size:22px}p{margin:4px 0 12px}details{border-top:1px solid #ccc;padding:9px 0;font-size:14px}summary{cursor:pointer;font-weight:bold}section{margin:44px 0;border-top:2px solid;padding-top:14px}
-header,aside{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header{justify-content:space-between;font-weight:bold;border-bottom:1px solid;padding-bottom:16px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}aside strong{margin-right:auto}nav{z-index:5}article,section{scroll-margin-top:110px}article:target h2{color:#303fd4}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}#grid div{border-top:1px solid #bbb;padding-top:12px}#grid a{display:block;color:#303fd4;font-size:19px;font-weight:bold}details p{word-break:normal}details summary{padding:5px 0}article:first-child canvas{background:#303fd4}h1{margin:36px 0}output{font:13px monospace} @media(max-width:600px){aside{font-size:13px;gap:10px}nav{gap:6px}nav button,select{padding:8px}article:first-child canvas{height:auto}h1{font-size:13vw}}
-</style>
-<header><a href="/">Work of J Sung</a><a href="/promptlibrary/">Prompt Library</a></header>
-<h1>Motion Study</h1><aside><strong>01　Line Motion</strong><a href="#terms">움직임 용어</a><a href="#direction">프롬프트 작성법</a></aside>
-<nav><button id="play">일시정지</button><select aria-label="재생 속도" id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select><input aria-label="재생 위치" type="range" min="0" max="6000" value="0" id="seek"><output id="time">0.00 s</output></nav>
-<main></main>
-<section id="terms"><small>GLOSSARY　 /　 12 TERMS</small><h2>움직임 용어</h2><p>영문 용어를 누르면 해당 애니메이션으로 이동합니다.</p><div id="grid"><div><a href="#m2">Amplitude ↗ 02</a><strong>진폭</strong><p>기준선에서 가장 멀리 벗어나는 거리입니다. 물결을 더 크게 만들 때 높입니다.</p></div>
-<div><a href="#m2">Frequency ↗ 02</a><strong>주파수</strong><p>1초 동안 반복되는 횟수입니다. 02에서 재생 속도를 2배로 올리면 한 지점을 통과하는 파봉 수도 두 배가 됩니다.</p></div>
-<div><a href="#m2">Wavelength ↗ 02</a><strong>파장</strong><p>이웃한 두 파봉 사이의 거리입니다. 짧을수록 같은 화면 안에 물결이 더 많이 보입니다.</p></div>
-<div><a href="#m3">Phase offset ↗ 03</a><strong>위상차</strong><p>같은 주기의 어느 시점에서 시작할지 선마다 다르게 정합니다. 02와 03을 비교해 보세요.</p></div>
-<div><a href="#m8">Stagger ↗ 08</a><strong>순차 지연</strong><p>각 선의 출발 시각을 조금씩 늦춥니다. 위에서 아래로 차례로 그려지는 효과가 생깁니다.</p></div>
-<div><a href="#m4">Oscillation ↗ 04</a><strong>왕복 운동</strong><p>두 위치 사이를 반복해서 오갑니다. 중심까지 이동한 선들이 원래 자리로 돌아옵니다.</p></div>
-<div><a href="#m9">Undulation ↗ 09</a><strong>물결 운동</strong><p>곡선의 봉우리와 골이 연속으로 이동합니다. 여러 파장을 섞으면 흐름이 불규칙해 보입니다.</p></div>
-<div><a href="#m10">Elasticity ↗ 10</a><strong>탄성</strong><p>목표를 살짝 지나쳤다가 되돌아옵니다. 로고나 선이 튕기듯 멈추는 연출에 씁니다.</p></div>
-<div><a href="#m10">Damping ↗ 10</a><strong>감쇠</strong><p>진동의 폭이 시간에 따라 줄어듭니다. 감쇠가 강할수록 잔떨림이 빨리 사라집니다.</p></div>
-<div><a href="#m5">Ease in / out ↗ 05</a><strong>가속과 감속</strong><p>천천히 출발해 중간에서 빨라지고 도착 직전에 다시 느려집니다.</p></div>
-<div><a href="#m6">Linear ↗ 06</a><strong>등속</strong><p>같은 시간에 같은 거리를 이동합니다. 파동이 일정한 속도로 퍼집니다.</p></div>
-<div><a href="#m1">Seamless loop ↗ 01</a><strong>끊김 없는 반복</strong><p>끝과 시작에서 위치와 속도가 자연스럽게 이어집니다. 타임라인 끝부분을 재생해 보세요.</p></div></div></section>
-<section id="direction"><small>ART DIRECTION</small><h2>움직임을 구체적으로 지시하는 법</h2>
-<p>대상과 배열 → 변형되는 부분 → 방향과 범위 → 속도와 시차 → 고정할 요소 → 반복 조건 순으로 씁니다.</p>
-<p>예를 들어 “유기적으로 모인다”에서 <strong>양 끝을 고정하고 선의 중간만 모으면</strong> 01의 잘록한 곡선이 생깁니다. <strong>선 전체를 중심으로 이동하면</strong> 04처럼 평행한 띠가 됩니다.</p>
-<p>Amplitude는 흔들리는 폭, Wavelength는 파봉 사이의 거리, Phase offset은 이웃한 선의 움직임이 어긋나는 정도입니다. Ease in/out은 출발과 도착을 부드럽게 하고, Linear는 일정한 속도를 유지합니다.</p><h2>이미지 기반 연출 예시</h2><p>01의 수렴에 03의 위상차와 09의 유기적인 흐름을 섞어 보세요. 원본 이미지에서 선의 굵기와 배경을 유지할 때 쓰는 프롬프트입니다.</p><p lang="en">Animate the thin white lines with continuous organic motion. Gradually converge toward the center, then gently expand outward. Introduce subtle phase offsets between neighboring lines for a flowing wave effect. Ease into and out of each movement. Preserve the original stroke thickness, line count, background color and composition. Keep the camera locked. Avoid flicker and additional graphic elements. Create a seamless six-second loop.</p><button onclick="copyText(this)">영문 복사</button></section>
-<script>
-const data=[
-['Organic convergence','유기적 수렴과 확산','양 끝은 고정하고 중앙부만 좁힙니다. 미세한 물결이 선마다 시차를 두고 흘러갑니다.','Pin both ends of 25 horizontal white lines. Over three seconds, bend their midsections inward into a narrow flowing waist without touching. Release over three seconds. Layer subtle traveling waves with a small phase offset between neighboring lines.'],
-['Traveling wave','진행파','물결의 높이와 간격을 유지하며 파봉을 왼쪽에서 오른쪽으로 보냅니다.','Move a sine wave from left to right across parallel lines at constant speed. Keep amplitude and wavelength uniform.'],
-['Phase offset','위상차','아래쪽 선이 조금 늦게 따라옵니다. 같은 파형이 겹치며 좁고 넓은 간격이 교대로 나타납니다.','Delay each successive wave slightly from top to bottom, creating alternating bands of compression and expansion.'],
-['Gather & spread','평행 수렴과 확산','직선을 휘지 않고 위아래 간격만 줄였다가 다시 넓힙니다.','Slide straight horizontal lines vertically toward the centerline, ease to a near stop, then spread them back out.'],
-['Radial pulse','방사형 맥동','각 선이 중심을 향해 이동한 뒤 바깥으로 밀려납니다. 선의 길이와 각도는 고정합니다.','Move equal-length radial strokes inward and outward in unison. Keep each stroke aligned with its radius.'],
-['Ripple','동심원 파동','중심에서 새로운 원이 생기고 바깥쪽으로 퍼지며 서서히 사라집니다.','Emit concentric rings at regular intervals. Expand them at constant speed and fade them near the perimeter.'],
-['Twist','비틀림','선의 양끝을 고정하고 중심에 가까운 부분만 회전시켜 소용돌이를 만듭니다.','Twist the middle of the line field clockwise, taper the rotation to zero at the edges, then smoothly unwind.'],
-['Trim paths','선 그리기와 지우기','선의 앞끝이 경로를 그린 뒤 뒤끝이 같은 경로를 따라가며 지웁니다.','Reveal curved paths from left to right. Stagger the start times, then let each trailing end erase the stroke along the same path.'],
-['Organic drift','유기적 흐름','주기와 크기가 다른 곡선을 겹쳐 일정한 패턴이 덜 드러나는 움직임을 만듭니다.','Blend slow broad undulations with smaller faster waves. Vary the phase gradually across the field for a fluid drifting motion.'],
-['Elastic settling','탄성과 감쇠','선의 중앙이 목표를 지나쳐 튕긴 뒤 진동 폭이 줄어듭니다. 3초 후 반대 방향으로 움직입니다.','Keep both ends fixed. Spring the middle of each line downward with a small overshoot and damped oscillations. Reverse after three seconds.']
-]
-const $=s=>document.querySelector(s),play=$('#play'),seek=$('#seek'),speed=$('#speed'),clock=$('#time')
-const ctx=data.map(([en,kr,desc,prompt],i)=>{
-let a=document.createElement('article')
-a.id='m'+(i+1);a.innerHTML='<canvas></canvas><h2><b>'+String(i+1).padStart(2,'0')+'</b>　'+kr+'</h2><small>'+en.toUpperCase()+'</small><p>'+desc+'</p><details><summary>영문 프롬프트</summary><p>'+prompt+' Keep stroke width, background color and camera fixed. Use white lines on solid cobalt blue. Create a seamless six-second loop.</p><button>복사</button></details>'
-$('main').append(a)
-let c=a.querySelector('canvas'),b=a.querySelector('button')
-c.width=i?1000:innerWidth<600?1300:2400;c.height=i?600:780;c.setAttribute('aria-label',kr)
-b.onclick=()=>copyText(b)
-return c.getContext("2d")})
-async function copyText(b){let p=b.previousElementSibling;try{await navigator.clipboard.writeText(p.textContent);b.textContent='복사 완료'}catch{let r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='선택 완료 · ⌘C / Ctrl+C'}}
-
-const {sin,cos,PI,hypot}=Math,T=2*PI
-function draw(c,i,t){
-let w=c.canvas.width/2,h=c.canvas.height/2,q=(1-cos(t))/2
-c.globalAlpha=1;c.fillStyle='#303fd4';c.fillRect(0,0,2*w,2*h);c.strokeStyle='white';c.lineWidth=2.6;c.lineCap='round'
-let n=[25,15,15,19,52,8,23,12,17,14][i]
-for(let j=0;j<n;j++){
-let v=2*j/(n-1)-1,y=v*h*.64
-c.beginPath()
-if(i==4){let a=T*j/n,r=180-135*q;c.moveTo(w+r*cos(a),h+r*sin(a));c.lineTo(w+(r+96)*cos(a),h+(r+96)*sin(a))}
-else if(i==5){let f=(j+t/T)%n/n;c.globalAlpha=sin(PI*f)**.6;c.arc(w,h,295*f,0,T)}
-else{
-let l=0,r=1
-if(i==7){let f=(t/T+1-j*.018)%1;l=Math.max(0,(f-.54)/.46);r=Math.min(1,f/.46)}
-for(let k=0;k<=360;k++){
-let u=l+(r-l)*k/360,x=(2*u-1)*w,Y=y,X=x,A=T*u
-if(!i){let m=sin(PI*u)**2;Y=y*(1-.87*q*m)+m*(42*sin(2*A-t+.32*v)+19*sin(3*A-2*t+.21*v))}
-if(i==1)Y+=55*sin(2*A-t)
-if(i==2)Y+=55*sin(2*A-t-j*.39)
-if(i==3)Y*=1-.88*q
-if(i==6){let a=3.8*q*Math.max(0,1-hypot(x,y)/305)**2;X=x*cos(a)-y*sin(a);Y=x*sin(a)+y*cos(a)}
-if(i==7)Y+=52*sin(A+v)
-if(i==9){let f=t/PI%1;Y=y*.65+(t<PI?1:-1)*95*(1-2*(1-f)**5*(1+5*f)*cos(6*PI*f))*sin(PI*u)**2}
-if(i==8)Y+=60*sin(A-t+v)+26*sin(2*A+2*t-v*1.6)+13*cos(3*A-t+v)
-c.lineTo(w+X,h+Y)
-}}
-c.stroke()}}
-let ms=0,last=performance.now(),running=!matchMedia('(prefers-reduced-motion: reduce)').matches
-function label(){play.textContent=running?'일시정지':'재생'}
-label();play.onclick=()=>{running=!running;label()}
-seek.oninput=()=>{running=false;label();ms=+seek.value;paint()}
-function paint(){ctx.forEach((c,i)=>{if(!c.skip)draw(c,i,T*ms/6000)});clock.textContent=(ms/1000).toFixed(2)+' s';seek.value=ms}
-function loop(now){if(running){ms=(ms+(now-last)*speed.value)%6000;paint()}last=now;requestAnimationFrame(loop)}
-paint();requestAnimationFrame(loop)
-if('IntersectionObserver' in window){let observer=new IntersectionObserver(entries=>{for(let e of entries){let c=e.target.getContext('2d');c.skip=!e.isIntersecting;if(!c.skip)draw(c,ctx.indexOf(c),T*ms/6000)}},{rootMargin:'150px'});ctx.forEach(c=>observer.observe(c.canvas))}
-</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="10가지 선 애니메이션을 같은 타임라인에서 비교하고 움직임 용어와 영문 프롬프트를 확인하세요.">
+  <title>Motion Study · Work of J Sung</title>
+  <link rel="canonical" href="https://workofjsung.github.io/motionstudy/">
+  <!-- Shared Astryx reset, core styles, Prompt theme and Stone fonts. -->
+  <style>
+    @layer reset, astryx-base, astryx-theme;
+    article:target canvas {
+      outline: var(--spacing-0-5) solid var(--color-text-primary);
+      outline-offset: var(--spacing-1);
+    }
+  </style>
+  <link rel="stylesheet" href="../assets/astryx/app.css?v=spa6">
+  <link rel="stylesheet" href="../assets/library.css?v=spa1">
+</head>
+<body>
+  <section id="app"></section>
+  <noscript>Motion Study를 사용하려면 JavaScript를 켜세요.</noscript>
+  <script defer src="../assets/astryx/motion.js?v=4"></script>
+</body>
+</html>
