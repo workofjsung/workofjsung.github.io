@@ -9,5 +9,6 @@ const figtree = {
 export const promptTheme = defineTheme({
   name: 'prompt',
   extends: stoneTheme,
-  typography: {body: figtree, heading: figtree, code: figtree}
+  // Keep Stone's JetBrains Mono stack for code.
+  typography: {body: figtree, heading: figtree}
 });
