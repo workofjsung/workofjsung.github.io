@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#085e72">
+<meta name="theme-color" content="midnightblue">
 <title>Work of J Sung</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;550;600;650;700&amp;family=Noto+Sans+KR:wght@400;500;550;600;650;700&amp;display=swap">
 <style>
-html,body{margin:0;background:darkslategray;color:midnightblue}
+html,body{margin:0;background:midnightblue;color:midnightblue}
 main{position:fixed;inset:0;display:grid;place-items:center}
-video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 video{opacity:0}
 video.playing{opacity:1}
+main::after{content:"";position:absolute;inset:auto 0 0;height:max(19svh,6rem);background:linear-gradient(transparent,rgb(7 22 41 / .68));pointer-events:none}
 
-h1{position:absolute;color:rgb(7 22 41);text-shadow:0 0 .4em rgb(255 255 255 / .45);bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;letter-spacing:-.025em}
+h1{position:absolute;z-index:1;color:white;text-shadow:0 .05em .3em rgb(7 22 41 / .55);bottom:max(5svh,env(safe-area-inset-bottom));margin:0;font:700 clamp(16px,1.5vw,28px)/1.25 "Noto Sans","Noto Sans KR",sans-serif;letter-spacing:-.025em}
 a{color:inherit;text-decoration:none;padding:12px}
 a:focus-visible{outline:2px solid currentColor}
 a:hover{text-decoration:underline;text-underline-offset:.25em}
@@ -22,7 +23,10 @@ a:hover{text-decoration:underline;text-underline-offset:.25em}
 </head>
 <body>
 <main>
-<img src="assets/inside-out.jpg" alt="" fetchpriority="high">
+<picture>
+  <source media="(orientation: portrait)" srcset="assets/gradient-mosaic-mobile.jpg">
+  <img src="assets/gradient-mosaic.jpg" alt="" fetchpriority="high">
+</picture>
 <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 <h1><a href="./promptlibrary/" lang="en">Work of J Sung</a> · <a href="./motionstudy/" lang="en">Motion Study</a></h1>
 </main>
@@ -31,8 +35,8 @@ const video=document.querySelector('video');
 const portrait=matchMedia('(orientation: portrait)');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const connection=navigator.connection;
-const desktopSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/c14f61a8-cc14-4438-9867-ac180fcef355.mp4';
-const mobileSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/bb218f21-4c13-4d84-a11c-ac05f1a334d4.mp4';
+const desktopSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/db4f12e5-1f8c-4272-9405-1ab3bb4c2111.mp4';
+const mobileSrc='https://d2ol7oe51mr4n9.cloudfront.net/user_3M7ig2dKN6sar5pX0CubgGNdh37/9b009c1a-9a98-4fff-a170-b7200ae88379.mp4';
 video.muted=true;
 
 function poster(){
