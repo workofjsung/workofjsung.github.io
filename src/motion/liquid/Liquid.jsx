@@ -10,6 +10,7 @@ import {Selector} from '@astryxdesign/core/Selector';
 import {Link} from '@astryxdesign/core/Link';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Play,Pause,StepBack,StepForward} from 'lucide-react';
+import {Swarm} from './Swarm';
 import {liquidArt} from './art';
 import {materials,swarm,studies} from './content';
 import {columns,Prompt,Terms,Prompts,Guide} from './Guide';
@@ -18,7 +19,7 @@ export const liquidSections={
   liquid:'기본 동작', 'liquid-materials':'재질 비교', 'liquid-drops':'물방울 군집',
   'liquid-terms':'용어와 표현', 'liquid-prompts':'프롬프트', 'liquid-guide':'제작과 참고 자료'
 };
-const speeds=['0.25','0.5','1','1.5','2'].map(value=>({value,label:value+'×'}));
+const speeds=['0.25','0.5','0.75','1','1.5','2'].map(value=>({value,label:value+'×'}));
 const options=materials.map(([label],i)=>({label,value:String(i)}));
 const frameStyle={width:'100%',height:'auto',borderRadius:'var(--radius-container)'};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,7 +27,7 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Render only the media and controls on a tick. The glossary and prompts stay static.
 function Transport({video,graphics,frames,fps,small}) {
   const [running,setRunning]=useState(()=>!reduced());
-  const [speed,setSpeed]=useState('1');
+  const [speed,setSpeed]=useState('0.75');
   const [frame,setFrame]=useState(()=>video ? (reduced() ? Math.round(fps*2.15) : 0) : 27);
   const current=useRef(frame);
   const lastPaint=useRef(-1);
@@ -198,7 +199,20 @@ function Movie({small,copy,drops}) {
   </>;
 }
 
-const sections={liquid:Basics,'liquid-materials':Movie,'liquid-drops':Movie,
+function Droplets(props) {
+  const [original,setOriginal]=useState(false);
+  return <>
+    <Swarm small={props.small}/>
+    <HStack align="center" gap={3} wrap="wrap">
+      <Button label={original?'원본 영상 닫기':'12초 원본 영상 보기'} size="sm"
+        aria-expanded={original} onClick={()=>setOriginal(!original)}/>
+      {!original && <Link download href="./liquid/water-orbit.mp4">원본 MP4 다운로드</Link>}
+    </HStack>
+    {original ? <Movie {...props} drops/> : <Prompt label="원본 영상 한영 프롬프트" ko={swarm[0]} en={swarm[1]} copy={props.copy}/>}
+  </>;
+}
+
+const sections={liquid:Basics,'liquid-materials':Movie,'liquid-drops':Droplets,
   'liquid-terms':Terms,'liquid-prompts':Prompts,'liquid-guide':Guide};
 
 export function Liquid({page,small,copy}) {
@@ -209,6 +223,6 @@ export function Liquid({page,small,copy}) {
   return <>
     {small ? <Grid columns={3} gap={1}>{links}</Grid> :
       <HStack as="nav" aria-label="리퀴드 모션" gap={2} wrap="wrap">{links}</HStack>}
-    <Section small={small} copy={copy} drops={page==='liquid-drops'}/>
+    <Section small={small} copy={copy}/>
   </>;
 }
