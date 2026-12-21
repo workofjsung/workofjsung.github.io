@@ -48,7 +48,7 @@ function Study({index, small, copy}) {
 
 export function Glossary() {
   return <VStack id="terms" as="section" gap={5} style={anchor}>
-    <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다.</Text>
+    <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다. <Link href="#liquid-terms" hasUnderline>리퀴드 모션 용어와 표현</Link></Text>
     <Grid columns={columns} gap={5}>
       {glossary.map(([id,en,ko,description])=><VStack key={en} gap={2}>
         <Divider/>
@@ -71,6 +71,7 @@ export function Direction({copy}) {
     <Heading level={2}>이미지 기반 연출 예시</Heading>
     <Text as="p"><Link href="#m1" hasUnderline>01</Link>의 수렴에 <Link href="#m3" hasUnderline>03</Link>의 위상차와 <Link href="#m9" hasUnderline>09</Link>의 유기적인 흐름을 섞어 보세요. 원본 이미지에서 선의 굵기와 배경을 유지할 때 쓰는 프롬프트입니다.</Text>
     <Prompt text={example} copy={copy}/>
+    <Link href="#liquid-prompts" hasUnderline>리퀴드 모션 프롬프트와 3초 로고 연출 보기</Link>
   </VStack>;
 }
 
