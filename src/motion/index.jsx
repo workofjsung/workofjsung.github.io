@@ -13,16 +13,19 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Divider} from '@astryxdesign/core/Divider';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
-import {ArrowUp, BookOpen, Layers, Waves, Droplets, PenLine} from 'lucide-react';
+import {ArrowUp, BookOpen, Layers, Waves, Droplets, Blend, PenLine} from 'lucide-react';
 import {PageTitle, useCopy} from '../library-ui';
 import {Gallery, Glossary, Direction} from './Gallery';
 import {glossary, studies} from './content';
 import {Player} from './Player';
 import {Liquid, liquidSections} from './liquid/Liquid';
+import {Gradient, gradientSections, isGradientSample} from './gradient/Gradient';
 
 const rail = {defaultWidth:300, minWidth:220, maxWidth:420, autoSaveId:'motion-study-sidebar'};
 
 const pages = {
+  ...Object.fromEntries(Object.entries(gradientSections).map(([key,subtitle])=>
+    [key, {title:'Gradient Motion', subtitle, View:Gradient}])),
   ...Object.fromEntries(Object.entries(liquidSections).map(([key,subtitle])=>
     [key, {title:'Liquid Motion', subtitle, View:Liquid}])),
   line: {title:'Line Motion', subtitle:`모션 ${studies.length}개 · 6초 반복`, View:Gallery},
@@ -55,13 +58,14 @@ function Workspace({page, hash, positions, playback}) {
   const {title, subtitle, View} = pages[page];
 
   useLayoutEffect(()=>{
-    document.title = (View===Liquid ? subtitle+' · '+title : title)+' · Motion Study · Work of J Sung';
+    document.title = (View===Liquid || View===Gradient ? subtitle+' · '+title : title)+' · Motion Study · Work of J Sung';
     const node = viewport.current;
     node.scrollTop = positions.current[page] ?? 0;
     return ()=>{positions.current[page] = node.scrollTop;};
   }, [page, positions, title, subtitle, View]);
 
   useLayoutEffect(()=>{
+    if (isGradientSample(hash)) viewport.current.scrollTop = 0;
     if (page !== 'line') return;
     const study = document.getElementById(hash);
     if (study?.matches('article') && content.current.contains(study)) {
@@ -84,7 +88,7 @@ function Workspace({page, hash, positions, playback}) {
     <LayoutContent padding={0} ref={viewport} label={title}>
       <VStack ref={content} id="main-content" tabIndex={-1} maxWidth="76rem" gap={5}
         paddingInline={pad} paddingBlock={4}>
-        <View small={small} copy={copy} page={page}/>
+        <View small={small} copy={copy} page={page} hash={hash}/>
         <Divider/>
         <HStack as="footer" justify="end">
           <Button label="맨 위로" variant="ghost" icon={<Icon icon={ArrowUp}/>} onClick={toTop}/>
@@ -97,7 +101,7 @@ function Workspace({page, hash, positions, playback}) {
 
 function App() {
   const hash = useSyncExternalStore(subscribe, readHash);
-  const page = Object.hasOwn(pages,hash) ? hash : 'line';
+  const page = Object.hasOwn(pages,hash) ? hash : isGradientSample(hash) ? 'gradient' : 'line';
   const positions = useRef({});
   const playback = useRef({});
   const header = <SideNavHeading heading="Motion Study" headingHref={location.protocol==='file:' ? '../index.html' : '/'}/>;
@@ -105,6 +109,7 @@ function App() {
     <SideNavSection title="라이브러리" isHeaderHidden>
       <SideNavItem label={pages.line.title} icon={Waves} isSelected={page==='line'} href="#line"/>
       <SideNavItem label="Liquid Motion" icon={Droplets} isSelected={Object.hasOwn(liquidSections,page)} href="#liquid"/>
+      <SideNavItem label="Gradient Motion" icon={Blend} isSelected={Object.hasOwn(gradientSections,page)} href="#gradient"/>
       <SideNavItem label="Prompt Library" icon={Layers} href={location.protocol==='file:' ? 'https://workofjsung.github.io/promptlibrary/' : '/promptlibrary/'}/>
     </SideNavSection>
     <Divider/>
