@@ -46,13 +46,9 @@ function Study({index, small, copy}) {
   </VStack>;
 }
 
-function Glossary() {
+export function Glossary() {
   return <VStack id="terms" as="section" gap={5} style={anchor}>
-    <VStack gap={1}>
-      <Text color="secondary" weight="medium">Glossary · {glossary.length} terms</Text>
-      <Heading level={2}>움직임 용어</Heading>
-      <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다.</Text>
-    </VStack>
+    <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다.</Text>
     <Grid columns={columns} gap={5}>
       {glossary.map(([id,en,ko,description])=><VStack key={en} gap={2}>
         <Divider/>
@@ -66,17 +62,14 @@ function Glossary() {
   </VStack>;
 }
 
-function Direction({copy}) {
+export function Direction({copy}) {
   return <VStack as="section" id="direction" gap={4} style={anchor} maxWidth="48rem">
-    <VStack gap={1}>
-      <Text color="secondary" weight="medium">Art Direction</Text>
-      <Heading level={2}>움직임을 구체적으로 지시하는 법</Heading>
-    </VStack>
+    <Heading level={2}>움직임을 구체적으로 지시하는 법</Heading>
     <Text as="p">대상과 배열 → 변형되는 부분 → 방향과 범위 → 속도와 시차 → 고정할 요소 → 반복 조건 순으로 씁니다.</Text>
-    <Text as="p">예를 들어 “유기적으로 모인다”에서 <Text weight="semibold">양 끝을 고정하고 선의 중간만 모으면</Text> 01의 잘록한 곡선이 생깁니다. <Text weight="semibold">선 전체를 중심으로 이동하면</Text> 04처럼 평행한 띠가 됩니다.</Text>
+    <Text as="p">예를 들어 “유기적으로 모인다”에서 <Text weight="semibold">양 끝을 고정하고 선의 중간만 모으면</Text> <Link href="#m1" hasUnderline>01</Link>의 잘록한 곡선이 생깁니다. <Text weight="semibold">선 전체를 중심으로 이동하면</Text> <Link href="#m4" hasUnderline>04</Link>처럼 평행한 띠가 됩니다.</Text>
     <Text as="p">Amplitude는 흔들리는 폭, Wavelength는 파봉 사이의 거리, Phase offset은 이웃한 선의 움직임이 어긋나는 정도입니다. Ease in/out은 출발과 도착을 부드럽게 하고, Linear는 일정한 속도를 유지합니다.</Text>
-    <Heading level={3}>이미지 기반 연출 예시</Heading>
-    <Text as="p">01의 수렴에 03의 위상차와 09의 유기적인 흐름을 섞어 보세요. 원본 이미지에서 선의 굵기와 배경을 유지할 때 쓰는 프롬프트입니다.</Text>
+    <Heading level={2}>이미지 기반 연출 예시</Heading>
+    <Text as="p"><Link href="#m1" hasUnderline>01</Link>의 수렴에 <Link href="#m3" hasUnderline>03</Link>의 위상차와 <Link href="#m9" hasUnderline>09</Link>의 유기적인 흐름을 섞어 보세요. 원본 이미지에서 선의 굵기와 배경을 유지할 때 쓰는 프롬프트입니다.</Text>
     <Prompt text={example} copy={copy}/>
   </VStack>;
 }
@@ -87,9 +80,5 @@ export function Gallery({small, copy}) {
     <Grid columns={columns} columnGap={4} rowGap={6}>
       {studies.slice(1).map(([en],i)=><Study key={en} index={i+1} copy={copy}/>)}
     </Grid>
-    <Divider/>
-    <Glossary/>
-    <Divider/>
-    <Direction copy={copy}/>
   </>;
 }

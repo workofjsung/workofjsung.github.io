@@ -12,12 +12,17 @@ const duration = 6000;
 const rates = ['0.25', '0.5', '1', '2'].map(value=>({value, label:value+'×'}));
 const seconds = ms => (ms/1000).toFixed(2);
 
-export function Player({gallery, small}) {
-  const [running, setRunning] = useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [speed, setSpeed] = useState('1');
-  const [position, setPosition] = useState(0);
-  const elapsed = useRef(0);
+export function Player({gallery, small, playback}) {
+  const [running, setRunning] = useState(()=>playback.current.running ?? !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [speed, setSpeed] = useState(()=>playback.current.speed ?? '1');
+  const [position, setPosition] = useState(()=>playback.current.position ?? 0);
+  const elapsed = useRef(position);
   const visible = useRef(new Map());
+
+  // Only the gallery owns a frame loop. Keep its last settings across guide visits.
+  useLayoutEffect(()=>()=>{
+    playback.current = {running, speed, position:Math.round(elapsed.current)};
+  }, [playback, running, speed]);
 
   useEffect(()=>{
     const canvases = [...gallery.current.querySelectorAll('canvas')];
