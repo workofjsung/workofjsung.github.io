@@ -26,7 +26,7 @@ import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {List,ListItem} from '@astryxdesign/core/List';
-import {USD_KRW,revenueSeries,periodTotals,names,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+import {USD_KRW,revenueSeries,periodTotals,platforms,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
 
 const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
 const stockRate='스톡 매출은 1달러당 '+krw(USD_KRW)+'으로 환산합니다.';
@@ -148,11 +148,11 @@ function Overview({d,yr,setYear,go}){
   const r=all?periodTotals(d.years):d.years[yr],t=sum(r.rev),p=profit(d);
   const selected=all?null:p.rows[yr];
   const trend=all?'2022–2026년 · 부분 집계 포함':yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
-  const ranked=names.map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
+  const ranked=platforms(r).map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
   return <>
     <Figures rows={[
       ['스톡 매출 · USD',usd(t),trend],
-      ['다운로드',amount(sum(r.down)),'4개 플랫폼 합계'],
+      ['다운로드',amount(sum(r.down)),ranked.length+'개 플랫폼 합계'],
       ['업로드',amount(sum(r.up)),'사이트별 등록 건수']
     ]}/>
     <Grid columns={{minWidth:350,max:2,repeat:'fit'}} gap={4}>
@@ -173,28 +173,26 @@ function Overview({d,yr,setYear,go}){
         '합산 매출 '+krw(selected.revenue)+' − 지출 '+krw(selected.cost))}</Row>
   </>
 }
-function AllYears({d}){
+function AllYears({d,totals}){
   const {years}=d;
-  const total=sum(years.map(r=>sum(r.rev)));
-  const downloads=values=>n(sum(values));
-  const rows=names.map((name,i)=>{
-    const sales=sum(years.map(r=>r.rev[i]));
-    return [name,usd(sales),pct(div(sales,total)),downloads(years.map(r=>r.down[i])),n(sum(years.map(r=>r.up[i])))];
-  });
-  rows.push(['합계',usd(total),total?'100%':'—',downloads(years.flatMap(r=>r.down)),n(sum(years.map(r=>sum(r.up))))]);
+  const names=platforms(totals),total=sum(totals.rev);
+  const rows=names.map((name,i)=>[name,usd(totals.rev[i]),pct(div(totals.rev[i],total)),n(totals.down[i]),n(totals.up[i])]);
+  rows.push(['합계',usd(total),total?'100%':'—',n(sum(totals.down)),n(sum(totals.up))]);
   return <>
     <Records title={years[0].y+'–'+years.at(-1).y+'년 누적 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드']} rows={rows}/>
     <Records title="연도별 플랫폼 매출 · USD" head={['연도',...names,'합계']}
-      rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...r.rev.map(usd),usd(sum(r.rev))])}/>
+      rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...names.map((_,i)=>usd(r.rev[i])),usd(sum(r.rev))])}
+      note={d.creativeMarket?'Creative Market은 2026년부터 집계합니다.':null}/>
   </>
 }
 function Platforms({d,yr,go}){
+  const totals=periodTotals(d.years);
   const allYears=yr==='all',r=d.years[yr],total=allYears?null:sum(r.rev);
   return <>
-    {allYears?<AllYears d={d}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
-      rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
+    {allYears?<AllYears d={d} totals={totals}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
+      rows={platforms(r).map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
     <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개','2026 USD/개']}
-      rows={names.map((x,i)=>{const s=sum(d.years.map(a=>a.rev[i]));return [x,usd(s),n(d.count[i]),usd(div(s,d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))]})}
+      rows={platforms(totals).map((x,i)=>[x,usd(totals.rev[i]),n(d.count[i]),usd(div(totals.rev[i],d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))])}
       note="2022년부터 2026년 부분 집계까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다."/>
     <Button label="등록 수량 검산" onClick={()=>go(4)}/>
   </>
@@ -231,18 +229,19 @@ function Planner({d,goal,setGoal}){
     <Figures rows={[[ '월 매출 목표',usd(goal/12),'연간 '+usd(goal)],['연간 등록 추정',amount(total),'사이트별 올림 후 합계'],['월평균 등록',total==null?'—':n(total/12,2)+'건','연간 등록 ÷ 12']]}/>
     <Records title="2027년 플랫폼별 등록 계획" head={['플랫폼','2025 매출 비중','USD/등록','연간 등록','월평균 등록']}
       rows={rows.map(x=>[x.name,pct(x.share),usd(x.unit),amount(x.target),x.target==null?'—':n(x.target/12,2)+'건'])}
-      note="목표 매출에 2025년 매출 비중을 곱하고, 2024–25년 등록당 매출로 나눠 사이트마다 올림합니다. 단가가 없으면 추정을 보류합니다."/>
+      note={'목표 매출에 2025년 매출 비중을 곱하고, 2024–25년 등록당 매출로 나눠 사이트마다 올림합니다. '+(d.creativeMarket?'Creative Market은 2026년에 시작해 추정에서 제외합니다.':'단가가 없으면 추정을 보류합니다.')}/>
     <Notice title="등록 건수와 고유 디자인 수는 다릅니다" body="같은 디자인을 여러 사이트에 올리면 각각 한 건으로 셉니다. 단가에 이전 작품의 매출도 포함되므로 신규 등록의 수익을 보장하지 않습니다."/>
   </>
 }
 function Audit({d}){
+  const totals=periodTotals(d.years);
   return <>
     <List>{checks(d).map(([label,source,description])=><ListItem key={source} label={label}
       description={<VStack gap={1}><Text>{description}</Text>{sub(source)}</VStack>}/>)}</List>
     <Divider/>
     <Records title="업로드 수량 대조" head={['플랫폼','연도별 합계','현재 아이템','차이']}
-      rows={names.map((x,i)=>{const v=sum(d.years.map(y=>y.up[i])),delta=d.count[i]-v;return [x,n(v),n(d.count[i]),(delta>0?'+':'')+n(delta)]})}
-      note="사업 대시보드 F13:F16의 현재 아이템 수에서 연도별 등록 합계를 뺍니다. 차이는 특정 연도에 배정하지 않습니다."/>
+      rows={platforms(totals).map((x,i)=>{const v=totals.up[i],delta=d.count[i]-v;return [x,n(v),n(d.count[i]),(delta>0?'+':'')+n(delta)]})}
+      note={'현재 아이템 수에서 연도별 등록 합계를 뺍니다. 기존 플랫폼은 사업 대시보드 F13:F16을 사용합니다.'+(d.creativeMarket?' Creative Market의 현재 아이템 수는 2026년부터의 업로드 합계입니다.':'')}/>
   </>
 }
 
