@@ -166,7 +166,6 @@ function Overview({d,yr,setYear,go}){
       </VStack></Card>
     </Grid>
     <Commissions d={d} yr={yr}/>
-    {(all||yr===4)&&<Notice title="2026년 부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Divider/>
     <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>{all?'누적 사업 이익':selected.period+'년 사업 이익'+(selected.partial?' · 부분 집계':'')}</Title>
     <Row><Text size="3xl" weight="semibold">{krw(all?p.total:selected.net)}</Text>
@@ -174,7 +173,7 @@ function Overview({d,yr,setYear,go}){
         '합산 매출 '+krw(selected.revenue)+' − 지출 '+krw(selected.cost))}</Row>
   </>
 }
-function AllYears({d,go}){
+function AllYears({d}){
   const {years}=d;
   const total=sum(years.map(r=>sum(r.rev)));
   const downloads=values=>n(sum(values));
@@ -183,10 +182,8 @@ function AllYears({d,go}){
     return [name,usd(sales),pct(div(sales,total)),downloads(years.map(r=>r.down[i])),n(sum(years.map(r=>r.up[i])))];
   });
   rows.push(['합계',usd(total),total?'100%':'—',downloads(years.flatMap(r=>r.down)),n(sum(years.map(r=>sum(r.up))))]);
-  const missing=d.blanks.length>0;
   return <>
     <Records title={years[0].y+'–'+years.at(-1).y+'년 누적 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드']} rows={rows}/>
-    <Notice title="2026년 부분 집계 포함" body={missing?checks(d)[2][2]:'2026년 실적은 각 플랫폼에 기록된 기간까지만 포함합니다.'} go={go}/>
     <Records title="연도별 플랫폼 매출 · USD" head={['연도',...names,'합계']}
       rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...r.rev.map(usd),usd(sum(r.rev))])}/>
   </>
@@ -194,9 +191,8 @@ function AllYears({d,go}){
 function Platforms({d,yr,go}){
   const allYears=yr==='all',r=d.years[yr],total=allYears?null:sum(r.rev);
   return <>
-    {allYears?<AllYears d={d} go={go}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
+    {allYears?<AllYears d={d}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
       rows={names.map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
-    {!allYears&&yr===4&&<Notice title="부분 집계" body={checks(d)[1][2]} go={go}/>}
     <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개','2026 USD/개']}
       rows={names.map((x,i)=>{const s=sum(d.years.map(a=>a.rev[i]));return [x,usd(s),n(d.count[i]),usd(div(s,d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))]})}
       note="2022년부터 2026년 부분 집계까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다."/>
