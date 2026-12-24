@@ -48,7 +48,7 @@ function Study({index, small, copy}) {
 
 export function Glossary() {
   return <VStack id="terms" as="section" gap={5} style={anchor}>
-    <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다. <Link href="#liquid-terms" hasUnderline>리퀴드 모션 용어와 표현</Link> · <Link href="#gradient-terms" hasUnderline>그라데이션 모션 용어와 표현</Link></Text>
+    <Text>영문 용어를 누르면 해당 애니메이션으로 이동합니다. <Link href="#dictionary" hasUnderline>모션 용어 사전</Link> · <Link href="#liquid-terms" hasUnderline>리퀴드 모션 용어와 표현</Link> · <Link href="#gradient-terms" hasUnderline>그라데이션 모션 용어와 표현</Link></Text>
     <Grid columns={columns} gap={5}>
       {glossary.map(([id,en,ko,description])=><VStack key={en} gap={2}>
         <Divider/>
@@ -78,6 +78,12 @@ export function Direction({copy}) {
 
 export function Gallery({small, copy}) {
   return <>
+    <HStack wrap="wrap" gap={3}>
+      <Link href="#study" weight="semibold" hasUnderline>속도와 순서 비교</Link>
+      <Link href="#dictionary" hasUnderline>모션 용어 사전</Link>
+      <Link href="#resources" hasUnderline>학습 자료와 레퍼런스</Link>
+      <Link href="#course" hasUnderline>8주 스터디</Link>
+    </HStack>
     <Study index={0} small={small} copy={copy}/>
     <Grid columns={columns} columnGap={4} rowGap={6}>
       {studies.slice(1).map(([en],i)=><Study key={en} index={i+1} copy={copy}/>)}

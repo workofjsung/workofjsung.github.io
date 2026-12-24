@@ -21,9 +21,12 @@ import {Player} from './Player';
 import {Liquid, liquidSections} from './liquid/Liquid';
 import {Gradient, gradientSections, isGradientSample} from './gradient/Gradient';
 
+import {guidePages} from './StudyGuide';
+
 const rail = {defaultWidth:300, minWidth:220, maxWidth:420, autoSaveId:'motion-study-sidebar'};
 
 const pages = {
+  ...guidePages,
   ...Object.fromEntries(Object.entries(gradientSections).map(([key,subtitle])=>
     [key, {title:'Gradient Motion', subtitle, View:Gradient}])),
   ...Object.fromEntries(Object.entries(liquidSections).map(([key,subtitle])=>
@@ -60,7 +63,7 @@ function Workspace({page, hash, positions, playback}) {
   useLayoutEffect(()=>{
     document.title = (View===Liquid || View===Gradient ? subtitle+' · '+title : title)+' · Motion Study · Work of J Sung';
     const node = viewport.current;
-    node.scrollTop = positions.current[page] ?? 0;
+    node.scrollTop = Object.hasOwn(guidePages,page) ? 0 : positions.current[page] ?? 0;
     return ()=>{positions.current[page] = node.scrollTop;};
   }, [page, positions, title, subtitle, View]);
 
@@ -111,6 +114,11 @@ function App() {
       <SideNavItem label="Liquid Motion" icon={Droplets} isSelected={Object.hasOwn(liquidSections,page)} href="#liquid"/>
       <SideNavItem label="Gradient Motion" icon={Blend} isSelected={Object.hasOwn(gradientSections,page)} href="#gradient"/>
       <SideNavItem label="Prompt Library" icon={Layers} href={location.protocol==='file:' ? 'https://workofjsung.github.io/promptlibrary/' : '/promptlibrary/'}/>
+    </SideNavSection>
+    <Divider/>
+    <SideNavSection title="모션 스터디">
+      {Object.entries(guidePages).map(([id,item])=>
+        <SideNavItem key={id} label={item.title} icon={item.icon} href={'#'+id} isSelected={page===id}/>)}
     </SideNavSection>
     <Divider/>
     <SideNavSection title="가이드">
