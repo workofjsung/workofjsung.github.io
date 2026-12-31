@@ -37,6 +37,7 @@ tr>th:first-child,tr>td,tr>td:last-child{padding:3px 0;border:0}
 tr>th:first-child{font-weight:600;margin-bottom:6px}
 tr>td{display:flex;align-items:center;justify-content:space-between;gap:6px}
 td:before{content:attr(data-label);white-space:normal}
+tr>td.no-discount{display:none}
 }
 </style>
 </head>
@@ -45,14 +46,14 @@ td:before{content:attr(data-label);white-space:normal}
 <section><h2>제품별 가격 비교</h2>
 <table><thead><tr><th scope="col">제품</th><th scope="col">한국 가격</th><th scope="col">일본 가격</th><th scope="col">원화 환산</th><th scope="col">7% 할인 적용</th><th scope="col">한국 대비 절약</th><th scope="col">절약률</th></tr></thead><tbody><tr><th scope="row">티파니 링크 마이크로 플라티눔 반지</th><td data-label="한국 가격">4,460,000</td><td data-label="일본 가격">¥495,000</td><td data-label="원화 환산">4,133,250</td><td data-label="7% 할인 적용">3,843,923</td><td data-label="한국 대비 절약">616,077</td><td data-label="절약률"><span>13.81%</span></td></tr>
 <tr><th scope="row">티파니 링크 마이크로 엘골 반지</th><td data-label="한국 가격">2,680,000</td><td data-label="일본 가격">¥280,500</td><td data-label="원화 환산">2,342,175</td><td data-label="7% 할인 적용">2,178,223</td><td data-label="한국 대비 절약">501,777</td><td data-label="절약률"><span>18.72%</span></td></tr>
-<tr><th scope="row">쇼메 리앙 화골 다이아 목걸이</th><td data-label="한국 가격">4,190,000</td><td data-label="일본 가격">¥453,200</td><td data-label="원화 환산">3,784,220</td><td data-label="7% 할인 적용">3,519,325</td><td data-label="한국 대비 절약">670,675</td><td data-label="절약률"><span>16.01%</span></td></tr>
-<tr><th scope="row">까르띠에 트리니티 미니 목걸이</th><td data-label="한국 가격">2,860,000</td><td data-label="일본 가격">¥308,000</td><td data-label="원화 환산">2,571,800</td><td data-label="7% 할인 적용">2,391,774</td><td data-label="한국 대비 절약">468,226</td><td data-label="절약률"><span>16.37%</span></td></tr></tbody><tfoot><tr><th scope="row">합계</th><td data-label="한국 가격">14,190,000</td><td data-label="일본 가격">¥1,536,700</td><td data-label="원화 환산">12,831,445</td><td data-label="7% 할인 적용">11,933,245</td><td data-label="한국 대비 절약">2,256,755</td><td data-label="절약률"><span>15.90%</span></td></tr></tfoot></table>
-<p>일본 가격은 엔화(¥), 나머지 금액은 원화입니다. 100엔당 835원으로 환산해 7% 할인한 뒤 제품별로 원 단위로 반올림했습니다. 절약률은 한국 가격 기준입니다.</p></section>
+<tr><th scope="row">쇼메 리앙 화골 다이아 목걸이</th><td data-label="한국 가격">4,190,000</td><td data-label="일본 가격">¥400,402</td><td data-label="원화 환산">3,343,357</td><td class="no-discount" aria-label="할인 제외">—</td><td data-label="한국 대비 절약">846,643</td><td data-label="절약률"><span>20.21%</span></td></tr>
+<tr><th scope="row">까르띠에 트리니티 미니 목걸이</th><td data-label="한국 가격">2,860,000</td><td data-label="일본 가격">¥308,000</td><td data-label="원화 환산">2,571,800</td><td data-label="7% 할인 적용">2,391,774</td><td data-label="한국 대비 절약">468,226</td><td data-label="절약률"><span>16.37%</span></td></tr></tbody><tfoot><tr><th scope="row">합계</th><td data-label="한국 가격">14,190,000</td><td data-label="일본 가격">¥1,483,902</td><td data-label="원화 환산">12,390,582</td><td data-label="7% 할인 적용">11,757,277</td><td data-label="한국 대비 절약">2,432,723</td><td data-label="절약률"><span>17.14%</span></td></tr></tfoot></table>
+<p>일본 가격은 엔화(¥), 나머지 금액은 원화입니다. 100엔당 835원으로 환산한 뒤 쇼메 리앙을 제외한 세 제품에만 7% 할인을 적용하고 원 단위로 반올림했습니다. 쇼메 리앙은 원화 환산액을 그대로 합산했습니다. 절약률은 한국 가격 기준입니다.</p></section>
 <section><h2>총 구매 금액 비교</h2>
 <table><thead><tr><th scope="col">구매 조건</th><th scope="col">총금액(원)</th><th scope="col">한국 대비 절약(원)</th><th scope="col">절약률</th></tr></thead><tbody><tr><th scope="row">한국 구매</th><td data-label="총금액(원)">14,190,000</td><td data-label="한국 대비 절약(원)">—</td><td data-label="절약률">—</td></tr>
-<tr><th scope="row">일본 구매 · 100엔당 835원</th><td data-label="총금액(원)">12,831,445</td><td data-label="한국 대비 절약(원)">1,358,555</td><td data-label="절약률"><span>9.57%</span></td></tr>
-<tr><th scope="row">일본 구매 · 7% 추가 할인</th><td data-label="총금액(원)">11,933,245</td><td data-label="한국 대비 절약(원)">2,256,755</td><td data-label="절약률"><span>15.90%</span></td></tr></tbody></table>
-<p>일본에서 7% 할인을 받으면 환산 금액에서 898,200원을 더 절약합니다. 관세 등 추가 비용은 제외했습니다.</p></section>
+<tr><th scope="row">일본 구매 · 100엔당 835원</th><td data-label="총금액(원)">12,390,582</td><td data-label="한국 대비 절약(원)">1,799,418</td><td data-label="절약률"><span>12.68%</span></td></tr>
+<tr><th scope="row">일본 구매 · 3개 제품 7% 할인</th><td data-label="총금액(원)">11,757,277</td><td data-label="한국 대비 절약(원)">2,432,723</td><td data-label="절약률"><span>17.14%</span></td></tr></tbody></table>
+<p>티파니와 까르띠에 제품에 7% 할인을 적용하면 총 633,305원을 더 절약합니다. 관세 등 추가 비용은 제외했습니다.</p></section>
 </main>
 </body>
 </html>
