@@ -26,10 +26,10 @@ import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {List,ListItem} from '@astryxdesign/core/List';
-import {USD_KRW,revenueSeries,periodTotals,platforms,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
+import {rateLabel,reportingYear,revenueSeries,periodTotals,platforms,validate,number as n,sum,krw,usd,pct,growth,div,profit,plan,checks} from './model.mjs';
 
 const endpoint='https://script.google.com/macros/s/AKfycbwTUArjLQ0k4Ryq0rSY3ZgjbCNRl9IGBM1HrrouUfu70ejOAW0wGpNsrEvD-waicHrnDA/exec';
-const stockRate='스톡 매출은 1달러당 '+krw(USD_KRW)+'으로 환산합니다.';
+const stockRate='스톡 매출은 1달러당 '+rateLabel+'으로 환산합니다.';
 const source=new URLSearchParams(location.search).get('source');
 const live=source==='sheets'&&window.parent!==window;
 const openPrivate=window.top===window&&source!=='file';
@@ -96,11 +96,11 @@ function Legend({color,label,value}){
 function AnnualChart({d,yr,setYear}){
   const [currency,setCurrency]=useState('KRW');
   const won=currency==='KRW',format=won?krw:usd;
-  const series=revenueSeries(d,currency);
+  const series=revenueSeries(d,currency).filter((_,i)=>!d.years[i].pending);
   const max=Math.max(...series.map(r=>r.total),1);
-  const selected=yr==='all'?series:[series[yr]];
+  const selected=yr==='all'?series:series.filter(r=>r.year===d.years[yr].y);
   const width=amount=>100*amount/max;
-  const period=yr==='all'?'전체':series[yr].year+'년';
+  const period=yr==='all'?'전체':d.years[yr].y+'년';
   return <Card padding={5}><VStack gap={4}>
     <Title action={<SegmentedControl size="sm" label="매출 통화" value={currency} onChange={setCurrency}>
       <SegmentedControlItem label="KRW" value="KRW"/>
@@ -112,8 +112,9 @@ function AnnualChart({d,yr,setYear}){
       {won&&<Legend color={orange} label="외주" value={krw(sum(selected.map(r=>r.external)))}/>}
     </HStack>
     <VStack gap={2}>
-      {series.map(({year,stock,external,total},i)=>{
-        const description=year+'년 스톡 '+format(stock)+(won?' · 외주 '+krw(external):'')+' · 합계 '+format(total);
+      {series.map(({year,stock,external,total})=>{
+        const i=d.years.findIndex(r=>r.y===year);
+        const description=year+'년 스톡 '+format(stock)+(won&&year<=2026?' · 외주 '+krw(external):'')+' · 합계 '+format(total);
         return <HStack key={year} gap={2} align="center">
           <StackItem size="static"><Button label={String(year)} tooltip={description} size="sm" variant={i===yr?'primary':'ghost'}
             aria-pressed={i===yr} onClick={()=>setYear(i)}/></StackItem>
@@ -130,11 +131,11 @@ function AnnualChart({d,yr,setYear}){
         </HStack>
       })}
     </VStack>
-    {sub((won?stockRate+' 외주는 원화 기록을 사용합니다.':'플랫폼에 기록된 스톡 매출입니다.')+' 2026년은 부분 집계입니다.')}
+    {sub((won?stockRate+' 외주는 원화 기록을 사용합니다.':'플랫폼에 기록된 스톡 매출입니다.')+' 2026년은 부분 집계입니다.'+(reportingYear(d)>2026?' 2027년부터는 스톡 매출만 표시합니다.':''))}
   </VStack></Card>
 }
 function Commissions({d,yr}){
-  const years=revenueSeries(d,'KRW').filter((_,i)=>yr==='all'||i===yr).reverse();
+  const years=revenueSeries(d,'KRW').filter((r,i)=>r.year<=2026&&(yr==='all'||i===yr)).reverse();
   const entries=d.commissions?.filter(c=>yr==='all'||c.year===d.years[yr].y);
   const total=sum(years.map(r=>r.external));
   const action=<Text size="2xl" weight="semibold">{krw(total)}</Text>;
@@ -143,11 +144,21 @@ function Commissions({d,yr}){
     note={!entries?'연도별 합계만 있는 파일입니다.':
       'Annual R 기준 · '+entries.length+'건'+(entries.some(c=>c.blank)?' · 금액이 비어 있는 항목은 0원으로 계산했습니다.':'')}/>
 }
+function MediaResults({r}){
+  if(r.pending)return <Notice title={r.y+'년 실적 입력 대기'}
+    body="Total 시트에서 Shutterstock, Adobe Stock, Getty의 img와 mov 열에 매출·다운로드·업로드를 입력하세요. YWF와 Creative Market은 기존 단일 열을 사용합니다."/>;
+  const groups=[['이미지','image'],['동영상','video'],['유형 미구분','single']];
+  const rows=groups.map(([label,type])=>[label,usd(sum(r.media.rev[type])),n(sum(r.media.down[type])),n(sum(r.media.up[type]))]);
+  rows.push(['합계',usd(sum(r.rev)),n(sum(r.down)),n(sum(r.up))]);
+  return <Records title={r.y+'년 유형별 실적'} head={['유형','매출','다운로드','업로드']} rows={rows}
+    note="이미지와 동영상은 Shutterstock, Adobe Stock, Getty의 합계입니다. YWF와 Creative Market은 유형 미구분에 포함됩니다."/>;
+}
 function Overview({d,yr,setYear,go}){
   const all=yr==='all';
   const r=all?periodTotals(d.years):d.years[yr],t=sum(r.rev),p=profit(d);
   const selected=all?null:p.rows[yr];
-  const trend=all?'2022–2026년 · 부분 집계 포함':yr===4?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
+  if(r.pending)return <MediaResults r={r}/>;
+  const trend=all?'2022–'+reportingYear(d)+'년 · 부분 집계 포함':r.y>=2026?'부분 집계 · 비교 보류':yr?'전년 대비 '+growth(t,sum(d.years[yr-1].rev)):'첫 집계 연도';
   const ranked=platforms(r).map((name,i)=>({name,v:r.rev[i]})).sort((a,b)=>b.v-a.v);
   return <>
     <Figures rows={[
@@ -165,12 +176,13 @@ function Overview({d,yr,setYear,go}){
         </VStack>)}
       </VStack></Card>
     </Grid>
-    <Commissions d={d} yr={yr}/>
+    {r.media&&<MediaResults r={r}/>}
+    {all||selected?<><Commissions d={d} yr={yr}/>
     <Divider/>
     <Title action={<Button label="손익 분석" onClick={()=>go(2)}/>}>{all?'누적 사업 이익':selected.period+'년 사업 이익'+(selected.partial?' · 부분 집계':'')}</Title>
     <Row><Text size="3xl" weight="semibold">{krw(all?p.total:selected.net)}</Text>
       {sub(all?'2021년부터 2026년 현재까지'+(d.expense!==p.cost?' · 지출 확인 필요':''):
-        '합산 매출 '+krw(selected.revenue)+' − 지출 '+krw(selected.cost))}</Row>
+        '합산 매출 '+krw(selected.revenue)+' − 지출 '+krw(selected.cost))}</Row></>:sub('Annual R에 해당 연도의 지출과 외주 항목이 없어 스톡 실적만 표시합니다.')}
   </>
 }
 function AllYears({d,totals}){
@@ -179,21 +191,24 @@ function AllYears({d,totals}){
   const rows=names.map((name,i)=>[name,usd(totals.rev[i]),pct(div(totals.rev[i],total)),n(totals.down[i]),n(totals.up[i])]);
   rows.push(['합계',usd(total),total?'100%':'—',n(sum(totals.down)),n(sum(totals.up))]);
   return <>
-    <Records title={years[0].y+'–'+years.at(-1).y+'년 누적 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드']} rows={rows}/>
+    <Records title={years[0].y+'–'+reportingYear(d)+'년 누적 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드']} rows={rows}/>
     <Records title="연도별 플랫폼 매출 · USD" head={['연도',...names,'합계']}
-      rows={years.slice().reverse().map(r=>[r.y+(r.y===2026?' · 부분':'년'),...names.map((_,i)=>usd(r.rev[i])),usd(sum(r.rev))])}
+      rows={years.filter(r=>!r.pending).reverse().map(r=>[r.y+(r.y>=2026?' · 부분':'년'),...names.map((_,i)=>usd(r.rev[i])),usd(sum(r.rev))])}
       note={d.creativeMarket?'Creative Market은 2026년부터 집계합니다.':null}/>
   </>
 }
 function Platforms({d,yr,go}){
   const totals=periodTotals(d.years);
   const allYears=yr==='all',r=d.years[yr],total=allYears?null:sum(r.rev);
+  if(r?.pending)return <MediaResults r={r}/>;
+  const latest=d.years.findLast(row=>!row.pending);
   return <>
     {allYears?<AllYears d={d} totals={totals}/>:<Records title={r.y+'년 플랫폼 실적'} head={['플랫폼','매출','매출 비중','다운로드','업로드','전년 대비']}
-      rows={platforms(r).map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),yr===4?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
-    <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개','2026 USD/개']}
-      rows={platforms(totals).map((x,i)=>[x,usd(totals.rev[i]),n(d.count[i]),usd(div(totals.rev[i],d.count[i])),usd(div(d.years[4].rev[i],d.count[i]))])}
-      note="2022년부터 2026년 부분 집계까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다."/>
+      rows={platforms(r).map((x,i)=>[x,usd(r.rev[i]),pct(div(r.rev[i],total)),n(r.down[i]),n(r.up[i]),r.y>=2026?'비교 보류':growth(r.rev[i],d.years[yr-1]?.rev[i])])}/>}
+    {(allYears?d.years.filter(row=>row.media):r.media?[r]:[]).map(row=><MediaResults key={row.y} r={row}/>)}
+    <Records title="누적 아이템당 매출" head={['플랫폼','누적 매출','아이템 수','누적 USD/개',latest.y+' USD/개']}
+      rows={platforms(totals).map((x,i)=>[x,usd(totals.rev[i]),n(d.count[i]),usd(div(totals.rev[i],d.count[i])),usd(div(latest.rev[i],d.count[i]))])}
+      note={'2022년부터 '+latest.y+'년까지의 매출을 현재 아이템 수로 나눕니다. 연도 필터와 무관하며 신규 작품당 수익과는 다릅니다.'}/>
     <Button label="등록 수량 검산" onClick={()=>go(4)}/>
   </>
 }
@@ -212,7 +227,7 @@ function Profit({d,go}){
     ]}/>
     <Records title="연도별 손익 · KRW" numeric head={['기간','스톡 매출','외주 매출','합산','지출','이익']}
       rows={rows}
-      note={'이익 = 스톡 매출 + 외주 매출 − 지출. '+stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 2026년은 현재까지 입력된 매출과 지출만 포함합니다.'}/>
+      note={'이익 = 스톡 매출 + 외주 매출 − 지출. '+stockRate+' 2021–22년 스톡 매출은 2022년 실적 기준입니다. 2026년은 현재까지 입력된 매출과 지출만 포함합니다.'+(d.mediaYears?' 2027년부터의 스톡 실적은 사업 개요에서 확인할 수 있습니다.':'')}/>
     {d.expense!==p.cost&&<Notice title={checks(d)[0][0]} body={checks(d)[0][2]} go={go}/>}
   </>
 }
@@ -241,7 +256,7 @@ function Audit({d}){
     <Divider/>
     <Records title="업로드 수량 대조" head={['플랫폼','연도별 합계','현재 아이템','차이']}
       rows={platforms(totals).map((x,i)=>{const v=totals.up[i],delta=d.count[i]-v;return [x,n(v),n(d.count[i]),(delta>0?'+':'')+n(delta)]})}
-      note={'현재 아이템 수에서 연도별 등록 합계를 뺍니다. 기존 플랫폼은 사업 대시보드 F13:F16을 사용합니다.'+(d.creativeMarket?' Creative Market의 현재 아이템 수는 2026년부터의 업로드 합계입니다.':'')}/>
+      note={'현재 아이템 수에서 연도별 등록 합계를 뺍니다. 기존 플랫폼은 사업 대시보드 F13:F16을 사용합니다.'+(d.mediaYears?' 2027년부터는 이미지와 동영상 업로드를 더합니다.':'')+(d.creativeMarket?' Creative Market의 현재 아이템 수는 2026년부터의 업로드 합계입니다.':'')}/>
   </>
 }
 
@@ -249,14 +264,14 @@ function App({hasUpdate}){
   const mobile=useMediaQuery('(max-width: 55rem)');
   const params=new URLSearchParams(location.search);
   const [page,setPage]=useState(()=>Math.max(0,sections.indexOf(params.get('section'))));
-  const [yr,setYear]=useState(()=>/^[0-4]$/.test(params.get('year'))?Number(params.get('year')):'all');
+  const [yr,setYear]=useState(()=>/^\d{1,2}$/.test(params.get('year'))?Number(params.get('year')):'all');
   const [d,setData]=useState(null);
   const [goal,setGoal]=useState(null);
   const [error,setError]=useState(''),[loading,setLoading]=useState(live);
   const input=useRef(null), timer=useRef(null), request=useRef(0);
   const go=i=>setPage(i);
   function apply(data){
-    setData(data);setGoal(data?.goals[1]??null);setError('');setLoading(false);
+    setYear(i=>i==='all'||data?.years[i]?i:'all');setData(data);setGoal(data?.goals[1]??null);setError('');setLoading(false);
   }
   async function refresh(){
     setLoading(true);
@@ -322,7 +337,7 @@ function App({hasUpdate}){
             {d&&page<2&&<Selector label="연도 선택" isLabelHidden value={String(yr)} width="9rem"
               onChange={v=>setYear(v==='all'?'all':Number(v))}
               options={[{label:'전체 보기',value:'all'},
-                ...d.years.map((r,i)=>({label:r.y+(i===4?' · 부분':'년'),value:String(i)})).reverse()]}/>}
+                ...d.years.map((r,i)=>({label:r.y+(r.pending?' · 대기':r.y>=2026?' · 부분':'년'),value:String(i)})).reverse()]}/>}
           </Row>
           {mobile&&d?.date&&sub((live?'조회 ':'원본 수정 ')+new Date(d.date).toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'}))}
           {error&&<Text role="alert">{error}</Text>}
